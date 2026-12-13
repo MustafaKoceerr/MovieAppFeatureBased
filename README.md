@@ -5,7 +5,7 @@
 
 An Android app for browsing and searching movies from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
 
-I built it to practise Google's architecture guidance on something bigger than a sample. It started as an 11-module MVI project. That was too much structure for an app this size, so I rewrote it as plain MVVM with three modules and features separated by package.
+I built it as my internship project at enoca in the summer of 2025. It started as an 11-module MVI project. That was too much structure for an app this size, so I rewrote it as plain MVVM with three modules and features separated by package.
 
 [Demo video](https://youtu.be/STPagjB_6XI?si=-vNI7OGCxxwJbAn3) · [APK (v1.0.0)](https://github.com/MustafaKoceerr/MovieAppFeatureBased/releases/tag/v1.0.0) · [Technical details](DETAILS.md)
 
