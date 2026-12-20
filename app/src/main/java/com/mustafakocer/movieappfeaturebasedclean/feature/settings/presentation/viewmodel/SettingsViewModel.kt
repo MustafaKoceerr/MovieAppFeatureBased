@@ -8,6 +8,7 @@ import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.AccountRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,12 +27,15 @@ data class SettingsUiState(
     val error: AppException? = null,
     /** Set after the language was saved; the route applies it to the UI and calls [SettingsViewModel.onLanguageApplied]. */
     val languageToApply: LanguagePreference? = null,
+    val isDeleting: Boolean = false,
+    val dataDeleted: Boolean = false,
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val themeRepository: ThemeRepository,
     private val languageRepository: LanguageRepository,
+    private val accountRepository: AccountRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -69,6 +73,23 @@ class SettingsViewModel @Inject constructor(
 
     fun onLanguageApplied() {
         _uiState.update { it.copy(languageToApply = null) }
+    }
+
+    fun onDeleteDataConfirmed() {
+        if (_uiState.value.isDeleting) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isDeleting = true) }
+            try {
+                accountRepository.deleteAccount()
+                _uiState.update { it.copy(isDeleting = false, dataDeleted = true) }
+            } catch (e: AppException) {
+                _uiState.update { it.copy(isDeleting = false, error = e) }
+            }
+        }
+    }
+
+    fun onDataDeletedShown() {
+        _uiState.update { it.copy(dataDeleted = false) }
     }
 
     private fun save(onSaved: () -> Unit = {}, block: suspend () -> Unit) {

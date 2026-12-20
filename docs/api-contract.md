@@ -90,7 +90,7 @@ The app replaces its stored token with the returned one.
 
 Response `200`: `{ "user": { "id": "u_8f3k2m", "anonymous": false, "email": "a@b.c", "name": "A B" } }`
 
-### 2.4 `DELETE /v1/account` — status: planned
+### 2.4 `DELETE /v1/account` — status: app
 
 Deletes the user and everything stored about them (library, episodes, devices). Response `204`.
 The token stops working immediately. Google Play requires this to exist in the app and on a web
@@ -265,7 +265,7 @@ Rules:
 - Suggested source: TMDB `recommendations` for liked and watched titles, plus `discover` weighted
   by the genres of liked titles. How it is computed is up to the backend.
 
-### 5.2 `GET /v1/upcoming?language=tr-TR&region=TR` — status: planned
+### 5.2 `GET /v1/upcoming?language=tr-TR&region=TR` — status: app
 
 What is coming for this user: next episodes of shows that are in progress or on the watchlist, and
 release dates of watchlist movies that are not out yet. From today, 60 days ahead, oldest first.

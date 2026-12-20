@@ -1,9 +1,11 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.settings
 
+import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.AccountRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.viewmodel.SettingsViewModel
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import java.io.IOException
@@ -13,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
@@ -54,7 +57,18 @@ class SettingsViewModelTest {
             }
         }
 
-    private fun createViewModel() = SettingsViewModel(themeRepository, languageRepository)
+    private var deletions = 0
+    private var deleteFailure: AppException? = null
+    private val accountRepository: AccountRepository =
+        Mockito.mock(AccountRepository::class.java) { invocation ->
+            if (invocation.method.name == "deleteAccount") {
+                deleteFailure?.let { throw it }
+                deletions++
+            }
+            null
+        }
+
+    private fun createViewModel() = SettingsViewModel(themeRepository, languageRepository, accountRepository)
 
     @Test
     fun `state reflects the stored theme and language`() = runTest {
@@ -117,5 +131,31 @@ class SettingsViewModelTest {
         assertEquals(listOf(ThemePreference.DARK), savedThemes)
         assertEquals(ThemePreference.DARK, viewModel.uiState.value.currentTheme)
         assertNull(viewModel.uiState.value.languageToApply)
+    }
+
+    @Test
+    fun `deleting the data reports success once`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onDeleteDataConfirmed()
+
+        assertEquals(1, deletions)
+        assertTrue(viewModel.uiState.value.dataDeleted)
+        assertFalse(viewModel.uiState.value.isDeleting)
+
+        viewModel.onDataDeletedShown()
+        assertFalse(viewModel.uiState.value.dataDeleted)
+    }
+
+    @Test
+    fun `a failed deletion shows the error and does not claim success`() = runTest {
+        deleteFailure = AppException.Network.NoInternet()
+        val viewModel = createViewModel()
+
+        viewModel.onDeleteDataConfirmed()
+
+        assertFalse(viewModel.uiState.value.dataDeleted)
+        assertFalse(viewModel.uiState.value.isDeleting)
+        assertTrue(viewModel.uiState.value.error is AppException.Network.NoInternet)
     }
 }

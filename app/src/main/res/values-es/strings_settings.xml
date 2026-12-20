@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">Tus datos</string>
+    <string name="settings_data_description">Tus listas, valoraciones y episodios vistos se guardan en nuestro servidor con una cuenta anónima, sin tu nombre ni tu correo.</string>
+    <string name="settings_delete_data">Eliminar mis datos</string>
+    <string name="settings_delete_data_confirm_title">¿Eliminar tus datos?</string>
+    <string name="settings_delete_data_confirm_text">Tus listas, valoraciones y episodios vistos se eliminarán de forma permanente. Esta acción no se puede deshacer.</string>
+    <string name="settings_delete_data_confirm">Eliminar</string>
+    <string name="settings_delete_data_cancel">Cancelar</string>
+    <string name="settings_delete_data_done">Tus datos se han eliminado</string>
+    <string name="settings_about_title">Acerca de</string>
+    <string name="settings_tmdb_attribution">Este producto utiliza la API de TMDB, pero no está avalado ni certificado por TMDB.</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
+</resources>

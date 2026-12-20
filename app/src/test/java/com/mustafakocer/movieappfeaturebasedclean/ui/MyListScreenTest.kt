@@ -11,6 +11,7 @@ import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.UpcomingItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.screen.MyListScreen
 import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.viewmodel.MyListUiState
@@ -109,5 +110,36 @@ class MyListScreenTest {
 
         assertEquals(listOf(200), showClicks)
         assertEquals(emptyList<Pair<Int, MediaType>>(), clicks)
+    }
+
+    @Test
+    fun `the upcoming tab lists what comes out with its date and episode`() {
+        show(
+            MyListUiState(
+                watchlist = listOf(watchlistMovie),
+                upcoming = listOf(
+                    UpcomingItem("2026-12-27", 200, MediaType.TV, "Severance", null, season = 2, episode = 5),
+                    UpcomingItem("2027-01-15", 1, MediaType.MOVIE, "Dune", null),
+                ),
+            )
+        )
+
+        composeRule.onNodeWithText(composeRule.string(R.string.my_list_tab_upcoming)).performClick()
+
+        composeRule.onNodeWithText("Severance").assertIsDisplayed()
+        composeRule.onNodeWithText("Dec 27, 2026 · " + composeRule.string(R.string.episode_code, 2, 5)).assertIsDisplayed()
+        composeRule.onNodeWithText("Jan 15, 2027").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Severance").performClick()
+        assertEquals(listOf(200 to MediaType.TV), clicks)
+    }
+
+    @Test
+    fun `the upcoming tab says so when nothing is coming`() {
+        show(MyListUiState(watchlist = listOf(watchlistMovie)))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.my_list_tab_upcoming)).performClick()
+
+        composeRule.onNodeWithText(composeRule.string(R.string.my_list_tab_empty)).assertIsDisplayed()
     }
 }

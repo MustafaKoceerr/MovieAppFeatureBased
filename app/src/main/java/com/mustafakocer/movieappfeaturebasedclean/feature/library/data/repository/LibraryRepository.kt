@@ -16,7 +16,9 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.L
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.UpcomingItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.util.DeviceRegion
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -34,6 +36,7 @@ class LibraryRepository @Inject constructor(
     private val session: BackendSession,
     private val dao: LibraryDao,
     private val languageProvider: LanguageProvider,
+    private val deviceRegion: DeviceRegion,
 ) {
     fun observeItem(id: Int, mediaType: MediaType): Flow<LibraryItem?> =
         dao.observe(id, mediaType.name).map { it?.toDomain() }
@@ -53,6 +56,23 @@ class LibraryRepository @Inject constructor(
         val language = languageProvider.getLanguageParam()
         val library = session.call { api.getLibrary(it, language) }
         dao.replaceAll(library.items.orEmpty().mapNotNull { it.toEntity() }.filter { it.isStored })
+    }
+
+    /** What comes out in the next weeks for the titles the user follows, soonest first. */
+    suspend fun getUpcoming(): List<UpcomingItem> = mappingErrors {
+        val language = languageProvider.getLanguageParam()
+        val region = deviceRegion.country().ifBlank { "US" }
+        session.call { api.getUpcoming(it, language, region) }.items.orEmpty().mapNotNull { item ->
+            UpcomingItem(
+                date = item.date,
+                id = item.id,
+                mediaType = MediaType.fromApi(item.mediaType) ?: return@mapNotNull null,
+                title = item.title.orEmpty(),
+                posterUrl = item.posterPath,
+                season = item.episode?.season,
+                episode = item.episode?.episode,
+            )
+        }
     }
 
     suspend fun setStatus(id: Int, mediaType: MediaType, status: LibraryStatus?) = mappingErrors {

@@ -47,6 +47,11 @@ class BackendSession @Inject constructor(
         dataStore.edit { if ("Bearer ${it[TOKEN]}" == rejected) it.remove(TOKEN) }
     }
 
+    /** Forgets the account; the next call creates a new anonymous one. */
+    suspend fun signOut() {
+        mutex.withLock { dataStore.edit { it.remove(TOKEN) } }
+    }
+
     private companion object {
         val TOKEN = stringPreferencesKey("backend_token")
     }

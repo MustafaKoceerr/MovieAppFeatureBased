@@ -17,10 +17,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_ui.component.error.toErrorInfo
+import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.AboutSection
+import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.DataSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.LanguageSelectionSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.SettingsTopBar
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.ThemeSelectionSection
@@ -44,8 +48,19 @@ fun SettingsScreen(
     onThemeSelected: (ThemePreference) -> Unit,
     onLanguageSelected: (LanguagePreference) -> Unit,
     onErrorShown: () -> Unit,
+    onDeleteDataConfirmed: () -> Unit,
+    onDataDeletedShown: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
+    if (state.dataDeleted) {
+        val message = stringResource(R.string.settings_delete_data_done)
+        LaunchedEffect(Unit) {
+            snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Short)
+            onDataDeletedShown()
+        }
+    }
+
     // Architectural Decision: Error handling is managed reactively within this composable.
     // When the `state.error` is not null, a `LaunchedEffect` is triggered. This effect shows a
     // Snackbar and then immediately dispatches a `DismissError` event. This pattern ensures that
@@ -80,7 +95,9 @@ fun SettingsScreen(
                 .padding(paddingValues),
             state = state,
             onThemeSelected = onThemeSelected,
-            onLanguageSelected = onLanguageSelected
+            onLanguageSelected = onLanguageSelected,
+            onDeleteDataConfirmed = onDeleteDataConfirmed,
+            onPrivacyPolicyClick = onPrivacyPolicyClick,
         )
     }
 }
@@ -99,6 +116,8 @@ private fun SettingsContent(
     state: SettingsUiState,
     onThemeSelected: (ThemePreference) -> Unit,
     onLanguageSelected: (LanguagePreference) -> Unit,
+    onDeleteDataConfirmed: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -119,6 +138,8 @@ private fun SettingsContent(
             isLoading = state.isSaving,
             onLanguageSelected = onLanguageSelected
         )
+        DataSection(isDeleting = state.isDeleting, onDeleteConfirmed = onDeleteDataConfirmed)
+        AboutSection(onPrivacyPolicyClick = onPrivacyPolicyClick)
     }
 }
 
@@ -133,6 +154,9 @@ private fun SettingsScreenPreview() {
             onThemeSelected = {},
             onLanguageSelected = {},
             onErrorShown = {},
+            onDeleteDataConfirmed = {},
+            onDataDeletedShown = {},
+            onPrivacyPolicyClick = {},
         )
     }
 }

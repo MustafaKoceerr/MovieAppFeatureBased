@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">Verilerin</string>
+    <string name="settings_data_description">Listelerin, beğenilerin ve izlediğin bölümler sunucumuzda anonim bir hesapla saklanır; adın ya da e-postan tutulmaz.</string>
+    <string name="settings_delete_data">Verilerimi sil</string>
+    <string name="settings_delete_data_confirm_title">Verilerin silinsin mi?</string>
+    <string name="settings_delete_data_confirm_text">Listelerin, beğenilerin ve izlediğin bölümler kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="settings_delete_data_confirm">Sil</string>
+    <string name="settings_delete_data_cancel">Vazgeç</string>
+    <string name="settings_delete_data_done">Verilerin silindi</string>
+    <string name="settings_about_title">Hakkında</string>
+    <string name="settings_tmdb_attribution">Bu ürün TMDB API’sini kullanır ancak TMDB tarafından onaylanmamış ve sertifikalandırılmamıştır.</string>
+    <string name="settings_privacy_policy">Gizlilik politikası</string>
+</resources>

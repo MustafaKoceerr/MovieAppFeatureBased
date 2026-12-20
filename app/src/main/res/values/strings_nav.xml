@@ -9,4 +9,5 @@
     <string name="my_list_tab_watched">Watched</string>
     <string name="my_list_tab_empty">Nothing here yet.</string>
     <string name="my_list_tab_watching">Watching</string>
+    <string name="my_list_tab_upcoming">Upcoming</string>
 </resources>

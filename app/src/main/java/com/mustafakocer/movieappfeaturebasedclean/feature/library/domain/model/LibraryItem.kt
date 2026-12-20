@@ -45,3 +45,14 @@ data class Progress(
 )
 
 data class EpisodeKey(val season: Int, val episode: Int)
+
+/** Something of the user's lists that comes out on [date] (`yyyy-MM-dd`): a movie, or an episode of a show. */
+data class UpcomingItem(
+    val date: String,
+    val id: Int,
+    val mediaType: MediaType,
+    val title: String,
+    val posterUrl: String?,
+    val season: Int? = null,
+    val episode: Int? = null,
+)

@@ -9,4 +9,5 @@
     <string name="my_list_tab_watched">Vus</string>
     <string name="my_list_tab_empty">Rien ici pour l’instant.</string>
     <string name="my_list_tab_watching">En cours</string>
+    <string name="my_list_tab_upcoming">À venir</string>
 </resources>

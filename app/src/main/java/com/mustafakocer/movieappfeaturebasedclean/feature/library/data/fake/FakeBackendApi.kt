@@ -12,6 +12,9 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.Ref
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleSummaryDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingEpisodeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UserDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodesDto
@@ -23,6 +26,10 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mod
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -192,6 +199,45 @@ class FakeBackendApi(
         return HomeDto(rows = rows.take(8))
     }
 
+    override suspend fun getUpcoming(authorization: String, language: String, region: String): UpcomingDto {
+        val library = mutex.withLock { authorized(authorization).titles }
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val today = format.format(Date(now()))
+        val last = format.format(Date(now() + UPCOMING_DAYS * 24 * 60 * 60 * 1000L))
+
+        val items = coroutineScope {
+            library.map { title ->
+                async {
+                    val watchlist = title.status == LibraryStatus.WATCHLIST.apiValue
+                    val watching = title.episodes.isNotEmpty() && title.status != LibraryStatus.WATCHED.apiValue
+                    when {
+                        title.mediaType == TV && (watchlist || watching) -> {
+                            val show = catalog.getTvDetails(title.id).body()
+                            val next = show?.nextEpisodeToAir
+                            if (next?.airDate == null || next.seasonNumber == null || next.episodeNumber == null) null
+                            else UpcomingItemDto(
+                                next.airDate, title.id, TV, show.name, show.posterPath,
+                                UpcomingEpisodeDto(next.seasonNumber, next.episodeNumber, next.name),
+                            )
+                        }
+                        title.mediaType != TV && watchlist -> catalog.getMovieDetails(title.id).body()?.let { movie ->
+                            movie.releaseDate?.let { UpcomingItemDto(it, title.id, title.mediaType, movie.title, movie.posterPath) }
+                        }
+                        else -> null
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        return UpcomingDto(items.filter { it.date in today..last }.sortedBy { it.date })
+    }
+
+    override suspend fun deleteAccount(authorization: String) {
+        mutex.withLock {
+            authorized(authorization)
+            save(State())
+        }
+    }
+
     private suspend fun recommendations(title: StoredTitle): List<TitleDto> =
         catalog.getRecommendations(title.mediaType, title.id).body()?.results.orEmpty()
 
@@ -276,6 +322,7 @@ class FakeBackendApi(
     private fun httpError(code: Int) = HttpException(Response.error<Any>(code, "".toResponseBody(null)))
 
     private companion object {
+        const val UPCOMING_DAYS = 60
         val TV = MediaType.TV.apiPath
     }
 }

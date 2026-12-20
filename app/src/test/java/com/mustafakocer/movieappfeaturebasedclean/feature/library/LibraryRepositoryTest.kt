@@ -16,12 +16,16 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.Lib
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingEpisodeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.BackendSession
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.LibraryRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.EpisodeKey
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.UpcomingItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.InMemoryPreferencesDataStore
 import java.io.File
@@ -53,6 +57,7 @@ class LibraryRepositoryTest {
         var sessionsCreated = 0
         val requestedLanguages = mutableListOf<String>()
         var failure: Exception? = null
+        var upcoming: UpcomingDto? = null
 
         override suspend fun createAnonymousSession(): SessionDto {
             sessionsCreated++
@@ -91,6 +96,11 @@ class LibraryRepositoryTest {
 
         override suspend fun getHome(authorization: String, mediaType: String, language: String, region: String) =
             delegate.getHome(authorization, mediaType, language, region)
+
+        override suspend fun getUpcoming(authorization: String, language: String, region: String) =
+            upcoming ?: delegate.getUpcoming(authorization, language, region)
+
+        override suspend fun deleteAccount(authorization: String) = delegate.deleteAccount(authorization)
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -113,6 +123,7 @@ class LibraryRepositoryTest {
             session = BackendSession(InMemoryPreferencesDataStore(), api),
             dao = db.libraryDao(),
             languageProvider = LanguageProvider(LanguageRepository(InMemoryPreferencesDataStore())),
+            deviceRegion = { "TR" },
         )
     }
 
@@ -339,5 +350,26 @@ class LibraryRepositoryTest {
             assertTrue(e is AppException.Unknown)
         }
         assertNull(repository.observeItem(100, MediaType.TV).first())
+    }
+
+    @Test
+    fun `upcoming items are mapped and entries of an unknown type are skipped`() = runBlocking {
+        api.upcoming = UpcomingDto(
+            listOf(
+                UpcomingItemDto("2026-12-27", 1396, "tv", "Breaking Bad", "/zt.jpg", UpcomingEpisodeDto(6, 1, "Pilot")),
+                UpcomingItemDto("2027-01-15", 9, "movie", null, null, null),
+                UpcomingItemDto("2027-01-16", 7, "person"),
+            )
+        )
+
+        val items = repository.getUpcoming()
+
+        assertEquals(
+            listOf(
+                UpcomingItem("2026-12-27", 1396, MediaType.TV, "Breaking Bad", "/zt.jpg", 6, 1),
+                UpcomingItem("2027-01-15", 9, MediaType.MOVIE, "", null),
+            ),
+            items,
+        )
     }
 }

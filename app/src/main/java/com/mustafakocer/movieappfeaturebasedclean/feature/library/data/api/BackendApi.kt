@@ -7,8 +7,10 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.Lib
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UpcomingDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodesDto
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -61,4 +63,14 @@ interface BackendApi {
         @Query("language") language: String,
         @Query("region") region: String,
     ): HomeDto
+
+    @GET("v1/upcoming")
+    suspend fun getUpcoming(
+        @Header("Authorization") authorization: String,
+        @Query("language") language: String,
+        @Query("region") region: String,
+    ): UpcomingDto
+
+    @DELETE("v1/account")
+    suspend fun deleteAccount(@Header("Authorization") authorization: String)
 }

@@ -111,3 +111,25 @@ data class TitleSummaryDto(
     val voteAverage: Double? = null,
     val voteCount: Int? = null,
 )
+
+@Serializable
+data class UpcomingDto(
+    val items: List<UpcomingItemDto>? = null,
+)
+
+@Serializable
+data class UpcomingItemDto(
+    val date: String,
+    val id: Int,
+    val mediaType: String,
+    val title: String? = null,
+    val posterPath: String? = null,
+    val episode: UpcomingEpisodeDto? = null,
+)
+
+@Serializable
+data class UpcomingEpisodeDto(
+    val season: Int,
+    val episode: Int,
+    val name: String? = null,
+)

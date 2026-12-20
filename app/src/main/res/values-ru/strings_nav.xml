@@ -9,4 +9,5 @@
     <string name="my_list_tab_watched">Просмотрено</string>
     <string name="my_list_tab_empty">Здесь пока ничего нет.</string>
     <string name="my_list_tab_watching">Смотрю</string>
+    <string name="my_list_tab_upcoming">Скоро</string>
 </resources>

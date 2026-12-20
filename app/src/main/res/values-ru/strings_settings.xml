@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">Ваши данные</string>
+    <string name="settings_data_description">Ваши списки, оценки и просмотренные серии хранятся на нашем сервере под анонимной учётной записью, без имени и адреса почты.</string>
+    <string name="settings_delete_data">Удалить мои данные</string>
+    <string name="settings_delete_data_confirm_title">Удалить ваши данные?</string>
+    <string name="settings_delete_data_confirm_text">Ваши списки, оценки и просмотренные серии будут удалены навсегда. Это действие нельзя отменить.</string>
+    <string name="settings_delete_data_confirm">Удалить</string>
+    <string name="settings_delete_data_cancel">Отмена</string>
+    <string name="settings_delete_data_done">Ваши данные удалены</string>
+    <string name="settings_about_title">О приложении</string>
+    <string name="settings_tmdb_attribution">Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.</string>
+    <string name="settings_privacy_policy">Политика конфиденциальности</string>
+</resources>

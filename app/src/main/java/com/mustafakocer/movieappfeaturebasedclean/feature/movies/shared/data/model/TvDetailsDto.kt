@@ -41,4 +41,6 @@ data class TvDetailsDto(
     val episodeRunTime: List<Int>? = null,
     @SerialName("seasons")
     val seasons: List<SeasonDto>? = null,
+    @SerialName("next_episode_to_air")
+    val nextEpisodeToAir: NextEpisodeDto? = null,
 )

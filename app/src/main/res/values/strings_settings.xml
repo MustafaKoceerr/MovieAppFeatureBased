@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">Your data</string>
+    <string name="settings_data_description">Your lists, likes and watched episodes are stored on our server under an anonymous account, without your name or email.</string>
+    <string name="settings_delete_data">Delete my data</string>
+    <string name="settings_delete_data_confirm_title">Delete your data?</string>
+    <string name="settings_delete_data_confirm_text">Your lists, likes and watched episodes will be deleted permanently. This cannot be undone.</string>
+    <string name="settings_delete_data_confirm">Delete</string>
+    <string name="settings_delete_data_cancel">Cancel</string>
+    <string name="settings_delete_data_done">Your data was deleted</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+</resources>

@@ -10,8 +10,11 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
@@ -37,6 +40,9 @@ class SettingsScreenTest {
 
     private var backClicks = 0
     private var errorsShown = 0
+    private var deletions = 0
+    private var deletedShown = 0
+    private var policyClicks = 0
     private val selectedThemes = mutableListOf<ThemePreference>()
     private val selectedLanguages = mutableListOf<LanguagePreference>()
 
@@ -50,6 +56,9 @@ class SettingsScreenTest {
                     onThemeSelected = { selectedThemes += it },
                     onLanguageSelected = { selectedLanguages += it },
                     onErrorShown = { errorsShown++ },
+                    onDeleteDataConfirmed = { deletions++ },
+                    onDataDeletedShown = { deletedShown++ },
+                    onPrivacyPolicyClick = { policyClicks++ },
                 )
             }
         }
@@ -133,5 +142,53 @@ class SettingsScreenTest {
         composeRule.waitForIdle()
 
         assertEquals(1, errorsShown)
+    }
+
+    // --- data and about ---
+
+    @Test
+    fun `deleting the data asks first and cancel does nothing`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data)).performScrollTo().performClick()
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data_confirm_text)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data_cancel)).performClick()
+
+        composeRule.onAllNodesWithText(composeRule.string(R.string.settings_delete_data_confirm_text)).assertCountEquals(0)
+        assertEquals(0, deletions)
+    }
+
+    @Test
+    fun `confirming deletes the data`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data)).performScrollTo().performClick()
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data_confirm)).performClick()
+
+        assertEquals(1, deletions)
+    }
+
+    @Test
+    fun `the delete button is disabled while deleting`() {
+        show(SettingsUiState(isDeleting = true))
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data)).performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a finished deletion is confirmed once`() {
+        show(SettingsUiState(dataDeleted = true))
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_delete_data_done)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the TMDB attribution is shown and the privacy policy link is wired`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_tmdb_attribution)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_privacy_policy)).performScrollTo().performClick()
+
+        assertEquals(1, policyClicks)
     }
 }

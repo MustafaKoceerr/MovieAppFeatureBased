@@ -15,7 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -34,7 +34,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.formattedReleaseDate
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.UpcomingItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.MoviePoster
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.PosterSize
@@ -51,6 +53,7 @@ fun MyListScreen(
         R.string.my_list_tab_watching to state.watching,
         R.string.my_list_tab_watchlist to state.watchlist,
         R.string.my_list_tab_watched to state.watched,
+        R.string.my_list_tab_upcoming to state.upcoming,
     )
     // Until the user picks a tab, the first list that has something in it is shown.
     var pickedTab by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -59,12 +62,13 @@ fun MyListScreen(
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_my_list)) }) }
     ) { paddingValues ->
+        // Upcoming is derived from the lists, so it cannot be the only one with content.
         if (tabs.all { it.second.isEmpty() }) {
             EmptyLibrary(modifier = Modifier.fillMaxSize().padding(paddingValues))
             return@Scaffold
         }
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            PrimaryTabRow(selectedTabIndex = selectedTab) {
+            PrimaryScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
                 tabs.forEachIndexed { index, (label, _) ->
                     Tab(
                         selected = selectedTab == index,
@@ -73,8 +77,7 @@ fun MyListScreen(
                     )
                 }
             }
-            val titles = tabs[selectedTab].second
-            if (titles.isEmpty()) {
+            if (tabs[selectedTab].second.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(R.string.my_list_tab_empty),
@@ -82,7 +85,14 @@ fun MyListScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            } else if (selectedTab == UPCOMING_TAB) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(state.upcoming, key = { "${it.mediaType.name}_${it.id}" }) { item ->
+                        UpcomingRow(item = item, onClick = { onTitleClick(item.id, item.mediaType) })
+                    }
+                }
             } else {
+                val titles = listOf(state.watching, state.watchlist, state.watched)[selectedTab]
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(titles, key = { "${it.mediaType.name}_${it.id}" }) { title ->
                         LibraryRow(
@@ -131,6 +141,33 @@ private fun LibraryRow(title: LibraryItem, onClick: () -> Unit) {
 }
 
 @Composable
+private fun UpcomingRow(item: UpcomingItem, onClick: () -> Unit) {
+    val date = formattedReleaseDate(item.date)
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = {
+            MoviePoster(posterPath = item.posterUrl, contentDescription = item.title, size = PosterSize.Small)
+        },
+        headlineContent = {
+            Text(
+                text = item.title.ifBlank { stringResource(R.string.unknown_title) },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                if (item.season != null && item.episode != null) {
+                    "$date · " + stringResource(R.string.episode_code, item.season, item.episode)
+                } else {
+                    date
+                }
+            )
+        },
+    )
+}
+
+@Composable
 private fun EmptyLibrary(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(32.dp),
@@ -162,3 +199,5 @@ private fun EmptyLibrary(modifier: Modifier = Modifier) {
 private fun MyListScreenPreview() {
     MovieDiscoveryTheme { MyListScreen(state = MyListUiState(), onTitleClick = { _, _ -> }, onShowClick = {}) }
 }
+
+private const val UPCOMING_TAB = 3

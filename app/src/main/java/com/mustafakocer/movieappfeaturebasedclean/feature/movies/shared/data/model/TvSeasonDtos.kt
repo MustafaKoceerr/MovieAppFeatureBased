@@ -32,3 +32,16 @@ data class EpisodeDto(
     @SerialName("air_date")
     val airDate: String? = null,
 )
+
+/** `next_episode_to_air` of a show's details; absent when nothing is scheduled. */
+@Serializable
+data class NextEpisodeDto(
+    @SerialName("air_date")
+    val airDate: String? = null,
+    @SerialName("season_number")
+    val seasonNumber: Int? = null,
+    @SerialName("episode_number")
+    val episodeNumber: Int? = null,
+    @SerialName("name")
+    val name: String? = null,
+)

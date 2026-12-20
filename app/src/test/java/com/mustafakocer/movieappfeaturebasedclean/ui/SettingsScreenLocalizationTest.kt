@@ -38,6 +38,9 @@ class SettingsScreenLocalizationTest {
                     onThemeSelected = {},
                     onLanguageSelected = {},
                     onErrorShown = {},
+                    onDeleteDataConfirmed = {},
+                    onDataDeletedShown = {},
+                    onPrivacyPolicyClick = {},
                 )
             }
         }

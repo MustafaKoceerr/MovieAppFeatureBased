@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">I tuoi dati</string>
+    <string name="settings_data_description">Le tue liste, i tuoi giudizi e gli episodi visti sono salvati sul nostro server con un account anonimo, senza il tuo nome né la tua email.</string>
+    <string name="settings_delete_data">Elimina i miei dati</string>
+    <string name="settings_delete_data_confirm_title">Eliminare i tuoi dati?</string>
+    <string name="settings_delete_data_confirm_text">Le tue liste, i tuoi giudizi e gli episodi visti verranno eliminati definitivamente. L’operazione non può essere annullata.</string>
+    <string name="settings_delete_data_confirm">Elimina</string>
+    <string name="settings_delete_data_cancel">Annulla</string>
+    <string name="settings_delete_data_done">I tuoi dati sono stati eliminati</string>
+    <string name="settings_about_title">Informazioni</string>
+    <string name="settings_tmdb_attribution">Questo prodotto utilizza l’API di TMDB ma non è approvato né certificato da TMDB.</string>
+    <string name="settings_privacy_policy">Informativa sulla privacy</string>
+</resources>

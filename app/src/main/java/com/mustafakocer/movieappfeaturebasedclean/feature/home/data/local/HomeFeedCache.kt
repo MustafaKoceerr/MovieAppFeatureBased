@@ -23,4 +23,8 @@ class HomeFeedCache(
             }
         }
     }
+
+    suspend fun clear() {
+        withContext(Dispatchers.IO) { directory.deleteRecursively() }
+    }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_data_title">Deine Daten</string>
+    <string name="settings_data_description">Deine Listen, Bewertungen und gesehenen Folgen werden unter einem anonymen Konto auf unserem Server gespeichert, ohne deinen Namen oder deine E-Mail-Adresse.</string>
+    <string name="settings_delete_data">Meine Daten löschen</string>
+    <string name="settings_delete_data_confirm_title">Deine Daten löschen?</string>
+    <string name="settings_delete_data_confirm_text">Deine Listen, Bewertungen und gesehenen Folgen werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_delete_data_confirm">Löschen</string>
+    <string name="settings_delete_data_cancel">Abbrechen</string>
+    <string name="settings_delete_data_done">Deine Daten wurden gelöscht</string>
+    <string name="settings_about_title">Info</string>
+    <string name="settings_tmdb_attribution">Dieses Produkt verwendet die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.</string>
+    <string name="settings_privacy_policy">Datenschutzerklärung</string>
+</resources>
