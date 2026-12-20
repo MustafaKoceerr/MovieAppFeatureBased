@@ -66,39 +66,6 @@ android {
             buildConfigField("Boolean", "ENABLE_LOGGING", "true")
         }
     }
-//    // ✅ YENİ: Product Flavors
-//    flavorDimensions += "version"
-//    productFlavors {
-//        create("free") {
-//            dimension = "version"
-//            applicationIdSuffix = ".free"
-//            versionNameSuffix = "-free"
-//
-//            // Free version BuildConfig
-//            buildConfigField("Boolean", "IS_PREMIUM", "false")
-//            buildConfigField("String", "VERSION_TYPE", "\"Free\"")
-//            buildConfigField("Boolean", "ENABLE_ADS", "true")
-//            buildConfigField("Boolean", "ENABLE_OFFLINE_MODE", "false")
-//
-//            // Free version app name
-//            resValue("string", "app_name", "Movie App Free")
-//        }
-//
-//        create("premium") {
-//            dimension = "version"
-//            applicationIdSuffix = ".premium"
-//            versionNameSuffix = "-premium"
-//
-//            // Premium version BuildConfig
-//            buildConfigField("Boolean", "IS_PREMIUM", "true")
-//            buildConfigField("String", "VERSION_TYPE", "\"Premium\"")
-//            buildConfigField("Boolean", "ENABLE_ADS", "false")
-//            buildConfigField("Boolean", "ENABLE_OFFLINE_MODE", "true")
-//
-//            // Premium version app name
-//            resValue("string", "app_name", "Movie App Premium")
-//        }
-//    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -106,7 +73,7 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true  // ✅ BuildConfig enable
+        buildConfig = true
     }
     testOptions {
         unitTests {
@@ -158,10 +125,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.ui.test.junit4)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
 
     // --- DEBUG ---
     debugImplementation(libs.androidx.ui.tooling)

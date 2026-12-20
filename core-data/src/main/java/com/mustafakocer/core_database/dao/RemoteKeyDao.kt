@@ -22,12 +22,4 @@ interface RemoteKeyDao : BaseDao<RemoteKey> {
 
     @Query("DELETE FROM remote_keys WHERE `query` = :query AND `language` = :language")
     suspend fun deleteRemoteKey(query: String, language: String): Int
-
-    @Query("DELETE FROM remote_keys")
-    suspend fun clearAllRemoteKeys(): Int
-
-    @Query("DELETE FROM remote_keys WHERE cache_expires_at <= :expirationTime")
-    suspend fun deleteExpiredRemoteKeys(
-        expirationTime: Long = System.currentTimeMillis(),
-    ): Int
 }
