@@ -1,12 +1,15 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.library.di
 
 import android.content.Context
+import androidx.core.app.LocaleManagerCompat
 import com.mustafakocer.movieappfeaturebasedclean.BuildConfig
 import com.mustafakocer.movieappfeaturebasedclean.data.database.AppDatabase
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.local.HomeFeedCache
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api.BackendApi
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake.FakeBackendApi
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.dao.LibraryDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
+import com.mustafakocer.movieappfeaturebasedclean.util.DeviceRegion
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,6 +44,17 @@ object LibraryModule {
             .build()
             .create(BackendApi::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideDeviceRegion(@ApplicationContext context: Context): DeviceRegion = DeviceRegion {
+        LocaleManagerCompat.getSystemLocales(context).get(0)?.country.orEmpty()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHomeFeedCache(@ApplicationContext context: Context, json: Json): HomeFeedCache =
+        HomeFeedCache(File(context.cacheDir, "home_feed"), json)
 
     @Provides
     @Singleton

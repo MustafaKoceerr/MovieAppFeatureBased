@@ -21,4 +21,7 @@
     <string name="details_action_error">Salvataggio non riuscito. Controlla la connessione.</string>
     <string name="details_action_episodes">Episodi</string>
     <string name="details_action_episodes_progress">Episodi · %1$d/%2$d</string>
+    <string name="details_trailer">Trailer</string>
+    <string name="details_where_to_watch">Dove guardarlo</string>
+    <string name="details_justwatch">Dati streaming di JustWatch</string>
 </resources>

@@ -42,6 +42,12 @@ interface MovieApiService {
      * @param query The search term to look for.
      * @param page The page number of the search results to fetch.
      */
+    @GET("{media_type}/{id}/recommendations")
+    suspend fun getRecommendations(
+        @Path("media_type") mediaType: String,
+        @Path("id") id: Int,
+    ): Response<PaginatedResponseDto<TitleDto>>
+
     @GET("search/multi")
     suspend fun searchMulti(
         @Query("query") query: String,
@@ -57,6 +63,8 @@ interface MovieApiService {
     @GET("movie/{movie_id}")
     suspend fun getMovieDetails(
         @Path("movie_id") movieId: Int,
+        @Query("append_to_response") append: String? = null,
+        @Query("include_video_language") videoLanguages: String? = null,
     ): Response<MovieDetailsDto>
 
     /**
@@ -66,6 +74,8 @@ interface MovieApiService {
     @GET("tv/{tv_id}")
     suspend fun getTvDetails(
         @Path("tv_id") tvId: Int,
+        @Query("append_to_response") append: String? = null,
+        @Query("include_video_language") videoLanguages: String? = null,
     ): Response<TvDetailsDto>
 
     @GET("tv/{tv_id}/season/{season_number}")

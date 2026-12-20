@@ -21,4 +21,7 @@
     <string name="details_action_error">Échec de l’enregistrement. Vérifie ta connexion.</string>
     <string name="details_action_episodes">Épisodes</string>
     <string name="details_action_episodes_progress">Épisodes · %1$d/%2$d</string>
+    <string name="details_trailer">Bande-annonce</string>
+    <string name="details_where_to_watch">Où regarder</string>
+    <string name="details_justwatch">Données de streaming par JustWatch</string>
 </resources>

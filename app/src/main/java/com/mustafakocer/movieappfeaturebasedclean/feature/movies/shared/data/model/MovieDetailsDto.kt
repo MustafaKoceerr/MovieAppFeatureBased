@@ -93,6 +93,10 @@ data class MovieDetailsDto(
     val video: Boolean? = null,
     @SerialName("vote_average")
     val voteAverage: Double? = null,
+    @SerialName("videos")
+    val videos: VideosDto? = null,
+    @SerialName("watch/providers")
+    val watchProviders: WatchProvidersDto? = null,
     @SerialName("vote_count")
     val voteCount: Long? = null,
 )

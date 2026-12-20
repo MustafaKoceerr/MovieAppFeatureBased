@@ -21,4 +21,7 @@
     <string name="details_action_error">Kaydedilemedi. Bağlantını kontrol et.</string>
     <string name="details_action_episodes">Bölümler</string>
     <string name="details_action_episodes_progress">Bölümler · %1$d/%2$d</string>
+    <string name="details_trailer">Fragman</string>
+    <string name="details_where_to_watch">Nereden izlenir</string>
+    <string name="details_justwatch">Yayın bilgisi: JustWatch</string>
 </resources>

@@ -18,6 +18,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.scre
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeUiState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.testutil.homeRow
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.string
 import com.mustafakocer.movieappfeaturebasedclean.testutil.tvTitleListItem
@@ -41,9 +42,9 @@ class HomeScreenTest {
     private val viewAllCategories = mutableListOf<TitleCategory>()
 
     private val content = HomeUiState(
-        categories = mapOf(
-            TitleCategory.MOVIE_POPULAR to listOf(movieListItem(1, "Popular One"), movieListItem(2, "Popular Two")),
-            TitleCategory.MOVIE_TOP_RATED to listOf(movieListItem(3, "Top Rated One")),
+        rows = listOf(
+            homeRow(TitleCategory.MOVIE_POPULAR, listOf(movieListItem(1, "Popular One"), movieListItem(2, "Popular Two"))),
+            homeRow(TitleCategory.MOVIE_TOP_RATED, listOf(movieListItem(3, "Top Rated One"))),
         )
     )
 
@@ -123,7 +124,7 @@ class HomeScreenTest {
         show(
             HomeUiState(
                 selectedMediaType = MediaType.TV,
-                categories = mapOf(TitleCategory.TV_POPULAR to listOf(tvTitleListItem(9, "Show Nine")))
+                rows = listOf(homeRow(TitleCategory.TV_POPULAR, listOf(tvTitleListItem(9, "Show Nine"))))
             )
         )
 

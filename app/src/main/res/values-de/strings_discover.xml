@@ -5,4 +5,7 @@
     <string name="category_title_tv_on_the_air">Laufende Serien</string>
     <string name="media_type_movies">Filme</string>
     <string name="media_type_tv_shows">Serien</string>
+    <string name="home_row_for_you">Für dich</string>
+    <string name="home_row_because_you_liked">Weil dir %1$s gefallen hat</string>
+    <string name="home_row_trending">Im Trend</string>
 </resources>

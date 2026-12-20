@@ -38,6 +38,8 @@ import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.core_ui.component.util.bounceClick
 import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRow
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRowKind
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.TitleCategorySection
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeUiState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
@@ -181,17 +183,25 @@ private fun HomeContent(
 
         // Iterate through movie categories and display them.
         // The order is determined by the enum's declaration order.
-        state.categories.forEach { (category, movies) ->
+        state.rows.forEach { row ->
             TitleCategorySection(
-                categoryTitle = category.toLocalizedTitle(),
-                movies = movies,
+                categoryTitle = row.title(),
+                movies = row.items,
                 onTitleClick = onTitleClick,
-                onViewAllClick = { onViewAllClick(category) }
+                onViewAllClick = row.category?.let { category -> { onViewAllClick(category) } },
             )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
     }
+}
+
+@Composable
+private fun HomeRow.title(): String = when (kind) {
+    HomeRowKind.FOR_YOU -> stringResource(R.string.home_row_for_you)
+    HomeRowKind.BECAUSE_YOU_LIKED -> stringResource(R.string.home_row_because_you_liked, referenceTitle.orEmpty())
+    HomeRowKind.TRENDING -> stringResource(R.string.home_row_trending)
+    else -> category?.toLocalizedTitle().orEmpty()
 }
 
 private val previewMovies = List(6) { index ->
@@ -213,9 +223,9 @@ private fun HomeScreenContentPreview() {
     MovieDiscoveryTheme {
         HomeScreen(
             state = HomeUiState(
-                categories = mapOf(
-                    TitleCategory.MOVIE_POPULAR to previewMovies,
-                    TitleCategory.MOVIE_TOP_RATED to previewMovies.reversed(),
+                rows = listOf(
+                    HomeRow(HomeRowKind.FOR_YOU, previewMovies),
+                    HomeRow(HomeRowKind.POPULAR, previewMovies.reversed(), TitleCategory.MOVIE_POPULAR),
                 )
             ),
             snackbarHostState = remember { SnackbarHostState() },

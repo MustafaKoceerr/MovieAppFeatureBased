@@ -2,6 +2,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
@@ -52,4 +53,12 @@ interface BackendApi {
         @Query("language") language: String,
         @Body changes: EpisodeChangesDto,
     ): EpisodesResultDto
+
+    @GET("v1/home")
+    suspend fun getHome(
+        @Header("Authorization") authorization: String,
+        @Query("mediaType") mediaType: String,
+        @Query("language") language: String,
+        @Query("region") region: String,
+    ): HomeDto
 }

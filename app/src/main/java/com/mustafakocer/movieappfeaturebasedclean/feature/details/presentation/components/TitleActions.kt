@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -44,6 +45,7 @@ fun TitleActions(
     modifier: Modifier = Modifier,
     episodesLabel: String? = null,
     onEpisodesClick: () -> Unit = {},
+    onTrailerClick: (() -> Unit)? = null,
 ) {
     FlowRow(
         modifier = modifier,
@@ -83,6 +85,19 @@ fun TitleActions(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.List,
+                        contentDescription = null,
+                        modifier = Modifier.size(AssistChipDefaults.IconSize),
+                    )
+                },
+            )
+        }
+        if (onTrailerClick != null) {
+            AssistChip(
+                onClick = onTrailerClick,
+                label = { Text(stringResource(R.string.details_trailer)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
                         contentDescription = null,
                         modifier = Modifier.size(AssistChipDefaults.IconSize),
                     )

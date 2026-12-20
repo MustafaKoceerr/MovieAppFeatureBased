@@ -92,6 +92,9 @@ fun TitleDetailsContent(
                     episodeCount = movie.episodeCount
                 )
                 actions()
+                if (movie.watchProviders.isNotEmpty()) {
+                    WhereToWatchSection(providers = movie.watchProviders)
+                }
                 if (movie.genres.isNotEmpty()) {
                     MovieGenresSection(genres = movie.genres)
                 }
@@ -263,6 +266,31 @@ private fun RefreshLoadingIndicator(modifier: Modifier = Modifier) {
  * It allows the chips to wrap to the next line gracefully on smaller screens, creating a
  * responsive layout without complex manual calculations.
  */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WhereToWatchSection(providers: List<String>, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = stringResource(R.string.details_where_to_watch), style = MaterialTheme.typography.titleMedium)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            providers.forEach { provider ->
+                AssistChip(
+                    onClick = { /* No-op: shows where the title streams, it is not a link. */ },
+                    label = { Text(text = provider, style = MaterialTheme.typography.bodyMedium) }
+                )
+            }
+        }
+        // TMDB requires this attribution wherever its watch provider data is shown.
+        Text(
+            text = stringResource(R.string.details_justwatch),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MovieGenresSection(genres: List<Genre>, modifier: Modifier = Modifier) {

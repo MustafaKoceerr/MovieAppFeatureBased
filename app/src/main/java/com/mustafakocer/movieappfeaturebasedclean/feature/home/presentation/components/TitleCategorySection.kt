@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -35,7 +36,7 @@ fun TitleCategorySection(
     categoryTitle: String,
     movies: List<TitleListItem>,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
-    onViewAllClick: () -> Unit,
+    onViewAllClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     // Architectural Decision: If the movie list for a category is empty, we render nothing.
@@ -47,7 +48,8 @@ fun TitleCategorySection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -55,8 +57,10 @@ fun TitleCategorySection(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f) // Ensures the title takes available space, pushing the button to the end.
             )
-            TextButton(onClick = onViewAllClick) {
-                Text(stringResource(R.string.view_all))
+            if (onViewAllClick != null) {
+                TextButton(onClick = onViewAllClick) {
+                    Text(stringResource(R.string.view_all))
+                }
             }
         }
 

@@ -2,7 +2,6 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.ma
 
 import com.mustafakocer.core_database.cache.CacheDuration
 import com.mustafakocer.core_database.cache.CacheMetadata
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.HomeMovieEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.MovieListEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
@@ -10,6 +9,8 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mod
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.SeasonDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.SeasonDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.VideosDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.WatchProvidersDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Episode
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Season
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
@@ -43,14 +44,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
  * @return A [TitleListItem] domain model.
  */
 fun MovieListEntity.toDomainList(): TitleListItem =
-    titleListItem(id, MediaType.valueOf(mediaType), title, overview, posterPath, releaseDate, voteAverage, voteCount)
-
-/**
- * Maps a [HomeMovieEntity] from the database to a [TitleListItem] domain model.
- *
- * @return A [TitleListItem] domain model.
- */
-fun HomeMovieEntity.toDomainList(): TitleListItem =
     titleListItem(id, MediaType.valueOf(mediaType), title, overview, posterPath, releaseDate, voteAverage, voteCount)
 
 // ============================================
@@ -99,7 +92,7 @@ private fun titleListItem(
 /**
  * Maps a [MovieDetailsDto] from the network to a rich [TitleDetails] domain model.
  */
-fun MovieDetailsDto.toDomain(): TitleDetails {
+fun MovieDetailsDto.toDomain(region: String = ""): TitleDetails {
     return TitleDetails(
         id = id.toInt(),
         mediaType = MediaType.MOVIE,
@@ -113,7 +106,9 @@ fun MovieDetailsDto.toDomain(): TitleDetails {
         seasonCount = null,
         episodeCount = null,
         tagline = tagline?.takeIf { it.isNotBlank() } ?: "",
-        genres = genres.toDomainGenres()
+        genres = genres.toDomainGenres(),
+        trailerUrl = videos.toTrailerUrl(),
+        watchProviders = watchProviders.namesFor(region),
     )
 }
 
@@ -121,7 +116,7 @@ fun MovieDetailsDto.toDomain(): TitleDetails {
  * Maps a [TvDetailsDto] from the network to a rich [TitleDetails] domain model. The first episode
  * run time is used as the runtime; an empty list or 0 means unknown.
  */
-fun TvDetailsDto.toDomain(): TitleDetails {
+fun TvDetailsDto.toDomain(region: String = ""): TitleDetails {
     return TitleDetails(
         id = id,
         mediaType = MediaType.TV,
@@ -136,7 +131,9 @@ fun TvDetailsDto.toDomain(): TitleDetails {
         episodeCount = numberOfEpisodes,
         tagline = tagline?.takeIf { it.isNotBlank() } ?: "",
         genres = genres.toDomainGenres(),
-        seasons = seasons.toDomainSeasons()
+        seasons = seasons.toDomainSeasons(),
+        trailerUrl = videos.toTrailerUrl(),
+        watchProviders = watchProviders.namesFor(region),
     )
 }
 
@@ -203,41 +200,6 @@ fun TitleDto.toEntity(
     )
 }
 
-/**
- * Maps a [TitleDto] from the network to a [HomeMovieEntity] for the home screen cache.
- *
- * @param category The category this movie belongs to.
- * @param language The language this movie was fetched for.
- * @param mediaType The kind of title; part of the cache key, since a movie and a TV show can share an id.
- * @return A [HomeMovieEntity] ready for database insertion.
- */
-fun TitleDto.toHomeMovieEntity(
-    category: String,
-    language: String,
-    mediaType: MediaType,
-): HomeMovieEntity {
-    return HomeMovieEntity(
-        id = id,
-        mediaType = mediaType.name,
-        language = language,
-        category = category,
-        title = title ?: name,
-        overview = overview,
-        posterPath = posterPath,
-        backdropPath = backdropPath,
-        releaseDate = releaseDate ?: firstAirDate,
-        voteAverage = voteAverage,
-        voteCount = voteCount,
-        genreIds = genreIds,
-        adult = adult,
-        popularity = popularity,
-        originalLanguage = originalLanguage,
-        originalTitle = originalTitle,
-        video = video,
-        cacheMetadata = CacheMetadata.create(CacheDuration.TWENTY_FOUR_HOURS_MS)
-    )
-}
-
 // ============================================
 // 4. LIST EXTENSION FUNCTIONS
 // ============================================
@@ -281,25 +243,6 @@ fun List<TitleDto>.toEntityList(
     }
 }
 
-/**
- * Maps a list of [HomeMovieEntity] to a list of [TitleListItem] domain models.
- */
-@JvmName("toDomainListFromHomeEntity")
-fun List<HomeMovieEntity>.toDomainList(): List<TitleListItem> {
-    return this.map { it.toDomainList() }
-}
-
-/**
- * Maps a list of [TitleDto] to a list of [HomeMovieEntity].
- */
-fun List<TitleDto>.toHomeMovieEntityList(
-    category: String,
-    language: String,
-    mediaType: MediaType,
-): List<HomeMovieEntity> {
-    return this.map { it.toHomeMovieEntity(category, language, mediaType) }
-}
-
 /** Regular seasons in order. Specials (season 0) and seasons without episodes are left out. */
 fun List<SeasonDto>?.toDomainSeasons(): List<Season> = orEmpty()
     .mapNotNull { dto ->
@@ -319,3 +262,14 @@ fun SeasonDetailsDto.toDomainEpisodes(): List<Episode> = episodes.orEmpty()
         )
     }
     .sortedBy { it.episodeNumber }
+
+/** The first YouTube trailer, an official one if there is any. */
+fun VideosDto?.toTrailerUrl(): String? = this?.results.orEmpty()
+    .filter { it.site == "YouTube" && it.type == "Trailer" && !it.key.isNullOrBlank() }
+    .sortedByDescending { it.official == true }
+    .firstOrNull()
+    ?.let { "https://www.youtube.com/watch?v=${it.key}" }
+
+/** The subscription services of one country (ISO 3166-1 code such as "TR"). */
+fun WatchProvidersDto?.namesFor(region: String): List<String> =
+    this?.results?.get(region.uppercase())?.flatrate.orEmpty().mapNotNull { it.providerName?.takeIf(String::isNotBlank) }.distinct()

@@ -21,4 +21,7 @@
     <string name="details_action_error">No se pudo guardar. Revisa tu conexión.</string>
     <string name="details_action_episodes">Episodios</string>
     <string name="details_action_episodes_progress">Episodios · %1$d/%2$d</string>
+    <string name="details_trailer">Tráiler</string>
+    <string name="details_where_to_watch">Dónde ver</string>
+    <string name="details_justwatch">Datos de streaming de JustWatch</string>
 </resources>

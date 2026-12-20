@@ -25,4 +25,7 @@
     <string name="details_action_error">Не удалось сохранить. Проверьте подключение.</string>
     <string name="details_action_episodes">Серии</string>
     <string name="details_action_episodes_progress">Серии · %1$d/%2$d</string>
+    <string name="details_trailer">Трейлер</string>
+    <string name="details_where_to_watch">Где смотреть</string>
+    <string name="details_justwatch">Данные о стриминге: JustWatch</string>
 </resources>

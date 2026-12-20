@@ -9,7 +9,12 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repositor
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.CountryProvidersDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.ProviderDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.VideoDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.VideosDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.WatchProvidersDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
@@ -39,11 +44,13 @@ class TitleDetailsRepositoryTest {
 
     private var tvResponse: Response<TvDetailsDto> = Response.success(tvDetailsDto(id = 100))
     private val requestedTvIds = mutableListOf<Int>()
+    private val requestedExtras = mutableListOf<String>()
 
     private val api: MovieApiService = Mockito.mock(MovieApiService::class.java) { invocation ->
         when (invocation.method.name) {
             "getMovieDetails" -> {
                 requestedIds += invocation.getArgument<Int>(0)
+                requestedExtras += "${invocation.getArgument<String>(1)} ${invocation.getArgument<String>(2)}"
                 response
             }
 
@@ -61,7 +68,7 @@ class TitleDetailsRepositoryTest {
             if (invocation.method.name == "getLanguageFlow") language else null
         }
 
-    private val repository = TitleDetailsRepository(api, languageRepository)
+    private val repository = TitleDetailsRepository(api, languageRepository) { "TR" }
 
     @Test
     fun `emits loading and then the mapped movie details`() = runTest {
@@ -191,5 +198,29 @@ class TitleDetailsRepositoryTest {
             assertTrue(error.exception is AppException.Api.NotFound)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `trailers and the streaming services of the device country come with the details`() = runTest {
+        response = Response.success(
+            movieDetailsDto(id = 5).copy(
+                videos = VideosDto(listOf(VideoDto(key = "abc", site = "YouTube", type = "Trailer"))),
+                watchProviders = WatchProvidersDto(
+                    mapOf(
+                        "TR" to CountryProvidersDto(listOf(ProviderDto("Netflix"))),
+                        "US" to CountryProvidersDto(listOf(ProviderDto("Hulu"))),
+                    )
+                ),
+            )
+        )
+
+        repository.getTitleDetails(5, MediaType.MOVIE).test {
+            assertEquals(Resource.Loading, awaitItem())
+            val details = (awaitItem() as Resource.Success).data
+            assertEquals("https://www.youtube.com/watch?v=abc", details.trailerUrl)
+            assertEquals(listOf("Netflix"), details.watchProviders)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(listOf("videos,watch/providers en,en"), requestedExtras)
     }
 }

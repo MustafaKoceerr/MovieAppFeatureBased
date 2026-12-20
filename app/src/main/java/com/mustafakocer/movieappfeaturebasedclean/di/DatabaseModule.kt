@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.mustafakocer.core_database.dao.RemoteKeyDao
-import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.local.dao.HomeMovieDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.local.dao.MovieListDao
 import com.mustafakocer.movieappfeaturebasedclean.data.database.AppDatabase
 import com.mustafakocer.movieappfeaturebasedclean.data.database.DatabaseConstants
@@ -67,11 +66,5 @@ object DatabaseModule {
     @Singleton
     fun provideRemoteKeyDao(appDatabase: AppDatabase): RemoteKeyDao {
         return appDatabase.remoteKeyDao()
-    }
-
-    @Provides
-    @Singleton
-    fun provideHomeMovieDao(appDatabase: AppDatabase): HomeMovieDao {
-        return appDatabase.homeMovieDao()
     }
 }

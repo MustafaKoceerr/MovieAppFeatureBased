@@ -4,10 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase.GetHomeScreenDataUseCase
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.repository.HomeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRow
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -20,23 +19,23 @@ import kotlinx.coroutines.flow.update
 
 data class HomeUiState(
     val selectedMediaType: MediaType = MediaType.MOVIE,
-    val categories: Map<TitleCategory, List<TitleListItem>> = emptyMap(),
+    val rows: List<HomeRow> = emptyList(),
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val error: AppException? = null,
 ) {
     /** Full-screen skeleton only while there is nothing to show yet. */
     val showFullScreenLoading: Boolean
-        get() = isLoading && categories.isEmpty()
+        get() = isLoading && rows.isEmpty()
 
     /** Full-screen error only if there is no (cached) content to fall back on. */
     val showFullScreenError: Boolean
-        get() = error != null && categories.isEmpty()
+        get() = error != null && rows.isEmpty()
 }
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getHomeScreenDataUseCase: GetHomeScreenDataUseCase,
+    private val homeRepository: HomeRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -57,7 +56,7 @@ class HomeViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 selectedMediaType = mediaType,
-                categories = emptyMap(),
+                rows = emptyList(),
                 isLoading = false,
                 isRefreshing = false,
                 error = null,
@@ -70,19 +69,19 @@ class HomeViewModel @Inject constructor(
         if (isRefresh) _uiState.update { it.copy(isRefreshing = true) }
 
         dataCollectionJob?.cancel()
-        dataCollectionJob = getHomeScreenDataUseCase(_uiState.value.selectedMediaType, isRefresh)
+        dataCollectionJob = homeRepository.getHome(_uiState.value.selectedMediaType, isRefresh)
             .onEach { resource ->
                 when (resource) {
                     is Resource.Loading -> _uiState.update {
                         // Keep showing cached content instead of flashing a skeleton.
-                        if (it.categories.isEmpty()) it.copy(isLoading = true, error = null) else it
+                        if (it.rows.isEmpty()) it.copy(isLoading = true, error = null) else it
                     }
 
                     is Resource.Success -> _uiState.update {
                         it.copy(
                             isLoading = false,
                             isRefreshing = false,
-                            categories = resource.data,
+                            rows = resource.data,
                             error = null,
                         )
                     }

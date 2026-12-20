@@ -5,4 +5,7 @@
     <string name="category_title_tv_on_the_air">Yayındaki Diziler</string>
     <string name="media_type_movies">Filmler</string>
     <string name="media_type_tv_shows">Diziler</string>
+    <string name="home_row_for_you">Senin için</string>
+    <string name="home_row_because_you_liked">%1$s beğendiğin için</string>
+    <string name="home_row_trending">Trend</string>
 </resources>

@@ -88,6 +88,9 @@ class LibraryRepositoryTest {
             failure?.let { throw it }
             return delegate.putEpisodes(authorization, showId, language, changes)
         }
+
+        override suspend fun getHome(authorization: String, mediaType: String, language: String, region: String) =
+            delegate.getHome(authorization, mediaType, language, region)
     }
 
     private val json = Json { ignoreUnknownKeys = true }

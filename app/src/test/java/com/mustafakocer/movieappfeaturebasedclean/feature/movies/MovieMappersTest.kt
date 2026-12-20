@@ -3,8 +3,6 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.movies
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomainList
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntityList
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntity
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntityList
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toTitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
@@ -46,15 +44,13 @@ class MovieMappersTest {
     }
 
     @Test
-    fun `list entities and home entities map to the same list item as the dto`() {
+    fun `list entities map to the same list item as the dto`() {
         val dto = movieDto(id = 3, title = "Heat", releaseDate = "1995-12-15")
 
         val fromDto = dto.toTitleListItem(MediaType.MOVIE)
         val fromListEntity = dto.toEntity("popular", page = 1, position = 0, language = "en-US", mediaType = MediaType.MOVIE).toDomainList()
-        val fromHomeEntity = dto.toHomeMovieEntity("popular", "en-US", MediaType.MOVIE).toDomainList()
 
         assertEquals(fromDto, fromListEntity)
-        assertEquals(fromDto, fromHomeEntity)
     }
 
     @Test
@@ -83,14 +79,5 @@ class MovieMappersTest {
         assertEquals(setOf("tr-TR"), entities.map { it.language }.toSet())
         assertEquals(setOf(3), entities.map { it.page }.toSet())
         entities.forEach { assertNotNull(it.cacheMetadata) }
-    }
-
-    @Test
-    fun `home entities keep category and language`() {
-        val entities = listOf(movieDto(1), movieDto(2)).toHomeMovieEntityList("upcoming", "de-DE", MediaType.MOVIE)
-
-        assertEquals(setOf("upcoming"), entities.map { it.category }.toSet())
-        assertEquals(setOf("de-DE"), entities.map { it.language }.toSet())
-        assertEquals(listOf(1, 2), entities.map { it.id })
     }
 }

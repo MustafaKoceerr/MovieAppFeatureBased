@@ -3,11 +3,15 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api.BackendApi
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeRowDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.ProgressDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.ReferenceDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleSummaryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UserDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodesDto
@@ -15,6 +19,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.L
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomainSeasons
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import java.io.File
@@ -143,6 +148,66 @@ class FakeBackendApi(
         mutex.withLock { save(authorized(authorization).with(title)) }
         return EpisodesResultDto(item = title.describedAs(details), watched = title.episodes.toDto())
     }
+
+    override suspend fun getHome(authorization: String, mediaType: String, language: String, region: String): HomeDto {
+        val library = mutex.withLock { authorized(authorization).titles }
+        if (MediaType.fromApi(mediaType) == null) throw httpError(400)
+
+        // Never suggested: what is on a list or in progress already, and what the user disliked.
+        val hidden = library
+            .filter { it.status != null || it.episodes.isNotEmpty() || it.reaction == Reaction.DISLIKED.apiValue }
+            .map { it.mediaType to it.id }
+            .toSet()
+        val own = library.filter { it.mediaType == mediaType }.sortedByDescending { it.updatedAt }
+        val liked = own.firstOrNull { it.reaction == Reaction.LIKED.apiValue }
+        val tasteOf = own
+            .filter { it !== liked && it.reaction != Reaction.DISLIKED.apiValue }
+            .filter { it.reaction != null || it.status == LibraryStatus.WATCHED.apiValue || it.episodes.isNotEmpty() }
+            .take(3)
+        val general = if (mediaType == TV) listOf("on_the_air", "popular", "top_rated")
+        else listOf("now_playing", "popular", "top_rated", "upcoming")
+
+        val candidates: List<Triple<String, StoredTitle?, List<TitleDto>>> = coroutineScope {
+            val forYou = async { roundRobin(tasteOf.map { recommendations(it) }) }
+            val becauseLiked = async { liked?.let { recommendations(it) }.orEmpty() }
+            val generalRows = general.map { category ->
+                async { category to (1..2).flatMap { page -> catalog.getTitles(mediaType, category, page).body()?.results.orEmpty() } }
+            }
+            listOf(Triple("for_you", null, forYou.await()), Triple("because_you_liked", liked, becauseLiked.await())) +
+                generalRows.awaitAll().map { Triple(it.first, null, it.second) }
+        }
+
+        // A title is shown once: the first row that has it keeps it.
+        val seen = hidden.toMutableSet()
+        val rows = candidates.mapNotNull { (kind, reference, titles) ->
+            val items = titles.filter { (mediaType to it.id) !in seen }.distinctBy { it.id }.take(20)
+            if (items.size < 5) return@mapNotNull null
+            seen += items.map { mediaType to it.id }
+            HomeRowDto(
+                kind = kind,
+                reference = reference?.let { ReferenceDto(it.id, it.mediaType, describe(it).title) },
+                items = items.map { it.toSummary(mediaType) },
+            )
+        }
+        return HomeDto(rows = rows.take(8))
+    }
+
+    private suspend fun recommendations(title: StoredTitle): List<TitleDto> =
+        catalog.getRecommendations(title.mediaType, title.id).body()?.results.orEmpty()
+
+    private fun <T> roundRobin(lists: List<List<T>>): List<T> =
+        (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { index -> lists.mapNotNull { it.getOrNull(index) } }
+
+    private fun TitleDto.toSummary(mediaType: String) = TitleSummaryDto(
+        id = id,
+        mediaType = mediaType,
+        title = title ?: name,
+        overview = overview,
+        posterPath = posterPath,
+        releaseYear = (releaseDate ?: firstAirDate).orEmpty().take(4),
+        voteAverage = voteAverage,
+        voteCount = voteCount,
+    )
 
     private suspend fun describe(title: StoredTitle): LibraryItemDto =
         if (title.mediaType == TV) {

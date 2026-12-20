@@ -1,6 +1,7 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.screen
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -67,5 +68,9 @@ fun TitleDetailsRoute(
         onLikeClick = viewModel::onLikeClick,
         onDislikeClick = viewModel::onDislikeClick,
         onEpisodesClick = { state.movie?.let { onNavigateToEpisodes(it.id) } },
+        onTrailerClick = { url ->
+            // Opens the YouTube app, or the browser when it is not installed.
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        },
     )
 }

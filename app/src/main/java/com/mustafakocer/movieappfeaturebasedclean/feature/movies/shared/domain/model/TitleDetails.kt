@@ -37,6 +37,10 @@ data class TitleDetails(
     val tagline: String,
     val genres: List<Genre>,
     val seasons: List<Season> = emptyList(),
+    /** A YouTube link, or null when TMDB knows no trailer. */
+    val trailerUrl: String? = null,
+    /** Names of the subscription services that stream the title in the user's country. */
+    val watchProviders: List<String> = emptyList(),
 ) {
 
     val hasTagline: Boolean

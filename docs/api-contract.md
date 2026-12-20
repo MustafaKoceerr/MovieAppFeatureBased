@@ -172,7 +172,7 @@ Server rules:
 - For a TV show, setting `status` to `"watched"` does not mark its episodes.
 - Idempotent: the same request twice gives the same result (`updatedAt` may change).
 
-## 4. Episode tracking — status: planned
+## 4. Episode tracking — status: app
 
 Only seasons with `seasonNumber >= 1` count. Season 0 (specials) is never returned, never counted
 and marking an episode of it is a `400`.
@@ -219,9 +219,9 @@ Response `200`:
 
 `watched` is the full list after the change. `400` when an episode does not exist on TMDB.
 
-## 5. Personal home feed — status: planned
+## 5. Personal home feed
 
-### 5.1 `GET /v1/home?mediaType=movie&language=tr-TR&region=TR`
+### 5.1 `GET /v1/home?mediaType=movie&language=tr-TR&region=TR` — status: app
 
 Returns the rows of the Discover screen for one media type, already personalised and de-duplicated.
 
@@ -252,14 +252,20 @@ Rules:
   `now_playing`, `upcoming`, `on_the_air`. The app owns the row titles (7 languages) and builds
   them from `kind` and `reference.title`. An unknown `kind` is skipped by the app.
 - A title appears **at most once** in the whole response.
-- Titles the user has in the library with `status` `"watched"` or `"watchlist"`, or `reaction`
-  `"disliked"`, are never returned.
-- Rows with fewer than 5 items are left out. 10 to 20 items per row, at most 8 rows.
+- Titles the user has in the library with `status` `"watched"` or `"watchlist"`, with a watched
+  episode, or with `reaction` `"disliked"`, are never returned.
+- Rows with fewer than 5 items are left out. At most 20 items per row, at most 8 rows.
+- Personal rows come first. The general rows the app can open a full list for ("View all") are
+  `now_playing`, `popular`, `top_rated`, `upcoming` for movies and `on_the_air`, `popular`,
+  `top_rated` for TV.
+- `region` is the country of the device (ISO 3166-1, `US` when unknown).
+- The app calls this when Discover opens, on pull-to-refresh and when the language changes, and
+  keeps the last answer to show while offline.
 - A user with an empty library gets no `for_you` / `because_you_liked` rows, only the general ones.
 - Suggested source: TMDB `recommendations` for liked and watched titles, plus `discover` weighted
   by the genres of liked titles. How it is computed is up to the backend.
 
-### 5.2 `GET /v1/upcoming?language=tr-TR&region=TR`
+### 5.2 `GET /v1/upcoming?language=tr-TR&region=TR` — status: planned
 
 What is coming for this user: next episodes of shows that are in progress or on the watchlist, and
 release dates of watchlist movies that are not out yet. From today, 60 days ahead, oldest first.
@@ -322,13 +328,10 @@ Paths the app uses today:
 
 - `movie/{category}`, `tv/{category}` with `page`
 - `search/multi` with `query`, `page`
-- `movie/{id}`, `tv/{id}`
-
-Paths the app will use:
-
+- `movie/{id}`, `tv/{id}` with `append_to_response=videos,watch/providers` and
+  `include_video_language` (trailer button and "Where to watch"; TMDB requires the JustWatch
+  attribution, which the app shows)
 - `tv/{id}/season/{season_number}`
-- `movie/{id}/watch/providers`, `tv/{id}/watch/providers`
-- `movie/{id}/videos`, `tv/{id}/videos`
 
 Every request carries `language`. Anything outside `GET` and outside this list may be rejected
 with `404`.

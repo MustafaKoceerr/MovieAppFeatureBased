@@ -8,6 +8,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomain
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
+import com.mustafakocer.movieappfeaturebasedclean.util.DeviceRegion
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,17 +24,25 @@ import kotlinx.coroutines.flow.map
 class TitleDetailsRepository @Inject constructor(
     private val movieApiService: MovieApiService,
     private val languageRepository: LanguageRepository,
+    private val deviceRegion: DeviceRegion,
 ) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getTitleDetails(id: Int, mediaType: MediaType): Flow<Resource<TitleDetails>> =
-        languageRepository.languageFlow.flatMapLatest {
+        languageRepository.languageFlow.flatMapLatest { language ->
+            // Trailers in the app language first, English as the fallback; providers of the device's country.
+            val videoLanguages = "${language.apiParam.take(2)},en"
+            val region = deviceRegion.country()
             when (mediaType) {
-                MediaType.MOVIE -> safeApiCall { movieApiService.getMovieDetails(id) }
-                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
+                MediaType.MOVIE -> safeApiCall { movieApiService.getMovieDetails(id, EXTRAS, videoLanguages) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain(region) } }
 
-                MediaType.TV -> safeApiCall { movieApiService.getTvDetails(id) }
-                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
+                MediaType.TV -> safeApiCall { movieApiService.getTvDetails(id, EXTRAS, videoLanguages) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain(region) } }
             }
         }
+
+    private companion object {
+        const val EXTRAS = "videos,watch/providers"
+    }
 }

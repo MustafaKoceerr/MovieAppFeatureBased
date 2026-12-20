@@ -2,7 +2,9 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.home
 
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase.GetHomeScreenDataUseCase
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.repository.HomeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRow
+import com.mustafakocer.movieappfeaturebasedclean.testutil.homeRow
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeViewModel
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
@@ -25,20 +27,20 @@ class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val homeData = MutableSharedFlow<Resource<Map<TitleCategory, List<TitleListItem>>>>(
+    private val homeData = MutableSharedFlow<Resource<List<HomeRow>>>(
         extraBufferCapacity = 8
     )
     private val requestedRefreshFlags = mutableListOf<Boolean>()
     private val requestedMediaTypes = mutableListOf<MediaType>()
 
-    private val useCase: GetHomeScreenDataUseCase =
-        Mockito.mock(GetHomeScreenDataUseCase::class.java) { invocation ->
+    private val useCase: HomeRepository =
+        Mockito.mock(HomeRepository::class.java) { invocation ->
             requestedMediaTypes += invocation.getArgument<MediaType>(0)
             requestedRefreshFlags += invocation.getArgument<Boolean>(1)
             homeData as Flow<*>
         }
 
-    private val content = mapOf(TitleCategory.MOVIE_POPULAR to listOf(movieListItem(1), movieListItem(2)))
+    private val content = listOf(homeRow(TitleCategory.MOVIE_POPULAR, listOf(movieListItem(1), movieListItem(2))))
 
     private fun createViewModel() = HomeViewModel(useCase)
 
@@ -61,7 +63,7 @@ class HomeViewModelTest {
         homeData.emit(Resource.Success(content))
 
         val state = viewModel.uiState.value
-        assertEquals(content, state.categories)
+        assertEquals(content, state.rows)
         assertFalse(state.isLoading)
         assertNull(state.error)
     }
@@ -85,7 +87,7 @@ class HomeViewModelTest {
         homeData.emit(Resource.Error(AppException.Network.NoInternet()))
 
         val state = viewModel.uiState.value
-        assertEquals(content, state.categories)
+        assertEquals(content, state.rows)
         assertFalse(state.showFullScreenError)
     }
 
@@ -129,13 +131,13 @@ class HomeViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(MediaType.TV, state.selectedMediaType)
-        assertTrue(state.categories.isEmpty())
+        assertTrue(state.rows.isEmpty())
         assertEquals(listOf(MediaType.MOVIE, MediaType.TV), requestedMediaTypes)
         assertEquals(listOf(false, false), requestedRefreshFlags)
 
-        val tvContent = mapOf(TitleCategory.TV_POPULAR to listOf(movieListItem(5)))
+        val tvContent = listOf(homeRow(TitleCategory.TV_POPULAR, listOf(movieListItem(5))))
         homeData.emit(Resource.Success(tvContent))
-        assertEquals(tvContent, viewModel.uiState.value.categories)
+        assertEquals(tvContent, viewModel.uiState.value.rows)
     }
 
     @Test

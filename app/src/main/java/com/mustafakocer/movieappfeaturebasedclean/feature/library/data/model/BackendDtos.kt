@@ -80,3 +80,34 @@ data class EpisodesResultDto(
     val item: LibraryItemDto,
     val watched: List<WatchedEpisodeDto>? = null,
 )
+
+@Serializable
+data class HomeDto(
+    val rows: List<HomeRowDto>? = null,
+)
+
+@Serializable
+data class HomeRowDto(
+    val kind: String? = null,
+    val reference: ReferenceDto? = null,
+    val items: List<TitleSummaryDto>? = null,
+)
+
+@Serializable
+data class ReferenceDto(
+    val id: Int? = null,
+    val mediaType: String? = null,
+    val title: String? = null,
+)
+
+@Serializable
+data class TitleSummaryDto(
+    val id: Int,
+    val mediaType: String,
+    val title: String? = null,
+    val overview: String? = null,
+    val posterPath: String? = null,
+    val releaseYear: String? = null,
+    val voteAverage: Double? = null,
+    val voteCount: Int? = null,
+)

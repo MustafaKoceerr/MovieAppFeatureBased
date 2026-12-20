@@ -1,5 +1,7 @@
 package com.mustafakocer.movieappfeaturebasedclean.testutil
 
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRow
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.model.HomeRowKind
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
@@ -10,6 +12,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mod
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -190,3 +193,9 @@ fun libraryItem(
     reaction = reaction,
     updatedAt = 0,
 )
+
+// ---------- Discover ----------
+
+/** A general Discover row, the kind that has a "View all" list. */
+fun homeRow(category: TitleCategory, items: List<TitleListItem>) =
+    HomeRow(HomeRowKind.fromApi(category.apiCategory)!!, items, category)

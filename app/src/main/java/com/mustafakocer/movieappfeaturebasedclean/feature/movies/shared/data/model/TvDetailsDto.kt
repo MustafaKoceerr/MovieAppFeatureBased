@@ -25,6 +25,10 @@ data class TvDetailsDto(
     val firstAirDate: String? = null,
     @SerialName("vote_average")
     val voteAverage: Double? = null,
+    @SerialName("videos")
+    val videos: VideosDto? = null,
+    @SerialName("watch/providers")
+    val watchProviders: WatchProvidersDto? = null,
     @SerialName("tagline")
     val tagline: String? = null,
     @SerialName("genres")

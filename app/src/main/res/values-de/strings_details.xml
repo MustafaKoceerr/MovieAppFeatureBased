@@ -21,4 +21,7 @@
     <string name="details_action_error">Speichern fehlgeschlagen. Prüfe deine Verbindung.</string>
     <string name="details_action_episodes">Episoden</string>
     <string name="details_action_episodes_progress">Episoden · %1$d/%2$d</string>
+    <string name="details_trailer">Trailer</string>
+    <string name="details_where_to_watch">Wo ansehen</string>
+    <string name="details_justwatch">Streaming-Daten von JustWatch</string>
 </resources>

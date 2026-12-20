@@ -57,6 +57,7 @@ fun TitleDetailsScreen(
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
     onEpisodesClick: () -> Unit,
+    onTrailerClick: (url: String) -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     Scaffold(
@@ -96,6 +97,7 @@ fun TitleDetailsScreen(
                             onDislikeClick = onDislikeClick,
                             episodesLabel = episodesLabel(state),
                             onEpisodesClick = onEpisodesClick,
+                            onTrailerClick = state.movie.trailerUrl?.let { url -> { onTrailerClick(url) } },
                         )
                     },
                 )
@@ -151,6 +153,7 @@ private fun TitleDetailsScreenPreview() {
             onLikeClick = {},
             onDislikeClick = {},
             onEpisodesClick = {},
+            onTrailerClick = {},
         )
     }
 }
@@ -170,6 +173,7 @@ private fun TitleDetailsScreenLoadingPreview() {
             onLikeClick = {},
             onDislikeClick = {},
             onEpisodesClick = {},
+            onTrailerClick = {},
         )
     }
 }

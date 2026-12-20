@@ -68,6 +68,7 @@ class TitleDetailsScreenTest {
                     onLikeClick = { clicks += "like" },
                     onDislikeClick = { clicks += "dislike" },
                     onEpisodesClick = { clicks += "episodes" },
+                    onTrailerClick = { clicks += "trailer $it" },
                 )
             }
         }
@@ -259,5 +260,36 @@ class TitleDetailsScreenTest {
     fun `a movie has no episodes button`() {
         show(TitleDetailsUiState(movie = movie))
         composeRule.onAllNodesWithText(composeRule.string(R.string.details_action_episodes)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a title with a trailer has a trailer button that opens it`() {
+        show(TitleDetailsUiState(movie = movie.copy(trailerUrl = "https://www.youtube.com/watch?v=abc")))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.details_trailer)).performClick()
+
+        assertEquals(listOf("trailer https://www.youtube.com/watch?v=abc"), clicks)
+    }
+
+    @Test
+    fun `a title without a trailer has no trailer button`() {
+        show(TitleDetailsUiState(movie = movie))
+        composeRule.onAllNodesWithText(composeRule.string(R.string.details_trailer)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `streaming services are listed with the JustWatch attribution`() {
+        show(TitleDetailsUiState(movie = movie.copy(watchProviders = listOf("Netflix", "Disney Plus"))))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.details_where_to_watch)).assertIsDisplayed()
+        composeRule.onNodeWithText("Netflix").assertIsDisplayed()
+        composeRule.onNodeWithText("Disney Plus").assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.details_justwatch)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a title that streams nowhere has no where to watch section`() {
+        show(TitleDetailsUiState(movie = movie))
+        composeRule.onAllNodesWithText(composeRule.string(R.string.details_where_to_watch)).assertCountEquals(0)
     }
 }

@@ -5,4 +5,7 @@
     <string name="category_title_tv_on_the_air">Сейчас в эфире</string>
     <string name="media_type_movies">Фильмы</string>
     <string name="media_type_tv_shows">Сериалы</string>
+    <string name="home_row_for_you">Для вас</string>
+    <string name="home_row_because_you_liked">Потому что вам понравилось: %1$s</string>
+    <string name="home_row_trending">В тренде</string>
 </resources>

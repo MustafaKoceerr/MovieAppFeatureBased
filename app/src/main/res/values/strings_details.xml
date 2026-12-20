@@ -21,4 +21,7 @@
     <string name="details_action_error">Couldn’t save. Check your connection.</string>
     <string name="details_action_episodes">Episodes</string>
     <string name="details_action_episodes_progress">Episodes · %1$d/%2$d</string>
+    <string name="details_trailer">Trailer</string>
+    <string name="details_where_to_watch">Where to watch</string>
+    <string name="details_justwatch">Streaming data by JustWatch</string>
 </resources>
