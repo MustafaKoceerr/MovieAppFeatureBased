@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.TitleDetailsRepository
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.MovieDetailsViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.TitleDetailsViewModel
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleDetailsScreen
@@ -22,7 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 
-class MovieDetailsViewModelTest {
+class TitleDetailsViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -36,7 +36,7 @@ class MovieDetailsViewModelTest {
             details as Flow<*>
         }
 
-    private fun createViewModel(id: Int = 42, mediaType: MediaType = MediaType.MOVIE) = MovieDetailsViewModel(
+    private fun createViewModel(id: Int = 42, mediaType: MediaType = MediaType.MOVIE) = TitleDetailsViewModel(
         titleDetailsRepository = repository,
         savedStateHandle = SavedStateHandle(
             mapOf(TitleDetailsScreen::id.name to id, TitleDetailsScreen::mediaType.name to mediaType.name)

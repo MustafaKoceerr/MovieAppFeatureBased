@@ -32,7 +32,8 @@ class TitleDetailsRepository @Inject constructor(
                 MediaType.MOVIE -> safeApiCall { movieApiService.getMovieDetails(id) }
                     .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
 
-                MediaType.TV -> TODO("TV details are not supported yet")
+                MediaType.TV -> safeApiCall { movieApiService.getTvDetails(id) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
             }
         }
 }

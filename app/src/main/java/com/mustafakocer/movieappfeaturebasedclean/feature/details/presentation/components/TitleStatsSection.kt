@@ -39,18 +39,25 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
  * string resources, a task appropriate for the UI layer.
  */
 @Composable
-fun MovieStatsSection(voteAverage: Double, releaseDate: String, runtime: Int) {
+fun TitleStatsSection(
+    voteAverage: Double,
+    releaseDate: String,
+    runtime: Int,
+    seasonCount: Int? = null,
+    episodeCount: Int? = null,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        MovieStatItem(
+        TitleStatItem(
             icon = Icons.Default.Star,
             label = stringResource(R.string.rating),
             value = voteAverage.formattedRating,
             modifier = Modifier.weight(1f)
         )
-        MovieStatItem(
+        TitleStatItem(
             icon = Icons.Default.DateRange,
             label = stringResource(R.string.release),
             value = releaseDate,
@@ -64,7 +71,7 @@ fun MovieStatsSection(voteAverage: Double, releaseDate: String, runtime: Int) {
                 runtime,
                 runtime
             )
-            MovieStatItem(
+            TitleStatItem(
                 icon = Icons.Default.Schedule,
                 label = stringResource(R.string.runtime),
                 value = runtimeText,
@@ -72,13 +79,36 @@ fun MovieStatsSection(voteAverage: Double, releaseDate: String, runtime: Int) {
             )
         }
     }
+    seasonsEpisodesText(seasonCount, episodeCount)?.let { text ->
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    }
 }
+
+/** "8 seasons · 73 episodes"; a missing or empty count is left out, null when both are. */
+@Composable
+fun seasonsEpisodesText(seasonCount: Int?, episodeCount: Int?): String? {
+    val resources = LocalContext.current.resources
+    return listOfNotNull(
+        seasonCount?.takeIf { it > 0 }?.let {
+            resources.getQuantityString(R.plurals.details_seasons, it, it)
+        },
+        episodeCount?.takeIf { it > 0 }?.let {
+            resources.getQuantityString(R.plurals.details_episodes, it, it)
+        },
+    ).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
 
 /**
  * A private helper composable for displaying a single stat item within a card.
  */
 @Composable
-private fun MovieStatItem(
+private fun TitleStatItem(
     icon: ImageVector,
     label: String,
     value: String,

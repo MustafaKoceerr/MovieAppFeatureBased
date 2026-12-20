@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_share_title_movie">Bu filmi inceleyin!</string>
+    <string name="details_share_title_tv">Bu diziyi inceleyin!</string>
+    <string name="details_share_tags">#Filmler #Diziler</string>
+    <string name="details_share_cd">Paylaş</string>
+    <string name="details_share_error">Detaylar paylaşılırken hata oluştu</string>
+    <plurals name="details_seasons">
+        <item quantity="one">%d sezon</item>
+        <item quantity="other">%d sezon</item>
+    </plurals>
+    <plurals name="details_episodes">
+        <item quantity="one">%d bölüm</item>
+        <item quantity="other">%d bölüm</item>
+    </plurals>
+</resources>

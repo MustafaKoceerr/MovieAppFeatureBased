@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_share_title_movie">¡Echa un vistazo a esta película!</string>
+    <string name="details_share_title_tv">¡Echa un vistazo a esta serie!</string>
+    <string name="details_share_tags">#Películas #Series</string>
+    <string name="details_share_cd">Compartir</string>
+    <string name="details_share_error">No se pueden compartir los detalles</string>
+    <plurals name="details_seasons">
+        <item quantity="one">%d temporada</item>
+        <item quantity="other">%d temporadas</item>
+    </plurals>
+    <plurals name="details_episodes">
+        <item quantity="one">%d episodio</item>
+        <item quantity="other">%d episodios</item>
+    </plurals>
+</resources>

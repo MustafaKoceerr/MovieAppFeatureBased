@@ -17,12 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.MovieDetailsContent
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.MovieDetailsSkeleton
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.MovieDetailsTopBar
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsContent
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsSkeleton
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsTopBar
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.ShareFloatingActionButton
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.formatShareContent
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.MovieDetailsUiState
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.TitleDetailsUiState
 
 /**
  * A purely visual, "dumb" component that displays the UI for the movie details screen.
@@ -36,16 +36,16 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.v
  * Architectural Note:
  * This Composable is responsible for the overall structure of the screen using `Scaffold`.
  * It acts as a dispatcher, deciding which main content to show based on the `state`:
- * - `isLoading`: Shows the `MovieDetailsSkeleton`.
- * - `movie != null`: Shows the `MovieDetailsContent`.
+ * - `isLoading`: Shows the `TitleDetailsSkeleton`.
+ * - `movie != null`: Shows the `TitleDetailsContent`.
  * - `error != null`: Shows the `ErrorScreen`.
  * This approach keeps the component stateless and highly dependent on its inputs, making it
  * easy to preview and test different UI states.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MovieDetailsScreen(
-    state: MovieDetailsUiState,
+fun TitleDetailsScreen(
+    state: TitleDetailsUiState,
     onBackClick: () -> Unit,
     onRefresh: () -> Unit,
     onShareClick: (String) -> Unit,
@@ -54,7 +54,7 @@ fun MovieDetailsScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            MovieDetailsTopBar(
+            TitleDetailsTopBar(
                 title = state.movie?.title ?: "",
                 onNavigateBack = onBackClick,
             )
@@ -74,8 +74,8 @@ fun MovieDetailsScreen(
                 .padding(paddingValues)
         ) {
             when {
-                state.isLoading -> MovieDetailsSkeleton()
-                state.movie != null -> MovieDetailsContent(movie = state.movie, isRefreshLoading = state.isRefreshing)
+                state.isLoading -> TitleDetailsSkeleton()
+                state.movie != null -> TitleDetailsContent(movie = state.movie, isRefreshLoading = state.isRefreshing)
                 state.error != null -> ErrorScreen(
                     error = state.error.toErrorInfo(),
                     onRetry = onRefresh
@@ -87,10 +87,10 @@ fun MovieDetailsScreen(
 
 @Preview(showBackground = true)
 @Composable
-private fun MovieDetailsScreenPreview() {
+private fun TitleDetailsScreenPreview() {
     MovieDiscoveryTheme {
-        MovieDetailsScreen(
-            state = MovieDetailsUiState(
+        TitleDetailsScreen(
+            state = TitleDetailsUiState(
                 movie = TitleDetails(
                     id = 1,
                     mediaType = MediaType.MOVIE,
@@ -117,10 +117,10 @@ private fun MovieDetailsScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun MovieDetailsScreenLoadingPreview() {
+private fun TitleDetailsScreenLoadingPreview() {
     MovieDiscoveryTheme {
-        MovieDetailsScreen(
-            state = MovieDetailsUiState(isLoading = true),
+        TitleDetailsScreen(
+            state = TitleDetailsUiState(isLoading = true),
             snackbarHostState = remember { SnackbarHostState() },
             onBackClick = {},
             onRefresh = {},

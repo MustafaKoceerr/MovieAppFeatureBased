@@ -9,11 +9,13 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repositor
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.testutil.tvDetailsDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -35,12 +37,22 @@ class TitleDetailsRepositoryTest {
     private var response: Response<MovieDetailsDto> = Response.success(movieDetailsDto(id = 7, title = "Matrix"))
     private val requestedIds = mutableListOf<Int>()
 
+    private var tvResponse: Response<TvDetailsDto> = Response.success(tvDetailsDto(id = 100))
+    private val requestedTvIds = mutableListOf<Int>()
+
     private val api: MovieApiService = Mockito.mock(MovieApiService::class.java) { invocation ->
-        if (invocation.method.name == "getMovieDetails") {
-            requestedIds += invocation.getArgument<Int>(0)
-            response
-        } else {
-            null
+        when (invocation.method.name) {
+            "getMovieDetails" -> {
+                requestedIds += invocation.getArgument<Int>(0)
+                response
+            }
+
+            "getTvDetails" -> {
+                requestedTvIds += invocation.getArgument<Int>(0)
+                tvResponse
+            }
+
+            else -> null
         }
     }
 
@@ -145,4 +157,39 @@ class TitleDetailsRepositoryTest {
         assertEquals(1, requestedIds.size)
     }
 
+    @Test
+    fun `a movie id calls getMovieDetails and never getTvDetails`() = runTest {
+        repository.getTitleDetails(7, MediaType.MOVIE).take(2).toList()
+
+        assertEquals(listOf(7), requestedIds)
+        assertEquals(emptyList<Int>(), requestedTvIds)
+    }
+
+    @Test
+    fun `a tv id calls getTvDetails and maps the show`() = runTest {
+        repository.getTitleDetails(100, MediaType.TV).test {
+            assertEquals(Resource.Loading, awaitItem())
+            val details = (awaitItem() as Resource.Success).data
+            assertEquals(MediaType.TV, details.mediaType)
+            assertEquals("Show 100", details.title)
+            assertEquals(8, details.seasonCount)
+            assertEquals(73, details.episodeCount)
+            assertEquals(55, details.runtimeMinutes)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(listOf(100), requestedTvIds)
+        assertEquals(emptyList<Int>(), requestedIds)
+    }
+
+    @Test
+    fun `a tv http error becomes an error resource like a movie one`() = runTest {
+        tvResponse = httpError(404)
+
+        repository.getTitleDetails(100, MediaType.TV).test {
+            assertEquals(Resource.Loading, awaitItem())
+            val error = awaitItem() as Resource.Error
+            assertTrue(error.exception is AppException.Api.NotFound)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

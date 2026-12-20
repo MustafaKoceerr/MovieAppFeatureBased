@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_share_title_movie">Посмотрите этот фильм!</string>
+    <string name="details_share_title_tv">Посмотрите этот сериал!</string>
+    <string name="details_share_tags">#Фильмы #Сериалы</string>
+    <string name="details_share_cd">Поделиться</string>
+    <string name="details_share_error">Не удалось поделиться информацией</string>
+    <plurals name="details_seasons">
+        <item quantity="one">%d сезон</item>
+        <item quantity="few">%d сезона</item>
+        <item quantity="many">%d сезонов</item>
+        <item quantity="other">%d сезона</item>
+    </plurals>
+    <plurals name="details_episodes">
+        <item quantity="one">%d серия</item>
+        <item quantity="few">%d серии</item>
+        <item quantity="many">%d серий</item>
+        <item quantity="other">%d серии</item>
+    </plurals>
+</resources>
