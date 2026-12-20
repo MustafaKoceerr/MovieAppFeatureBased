@@ -19,7 +19,10 @@ enum class TitleCategory(
     MOVIE_NOW_PLAYING(MediaType.MOVIE, "now_playing", "movies_now_playing"),
     MOVIE_POPULAR(MediaType.MOVIE, "popular", "movies_popular"),
     MOVIE_TOP_RATED(MediaType.MOVIE, "top_rated", "movies_top_rated"),
-    MOVIE_UPCOMING(MediaType.MOVIE, "upcoming", "movies_upcoming");
+    MOVIE_UPCOMING(MediaType.MOVIE, "upcoming", "movies_upcoming"),
+    TV_POPULAR(MediaType.TV, "popular", "tv_popular"),
+    TV_TOP_RATED(MediaType.TV, "top_rated", "tv_top_rated"),
+    TV_ON_THE_AIR(MediaType.TV, "on_the_air", "tv_on_the_air");
 
     companion object {
         /** The categories of [type], in declaration order. */

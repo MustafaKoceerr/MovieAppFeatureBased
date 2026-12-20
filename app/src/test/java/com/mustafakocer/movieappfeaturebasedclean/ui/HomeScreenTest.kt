@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
@@ -19,6 +20,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.string
+import com.mustafakocer.movieappfeaturebasedclean.testutil.tvTitleListItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +35,7 @@ class HomeScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var refreshes = 0
+    private val selectedTypes = mutableListOf<MediaType>()
     private var searchClicks = 0
     private var settingsClicks = 0
     private val clickedTitles = mutableListOf<Pair<Int, MediaType>>()
@@ -54,6 +57,7 @@ class HomeScreenTest {
                     onRefresh = { refreshes++ },
                     onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                     onViewAllClick = { viewAllCategories += it },
+                    onMediaTypeSelected = { selectedTypes += it },
                     onSearchClick = { searchClicks++ },
                     onSettingsClick = { settingsClicks++ },
                 )
@@ -68,7 +72,7 @@ class HomeScreenTest {
         composeRule.onNodeWithText(composeRule.string(R.string.category_title_popular)).assertIsDisplayed()
         composeRule.onNodeWithText("Popular One").assertIsDisplayed()
         composeRule.onNodeWithText("Popular Two").assertIsDisplayed()
-        composeRule.onNodeWithText(composeRule.string(R.string.category_title_top_rated)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.category_title_top_rated)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -85,7 +89,7 @@ class HomeScreenTest {
         show(content)
 
         // The first section is POPULAR, the second one TOP_RATED.
-        composeRule.onAllNodesWithText(composeRule.string(R.string.view_all))[1].performClick()
+        composeRule.onAllNodesWithText(composeRule.string(R.string.view_all))[1].performScrollTo().performClick()
 
         assertEquals(listOf(TitleCategory.MOVIE_TOP_RATED), viewAllCategories)
     }
@@ -99,6 +103,38 @@ class HomeScreenTest {
 
         assertEquals(1, searchClicks)
         assertEquals(1, settingsClicks)
+    }
+
+    @Test
+    fun `the media type selector is shown and reports the chosen type`() {
+        show(content)
+
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_movies)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv)).performClick()
+
+        assertEquals(listOf(MediaType.TV), selectedTypes)
+    }
+
+    @Test
+    fun `the selector stays visible while loading`() {
+        show(HomeUiState(selectedMediaType = MediaType.TV, isLoading = true))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `tv rows report the tv media type`() {
+        show(
+            HomeUiState(
+                selectedMediaType = MediaType.TV,
+                categories = mapOf(TitleCategory.TV_POPULAR to listOf(tvTitleListItem(9, "Show Nine")))
+            )
+        )
+
+        composeRule.onNodeWithText(composeRule.string(R.string.category_title_tv_popular)).assertIsDisplayed()
+        composeRule.onNodeWithText("Show Nine").performClick()
+
+        assertEquals(listOf(9 to MediaType.TV), clickedTitles)
     }
 
     @Test

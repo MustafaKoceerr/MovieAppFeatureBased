@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_title_tv_popular">Series Populares</string>
+    <string name="category_title_tv_top_rated">Series Mejor Valoradas</string>
+    <string name="category_title_tv_on_the_air">Series en Emisión</string>
+    <string name="media_type_movies">Películas</string>
+    <string name="media_type_tv">Series</string>
+</resources>

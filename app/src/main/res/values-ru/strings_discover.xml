@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_title_tv_popular">Популярные сериалы</string>
+    <string name="category_title_tv_top_rated">Лучшие сериалы</string>
+    <string name="category_title_tv_on_the_air">Сейчас в эфире</string>
+    <string name="media_type_movies">Фильмы</string>
+    <string name="media_type_tv">Сериалы</string>
+</resources>

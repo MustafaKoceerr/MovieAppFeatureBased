@@ -16,6 +16,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
 import com.mustafakocer.movieappfeaturebasedclean.testutil.paginatedResponse
+import com.mustafakocer.movieappfeaturebasedclean.testutil.tvTitleDto
 import java.io.IOException
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -30,25 +31,28 @@ class HomeRepositoryTest {
     private val language = "en-US"
 
     // --- fake local cache ---
-    private val cache = mutableMapOf<Pair<String, String>, List<HomeMovieEntity>>()
+    private val cache = mutableMapOf<Triple<String, String, String>, List<HomeMovieEntity>>()
+
+    private fun keyOf(category: TitleCategory) =
+        Triple(category.apiCategory, language, category.mediaType.name)
     private val daoCalls = mutableListOf<String>()
 
     private val dao: HomeMovieDao = Mockito.mock(HomeMovieDao::class.java) { invocation ->
         when (invocation.method.name) {
             "getMoviesForCategory" -> {
                 daoCalls += "read"
-                cache[invocation.getArgument<String>(0) to invocation.getArgument<String>(1)]
+                cache[Triple(invocation.getArgument<String>(0), invocation.getArgument<String>(1), invocation.getArgument<String>(2))]
                     ?: emptyList<HomeMovieEntity>()
             }
             "deleteMoviesForCategory" -> {
                 daoCalls += "delete"
-                cache.remove(invocation.getArgument<String>(0) to invocation.getArgument<String>(1))
+                cache.remove(Triple(invocation.getArgument<String>(0), invocation.getArgument<String>(1), invocation.getArgument<String>(2)))
                 0
             }
             "upsertAll" -> {
                 daoCalls += "upsert"
                 invocation.getArgument<List<HomeMovieEntity>>(0)
-                    .groupBy { it.category to it.language }
+                    .groupBy { Triple(it.category, it.language, it.mediaType) }
                     .forEach { (key, movies) -> cache[key] = (cache[key] ?: emptyList()) + movies }
                 Unit
             }
@@ -79,9 +83,12 @@ class HomeRepositoryTest {
     private val repository = HomeRepository(api, dao, languageProvider)
 
     private fun cached(category: TitleCategory, vararg ids: Int) {
-        cache[category.apiCategory to language] =
-            ids.map { movieDto(it).toHomeMovieEntity(category.apiCategory, language) }
+        cache[keyOf(category)] =
+            ids.map { tvOrMovieDto(category, it).toHomeMovieEntity(category.apiCategory, language, category.mediaType) }
     }
+
+    private fun tvOrMovieDto(category: TitleCategory, id: Int) =
+        if (category.mediaType == MediaType.TV) tvTitleDto(id) else movieDto(id)
 
     private fun Resource<List<TitleListItem>>.ids(): List<Int> =
         (this as Resource.Success).data.map { it.id }
@@ -106,7 +113,7 @@ class HomeRepositoryTest {
 
         assertEquals(
             listOf(10, 11),
-            cache[TitleCategory.MOVIE_POPULAR.apiCategory to language]!!.map { it.id }
+            cache[keyOf(TitleCategory.MOVIE_POPULAR)]!!.map { it.id }
         )
         assertEquals(listOf("read", "delete", "upsert", "read"), daoCalls)
     }
@@ -142,7 +149,7 @@ class HomeRepositoryTest {
         assertEquals(listOf(1, 2), emissions[1].ids())
         val error = emissions.last() as Resource.Error
         assertTrue(error.exception is AppException.Api.ServerError)
-        assertEquals(listOf(1, 2), cache[TitleCategory.MOVIE_POPULAR.apiCategory to language]!!.map { it.id })
+        assertEquals(listOf(1, 2), cache[keyOf(TitleCategory.MOVIE_POPULAR)]!!.map { it.id })
     }
 
     @Test
@@ -155,7 +162,7 @@ class HomeRepositoryTest {
         assertEquals(listOf(5), emissions[1].ids())
         val error = emissions.last() as Resource.Error
         assertTrue(error.exception is AppException.Network.NoInternet)
-        assertEquals(listOf(5), cache[TitleCategory.MOVIE_TOP_RATED.apiCategory to language]!!.map { it.id })
+        assertEquals(listOf(5), cache[keyOf(TitleCategory.MOVIE_TOP_RATED)]!!.map { it.id })
     }
 
     @Test
@@ -166,12 +173,12 @@ class HomeRepositoryTest {
         val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(emptyList<Int>(), emissions.last().ids())
-        assertTrue(cache[TitleCategory.MOVIE_POPULAR.apiCategory to language].isNullOrEmpty())
+        assertTrue(cache[keyOf(TitleCategory.MOVIE_POPULAR)].isNullOrEmpty())
     }
 
     @Test
     fun `each category calls its own endpoint`() = runTest {
-        TitleCategory.entries.forEach { category ->
+        TitleCategory.forMediaType(MediaType.MOVIE).forEach { category ->
             repository.getMoviesForCategory(category, isRefresh = true).toList()
         }
 
@@ -195,6 +202,44 @@ class HomeRepositoryTest {
     fun `cache is stored per category and language`() = runTest {
         repository.getMoviesForCategory(TitleCategory.MOVIE_UPCOMING, isRefresh = true).toList()
 
-        assertEquals(setOf(TitleCategory.MOVIE_UPCOMING.apiCategory to language), cache.keys)
+        assertEquals(setOf(keyOf(TitleCategory.MOVIE_UPCOMING)), cache.keys)
+    }
+
+    @Test
+    fun `tv categories call the tv endpoints`() = runTest {
+        TitleCategory.forMediaType(MediaType.TV).forEach { category ->
+            repository.getMoviesForCategory(category, isRefresh = true).toList()
+        }
+
+        assertEquals(listOf("tv/popular", "tv/top_rated", "tv/on_the_air"), apiCalls)
+    }
+
+    @Test
+    fun `tv items are cached and returned as tv`() = runTest {
+        apiResponse = { _, _ -> Response.success(paginatedResponse(listOf(tvTitleDto(7)))) }
+        cached(TitleCategory.TV_POPULAR, 3)
+
+        val emissions = repository.getMoviesForCategory(TitleCategory.TV_POPULAR, isRefresh = false).toList()
+
+        val items = emissions.drop(1).flatMap { (it as Resource.Success).data }
+        assertEquals(setOf(MediaType.TV), items.map { it.mediaType }.toSet())
+        assertEquals(setOf(keyOf(TitleCategory.TV_POPULAR)), cache.keys)
+    }
+
+    @Test
+    fun `movie and tv popular are cached separately`() = runTest {
+        apiResponse = { mediaType, _ ->
+            Response.success(paginatedResponse(listOf(if (mediaType == "tv") tvTitleDto(10) else movieDto(10))))
+        }
+
+        repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = true).toList()
+        repository.getMoviesForCategory(TitleCategory.TV_POPULAR, isRefresh = true).toList()
+
+        assertEquals(
+            setOf(keyOf(TitleCategory.MOVIE_POPULAR), keyOf(TitleCategory.TV_POPULAR)),
+            cache.keys
+        )
+        assertEquals(MediaType.MOVIE.name, cache[keyOf(TitleCategory.MOVIE_POPULAR)]!!.single().mediaType)
+        assertEquals(MediaType.TV.name, cache[keyOf(TitleCategory.TV_POPULAR)]!!.single().mediaType)
     }
 }

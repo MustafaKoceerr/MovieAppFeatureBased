@@ -11,6 +11,7 @@ import com.mustafakocer.core_database.cache.CacheMetadata
  * required for pagination and caching within the local database.
  *
  * @property id The unique identifier for the movie.
+ * @property mediaType The [com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType] name of the title.
  * @property language The language code (e.g., "en-US") for which this movie data was fetched.
  * @property title The movie's title.
  * @property overview A brief summary of the movie.
@@ -32,15 +33,15 @@ import com.mustafakocer.core_database.cache.CacheMetadata
  */
 @Entity(
     tableName = "movie_list",
-    // Architectural Decision: A composite primary key is used, consisting of the movie `id` and
-    // the `language`. This is a critical design choice for a multi-language app. It allows the
-    // database to store different versions of the same movie for each supported language,
-    // preventing data from one language from overwriting another and ensuring that the cache
-    // can serve the correct data based on the user's language preference.
-    primaryKeys = ["id", "language"]
+    // Architectural Decision: A composite primary key of `id`, `mediaType`, `category` and
+    // `language`. The same title can appear in several categories and languages, and a movie and a
+    // TV show can share an id; none of these may overwrite another.
+    primaryKeys = ["id", "mediaType", "category", "language"]
 )
 data class MovieListEntity(
     val id: Int,
+    // `MediaType.name`: a movie and a TV show can share the same TMDB id.
+    val mediaType: String,
     val language: String,
 
     // Core movie data from TitleDto

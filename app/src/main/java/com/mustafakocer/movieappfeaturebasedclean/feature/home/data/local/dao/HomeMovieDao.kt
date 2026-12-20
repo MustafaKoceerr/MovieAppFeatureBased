@@ -18,9 +18,9 @@ interface HomeMovieDao {
     @Upsert
     suspend fun upsertAll(movies: List<HomeMovieEntity>)
 
-    @Query("SELECT * FROM home_movies WHERE category = :category AND language = :language")
-    suspend fun getMoviesForCategory(category: String, language: String): List<HomeMovieEntity>
+    @Query("SELECT * FROM home_movies WHERE category = :category AND language = :language AND mediaType = :mediaType")
+    suspend fun getMoviesForCategory(category: String, language: String, mediaType: String): List<HomeMovieEntity>
 
-    @Query("DELETE FROM home_movies WHERE category = :category AND language = :language")
-    suspend fun deleteMoviesForCategory(category: String, language: String): Int
+    @Query("DELETE FROM home_movies WHERE category = :category AND language = :language AND mediaType = :mediaType")
+    suspend fun deleteMoviesForCategory(category: String, language: String, mediaType: String): Int
 }

@@ -26,6 +26,7 @@ fun HomeRoute(
         onRefresh = viewModel::onRefresh,
         onTitleClick = onNavigateToTitleDetails,
         onViewAllClick = { category -> onNavigateToTitleList(category.name) },
+        onMediaTypeSelected = viewModel::onMediaTypeSelected,
         onSearchClick = onNavigateToSearch,
         onSettingsClick = onNavigateToSettings,
     )

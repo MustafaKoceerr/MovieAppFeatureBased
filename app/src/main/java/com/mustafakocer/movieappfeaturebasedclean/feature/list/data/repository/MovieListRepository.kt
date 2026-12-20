@@ -37,7 +37,7 @@ class MovieListRepository @Inject constructor(
                 config = PaginationSettings.forCatalog.toPagingConfig(),
                 remoteMediator = mediatorFactory.create(category, language),
                 pagingSourceFactory = {
-                    movieListDao.getMoviesForCategory(category.apiCategory, language)
+                    movieListDao.getMoviesForCategory(category.apiCategory, language, category.mediaType.name)
                 }
             ).flow.map { pagingData ->
                 pagingData.map { entity -> entity.toDomainList() }

@@ -16,7 +16,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.loc
  */
 internal object DatabaseConstants {
     const val DATABASE_NAME = "movie_app_database.db"
-    const val DATABASE_VERSION = 3
+    const val DATABASE_VERSION = 4
 }
 
 /**

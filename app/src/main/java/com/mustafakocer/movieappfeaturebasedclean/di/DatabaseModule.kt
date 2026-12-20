@@ -46,6 +46,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             DatabaseConstants.DATABASE_NAME
         )
+            // The tables are only a cache, so a schema change simply starts over.
+            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }
 
