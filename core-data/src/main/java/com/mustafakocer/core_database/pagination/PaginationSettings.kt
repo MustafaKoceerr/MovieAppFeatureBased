@@ -59,9 +59,6 @@ data class PaginationSettings(
             }
         }
 
-        /** Default pagination settings, suitable for general catalog browsing. */
-        val default = forUseCase(PaginationUseCase.CATALOG_BROWSING)
-
         /** Pre-configured settings optimized for browsing movie lists. */
         val forCatalog = forUseCase(PaginationUseCase.CATALOG_BROWSING)
 

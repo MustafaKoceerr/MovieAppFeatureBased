@@ -75,16 +75,5 @@ data class RemoteKey(
                 cache = CacheMetadata.create(cacheDuration)
             )
         }
-
-        /**
-         * Creates a standardized composite key string from multiple parts.
-         * Example: `createCompositeKey("movies", "popular")` returns `"movies_popular"`.
-         *
-         * @param parts The string components to join.
-         * @return A single, lowercased key string.
-         */
-        fun createCompositeKey(vararg parts: String): String {
-            return parts.joinToString("_").lowercase()
-        }
     }
 }
