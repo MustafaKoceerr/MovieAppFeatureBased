@@ -1,6 +1,7 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -12,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,16 +29,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_ui.component.util.bounceClick
 import com.mustafakocer.movieappfeaturebasedclean.R
 
 /**
- * A composable that presents the available language choices within a styled section card.
+ * A composable that presents the available language choices as a dropdown under a "Language" heading.
  *
  * @param currentLanguage The currently active [LanguagePreference] to display in the dropdown field.
  * @param isLoading A boolean to indicate if a preference change is in progress, used to disable controls.
  * @param onLanguageSelected The callback invoked when a user selects a new language.
- * @param modifier The modifier to be applied to the SectionCard.
+ * @param modifier The modifier to be applied to the root Column.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,12 +49,14 @@ fun LanguageSelectionSection(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    SectionCard(
-        icon = Icons.Default.Language,
-        title = stringResource(R.string.language_title),
-        isLoading = isLoading,
-        modifier = modifier
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Text(
+            text = stringResource(R.string.language_title),
+            style = MaterialTheme.typography.titleMedium
+        )
         ExposedDropdownMenuBox(
             expanded = expanded,
             // The dropdown can only be expanded if not in a loading state.
@@ -82,7 +85,6 @@ fun LanguageSelectionSection(
                     .fillMaxWidth()
                     // This modifier is essential for correctly anchoring the dropdown menu to the text field.
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .bounceClick()
             )
 
             // The `DropdownMenu` itself, which is conditionally displayed based on the `expanded` state.
