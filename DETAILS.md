@@ -16,16 +16,16 @@ This document provides in-depth explanations of the architectural decisions, pat
 **How is it implemented?**
 - Three Gradle modules: `app` (entry point + every feature), `core-data` (data foundation), `core-ui` (theme and shared UI)
 - Inside `app`, code is organized package-by-feature: `feature/home`, `feature/details`, `feature/search`, ...
-- Layers are `UI (Screen) → ViewModel → [UseCase] → Repository → data source`; dependencies point one way
+- Layers are `UI (Screen) → ViewModel → Repository → data source`; dependencies point one way
 
 **Best Practices Applied:**
 - Screens never touch Retrofit/Room; they only see `UiState`
 - Repositories are plain classes (no interface with a single implementation)
-- A UseCase exists only when it contains real logic (`GetHomeScreenDataUseCase` merges four category streams)
+- Logic lives in repositories (`HomeRepository` caches and maps the Discover feed); there are no UseCase classes
 
 **Pitfalls Avoided:**
 - No one-line "wrapper" UseCases and no interface-per-class ceremony
-- No feature-to-feature dependencies: features only share `feature/movies/shared` and the core modules
+- No feature-to-feature screen dependencies: features only share `feature/movies/shared`, `feature/library` (the user's data) and the core modules
 
 ---
 
@@ -61,8 +61,8 @@ This document provides in-depth explanations of the architectural decisions, pat
 
 **How is it implemented?**
 - `@HiltAndroidApp` in Application, `@HiltViewModel` for ViewModels
-- Repositories and use cases are `@Inject constructor` classes (`@Singleton` where shared), so they need no module
-- `@Module` + `@Provides` only for things Hilt cannot construct: Retrofit/OkHttp, API services, Room database and DAOs, DataStore
+- Repositories are `@Inject constructor` classes (`@Singleton` where shared), so they need no module
+- `@Module` + `@Provides` only for things Hilt cannot construct: Retrofit/OkHttp, API services, Room database and DAOs, DataStore, and `BackendApi` (the in-app `FakeBackendApi` while `BuildConfig.BACKEND_URL` is blank, a Retrofit client otherwise)
 
 **Best Practices Applied:**
 - No manual dependency graph
@@ -81,13 +81,13 @@ This document provides in-depth explanations of the architectural decisions, pat
 - Keeps screens independent of the `NavController`
 
 **How is it implemented?**
-- Routes are `@Serializable` objects/data classes in `navigation/` (e.g. `MovieDetailsScreen(movieId)`)
-- Each feature exposes a `NavGraphBuilder` extension (`moviesNavGraph`); `AppNavHost` composes it
-- A `Route` composable takes plain lambdas (`onNavigateToMovieDetails: (Int) -> Unit`), and the nav graph implements them with `navController`
+- Routes are `@Serializable` objects/data classes in `navigation/FeatureMoviesDestinations.kt` (e.g. `TitleDetailsScreen(id, mediaType)`)
+- The `NavGraphBuilder` extension `moviesNavGraph` holds every screen; `AppNavHost` composes it. The bottom bar (Discover, My List, Search) is `AppBottomBar`, shown only on those three screens
+- A `Route` composable takes plain lambdas (`onNavigateToTitleDetails: (Int, MediaType) -> Unit`), and the nav graph implements them with `navController`
 
 **Best Practices Applied:**
 - No string-based routes
-- ViewModels read route arguments from `SavedStateHandle` using the route's property name (`MovieDetailsScreen::movieId.name`)
+- ViewModels read route arguments from `SavedStateHandle` using the route's property name (`TitleDetailsScreen::id.name`)
 
 **Pitfalls Avoided:**
 - No `NavController` passed into screens or ViewModels
@@ -121,9 +121,9 @@ This document provides in-depth explanations of the architectural decisions, pat
 - Fast loading, better UX, resilience to network issues
 
 **How is it implemented?**
-- Room DB for caching movie data
-- Paging 3 for efficient, paginated data loading
-- Home/list screens always try cache first, then network
+- Room DB for caching the category lists (`RemoteKey` + list entities); the user's library (`library_titles`, `watched_episodes`) is in the same database
+- Paging 3 with a `RemoteMediator` for paginated data loading
+- List screens always try cache first, then network; the Discover feed keeps its last response in `HomeFeedCache` and shows it first
 
 **Best Practices Applied:**
 - No blocking UI for network
@@ -162,7 +162,7 @@ This document provides in-depth explanations of the architectural decisions, pat
 - Ensures compile-time safety and consistency
 
 **How is it implemented?**
-- Supported languages are defined as enums
+- Supported languages (7) are defined as enums
 - UI and API language are synchronized
 - Language can be changed from settings instantly
 
@@ -207,12 +207,15 @@ data class SettingsUiState(
     val isSaving: Boolean = false,
     val error: AppException? = null,
     val languageToApply: LanguagePreference? = null,
+    val isDeleting: Boolean = false,
+    val dataDeleted: Boolean = false,
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val themeRepository: ThemeRepository,
     private val languageRepository: LanguageRepository,
+    private val accountRepository: AccountRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -236,11 +239,12 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsRoute(onNavigateUp: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // ...
 
     LaunchedEffect(state.languageToApply) {
         state.languageToApply?.let { language ->
             viewModel.onLanguageApplied()
-            applyAppLanguage(language) // AppCompatDelegate.setApplicationLocales(...)
+            applyAppLanguage(language)
         }
     }
 
@@ -261,15 +265,22 @@ fun SettingsRoute(onNavigateUp: () -> Unit, viewModel: SettingsViewModel = hiltV
 **A repository needs no module, just `@Inject`:**
 ```kotlin
 @Singleton
-class MovieDetailsRepository @Inject constructor(
+class TitleDetailsRepository @Inject constructor(
     private val movieApiService: MovieApiService,
     private val languageRepository: LanguageRepository,
+    private val deviceRegion: DeviceRegion,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun getMovieDetails(movieId: Int): Flow<Resource<MovieDetails>> =
-        languageRepository.languageFlow.flatMapLatest {
-            safeApiCall { movieApiService.getMovieDetails(movieId) }
-                .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
+    fun getTitleDetails(id: Int, mediaType: MediaType): Flow<Resource<TitleDetails>> =
+        languageRepository.languageFlow.flatMapLatest { language ->
+            val videoLanguages = "${language.apiParam.take(2)},en"
+            val region = deviceRegion.country()
+            when (mediaType) {
+                MediaType.MOVIE -> safeApiCall { movieApiService.getMovieDetails(id, EXTRAS, videoLanguages) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain(region) } }
+                MediaType.TV -> safeApiCall { movieApiService.getTvDetails(id, EXTRAS, videoLanguages) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain(region) } }
+            }
         }
 }
 ```
@@ -292,18 +303,20 @@ object MovieNetworkModule {
 **Routes are plain `@Serializable` types:**
 ```kotlin
 @Serializable
-data class MovieDetailsScreen(val movieId: Int)
+data class TitleDetailsScreen(val id: Int, val mediaType: String)
 ```
 
 **The nav graph turns navigation into lambdas; the route knows nothing about `NavController`:**
 ```kotlin
 fun NavGraphBuilder.moviesNavGraph(navController: NavController) {
+    val navigateToDetails: (Int, MediaType) -> Unit = { id, mediaType ->
+        navController.navigate(TitleDetailsScreen(id = id, mediaType = mediaType.name))
+    }
+
     navigation<MoviesFeatureGraph>(startDestination = HomeScreen) {
         composable<HomeScreen> {
             HomeRoute(
-                onNavigateToMovieDetails = { movieId ->
-                    navController.navigate(MovieDetailsScreen(movieId))
-                },
+                onNavigateToTitleDetails = navigateToDetails,
                 // ...
             )
         }
@@ -311,7 +324,7 @@ fun NavGraphBuilder.moviesNavGraph(navController: NavController) {
 }
 ```
 
-**AppNavHost composes the graph and starts on Home:**
+**AppNavHost composes the graph and starts on Discover (`HomeScreen`):**
 ```kotlin
 @Composable
 fun AppNavHost(navController: NavHostController, ...) {
@@ -349,10 +362,11 @@ class ApiKeyInterceptor @Inject constructor(
     private val configProvider: NetworkConfigProvider,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val newUrl = chain.request().url.newBuilder()
+        val originalRequest = chain.request()
+        val newUrl = originalRequest.url.newBuilder()
             .addQueryParameter("api_key", configProvider.apiKey)
             .build()
-        val newRequest = chain.request().newBuilder().url(newUrl).build()
+        val newRequest = originalRequest.newBuilder().url(newUrl).build()
         return chain.proceed(newRequest)
     }
 }
@@ -365,10 +379,13 @@ class LanguageInterceptor @Inject constructor(
     private val languageProvider: LanguageProvider,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val url = chain.request().url.newBuilder()
-            .addQueryParameter("language", languageProvider.getLanguageParam())
+        // OkHttp runs interceptors on background threads, so waiting for the stored language is safe.
+        val languageParam = runBlocking { languageProvider.getLanguageParam() }
+        val originalRequest = chain.request()
+        val url = originalRequest.url.newBuilder()
+            .addQueryParameter("language", languageParam)
             .build()
-        val newRequest = chain.request().newBuilder().url(url).build()
+        val newRequest = originalRequest.newBuilder().url(url).build()
         return chain.proceed(newRequest)
     }
 }
@@ -383,7 +400,7 @@ class LanguageInterceptor @Inject constructor(
 enum class LanguagePreference(val code: String, val apiParam: String, val displayName: String, val flagResourceName: String) {
     ENGLISH("en", "en-US", "English", "flag_us"),
     TURKISH("tr", "tr-TR", "Türkçe", "flag_tr"),
-    // ... other languages
+    // ... FRENCH, GERMAN, SPANISH, ITALIAN, RUSSIAN
     companion object {
         val DEFAULT = ENGLISH
         fun fromString(value: String?): LanguagePreference =
@@ -401,11 +418,11 @@ enum class LanguagePreference(val code: String, val apiParam: String, val displa
 ```kotlin
 @Dao
 interface BaseDao<T> {
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(entity: T): Long
     @Upsert
     suspend fun upsert(entity: T)
-    // ...
+
+    @Upsert
+    suspend fun upsertAll(entities: List<T>)
 }
 ```
 
@@ -415,10 +432,11 @@ interface BaseDao<T> {
 data class RemoteKey(
     val query: String,
     val language: String,
+    @ColumnInfo(name = "entity_type") val entityType: String,
     @ColumnInfo(name = "current_page") val currentPage: Int,
     @ColumnInfo(name = "next_key") val nextKey: String? = null,
+    // prevKey, totalPages, totalItems ...
     @Embedded(prefix = "cache_") val cache: CacheMetadata,
-    // ...
 )
 ```
 

@@ -3,7 +3,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.12.00-green.svg)](https://developer.android.com/jetpack/compose)
 
-An Android app for browsing and searching movies and TV shows from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
+An Android app for discovering movies and TV shows from TMDB and keeping track of them: a watchlist, what you have watched, and which episode is next. Your own data lives on the app's own backend. Category lists work offline: Room is the source of truth and Paging 3 fills it from the network.
 
 I built it as my internship project at enoca in the summer of 2025. It started as an 11-module MVI project. That was too much structure for an app this size, so I rewrote it as plain MVVM with three modules and features separated by package.
 
@@ -49,10 +49,14 @@ More screenshots (settings, error and share screens) are in [`assets/`](assets).
 
 ## What it does
 
-- Movies and TV shows by category (popular, top rated, now playing, upcoming, on the air)
-- Search for movies and TV shows, with pagination
-- Home and list screens load from the local cache first and work offline
-- Light, dark and system themes, and in-app language switching that also changes the API language
+- Three tabs: Discover, My List and Search. No login: the app creates an anonymous account silently
+- Discover rows come from the backend: personal ones first ("For you", "Because you liked X"), no title twice, nothing you already saved. Category lists (popular, top rated, now playing, upcoming, on the air) are paged
+- Details for movies and TV shows: trailer, "Where to watch" (JustWatch data via TMDB), and watchlist / watched / like / dislike
+- My List with tabs Watching, Watchlist, Watched and Upcoming; TV shows have an Episodes screen to mark episodes and show the next one
+- Search for movies and TV shows (TMDB `search/multi`, people left out), with pagination
+- Category lists and the last Discover feed load from the local cache first
+- Light, dark and system themes, and in-app switching between 7 languages that also changes the API language
+- Settings: theme, language, "Delete my data" and About (TMDB attribution, privacy policy link)
 - Shimmer placeholders while network data loads
 
 ## How it is built
@@ -62,15 +66,18 @@ More screenshots (settings, error and share screens) are in [`assets/`](assets).
 - **Stateless screens.** A `Route` composable connects the ViewModel and navigation; the `Screen` composable only renders.
 - **Type-safe navigation** with `@Serializable` routes. Screens get navigation lambdas, not a `NavController`.
 - **Offline-first lists.** Room is the source of truth, and a Paging 3 `RemoteMediator` fills it.
-- **Use cases only where there is real logic**, such as combining the home categories. Otherwise the ViewModel calls the repository directly.
+- **No use case classes.** The ViewModel calls the repository directly; the logic lives in repositories such as `HomeRepository` and `LibraryRepository`.
+- **Own backend behind one interface.** `BackendApi` is the contract in `docs/api-contract.md`. `BackendSession` creates an anonymous account on the first call. `LibraryRepository` keeps the titles and watched episodes in Room (`library_titles`, `watched_episodes`).
 - **One error type.** `AppException` is mapped to UI by `core-ui`.
 - **Language and API key as OkHttp interceptors.** Secrets are redacted from debug logs.
+- **Device country** comes from `DeviceRegion`, not `Locale.getDefault()`, because the app sets its own language without a country.
 
 ```
 app/                      Application, MainActivity, NavHost, all features, AppDatabase
   └─ feature/
-       home/  list/  details/  search/  settings/  mylist/
-       movies/            (shared by the movie and TV screens: API, DTOs, entities, mappers, models)
+       home/  list/  details/  episodes/  search/  mylist/  settings/
+       library/           (backend API, fake backend, session, library and account repositories)
+       movies/            (shared by the movie and TV screens: API, DTOs, entities, mappers, models, nav graph)
 core-data/                Resource/AppException, network, DataStore preferences, Room/Paging base classes
 core-ui/                  Theme, shared Compose components, error UI
 ```
@@ -88,7 +95,7 @@ feature/details/
 
 ## Tests
 
-- Unit tests for every ViewModel, repository and mapper, and for the network helpers (coroutines-test, Turbine, Mockito, paging-testing)
+- Unit tests for the ViewModels, repositories and mappers, and for the network helpers (coroutines-test, Turbine, Mockito, paging-testing)
 - Compose UI tests for the main screens. They run on the JVM with Robolectric, so no emulator is needed.
 
 ## Libraries
@@ -97,11 +104,8 @@ Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · 
 
 ## Running it
 
-1. Get a TMDB API key and add it to `local.properties`:
-   ```
-   API_KEY=your_tmdb_api_key
-   ```
-   Without it the app builds but API calls fail.
+1. Get a TMDB API key and add a line `API_KEY=your_tmdb_api_key` to `local.properties` (not committed). Without it the app builds but API calls fail.
+   The app runs against an in-app fake backend while `BACKEND_URL` in `app/build.gradle.kts` is blank. Set it to a server that follows [`docs/api-contract.md`](docs/api-contract.md) to use a real one.
 2. Use JDK 17 or newer for Gradle (AGP 9.5.3 needs at least 17; the project builds with JDK 21 and 25). Android Studio's bundled JDK works.
 3. Build and test:
    ```
@@ -118,4 +122,9 @@ Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · 
 
 ## Not done
 
-Profile screen, favorites and ratings, push notifications, and instrumented tests on a real device.
+- New-episode push notifications and Google sign-in (they need Firebase and an OAuth client)
+- The real backend: this repo has only the contract and the in-app fake
+- Writes need a connection; there is no offline queue
+- Instrumented tests on a real device
+
+Privacy policy: [`docs/privacy-policy.md`](docs/privacy-policy.md). Release steps: [`docs/play-release.md`](docs/play-release.md).
