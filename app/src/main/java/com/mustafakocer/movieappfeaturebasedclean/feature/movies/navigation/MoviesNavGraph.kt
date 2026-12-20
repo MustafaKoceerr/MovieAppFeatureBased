@@ -7,14 +7,15 @@ import androidx.navigation.navigation
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.screen.MovieDetailsRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.screen.HomeRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.MovieListRoute
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.screen.SearchRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.screen.SettingsRoute
 import com.mustafakocer.movieappfeaturebasedclean.navigation.HomeScreen
-import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieDetailsScreen
-import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieListScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.MoviesFeatureGraph
 import com.mustafakocer.movieappfeaturebasedclean.navigation.SearchScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.SettingsScreen
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleDetailsScreen
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleListScreen
 
 /**
  * Defines the encapsulated navigation graph for the entire movies feature.
@@ -28,33 +29,37 @@ fun NavGraphBuilder.moviesNavGraph(
     navController: NavController,
 ) {
 
+    val navigateToDetails: (Int, MediaType) -> Unit = { id, mediaType ->
+        navController.navigate(TitleDetailsScreen(id = id, mediaType = mediaType.name))
+    }
+
     navigation<MoviesFeatureGraph>(
         startDestination = HomeScreen,
     ) {
         // Defines the composable for the Home screen destination.
         composable<HomeScreen> {
             HomeRoute(
-                onNavigateToMovieDetails = { navController.navigate(MovieDetailsScreen(it)) },
-                onNavigateToMovieList = { navController.navigate(MovieListScreen(it)) },
+                onNavigateToTitleDetails = navigateToDetails,
+                onNavigateToTitleList = { navController.navigate(TitleListScreen(it)) },
                 onNavigateToSearch = { navController.navigate(SearchScreen) },
                 onNavigateToSettings = { navController.navigate(SettingsScreen) },
             )
         }
 
-        composable<MovieListScreen> {
+        composable<TitleListScreen> {
             MovieListRoute(
-                onNavigateToMovieDetails = { navController.navigate(MovieDetailsScreen(it)) },
+                onNavigateToTitleDetails = navigateToDetails,
                 onNavigateUp = { navController.navigateUp() },
             )
         }
 
-        composable<MovieDetailsScreen> {
+        composable<TitleDetailsScreen> {
             MovieDetailsRoute(onNavigateUp = { navController.navigateUp() })
         }
 
         composable<SearchScreen> {
             SearchRoute(
-                onNavigateToMovieDetails = { navController.navigate(MovieDetailsScreen(it)) },
+                onNavigateToTitleDetails = navigateToDetails,
                 onNavigateUp = { navController.navigateUp() },
             )
         }

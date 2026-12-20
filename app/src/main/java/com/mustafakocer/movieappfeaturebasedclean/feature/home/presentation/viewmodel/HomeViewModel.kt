@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase.GetHomeScreenDataUseCase
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 data class HomeUiState(
-    val categories: Map<MovieCategory, List<MovieListItem>> = emptyMap(),
+    val categories: Map<TitleCategory, List<TitleListItem>> = emptyMap(),
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val error: AppException? = null,

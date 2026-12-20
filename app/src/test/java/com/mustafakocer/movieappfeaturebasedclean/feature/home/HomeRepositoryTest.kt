@@ -8,10 +8,11 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.repository.H
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.HomeMovieEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntity
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
 import com.mustafakocer.movieappfeaturebasedclean.testutil.paginatedResponse
@@ -55,14 +56,19 @@ class HomeRepositoryTest {
         }
     }
 
-    // --- fake api ---
-    private var apiResponse: () -> Response<PaginatedResponseDto<MovieDto>> =
-        { Response.success(paginatedResponse(listOf(movieDto(10), movieDto(11)))) }
+    // --- fake api: only `getTitles(media_type, category)` is expected ---
+    private var apiResponse: (mediaType: String, category: String) -> Response<PaginatedResponseDto<TitleDto>> =
+        { _, _ -> Response.success(paginatedResponse(listOf(movieDto(10), movieDto(11)))) }
+
+    /** "media_type/category" of every `getTitles` call. */
     private val apiCalls = mutableListOf<String>()
 
     private val api: MovieApiService = Mockito.mock(MovieApiService::class.java) { invocation ->
-        apiCalls += invocation.method.name
-        apiResponse()
+        check(invocation.method.name == "getTitles") { "unexpected api call ${invocation.method.name}" }
+        val mediaType = invocation.getArgument<String>(0)
+        val category = invocation.getArgument<String>(1)
+        apiCalls += "$mediaType/$category"
+        apiResponse(mediaType, category)
     }
 
     private val languageProvider: LanguageProvider =
@@ -72,19 +78,19 @@ class HomeRepositoryTest {
 
     private val repository = HomeRepository(api, dao, languageProvider)
 
-    private fun cached(category: MovieCategory, vararg ids: Int) {
-        cache[category.apiEndpoint to language] =
-            ids.map { movieDto(it).toHomeMovieEntity(category.apiEndpoint, language) }
+    private fun cached(category: TitleCategory, vararg ids: Int) {
+        cache[category.apiCategory to language] =
+            ids.map { movieDto(it).toHomeMovieEntity(category.apiCategory, language) }
     }
 
-    private fun Resource<List<MovieListItem>>.ids(): List<Int> =
+    private fun Resource<List<TitleListItem>>.ids(): List<Int> =
         (this as Resource.Success).data.map { it.id }
 
     @Test
     fun `emits loading then the cache then the fresh network data`() = runTest {
-        cached(MovieCategory.POPULAR, 1, 2)
+        cached(TitleCategory.MOVIE_POPULAR, 1, 2)
 
-        val emissions = repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = false).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(3, emissions.size)
         assertEquals(Resource.Loading, emissions[0])
@@ -94,20 +100,20 @@ class HomeRepositoryTest {
 
     @Test
     fun `the cache is replaced by the fresh data`() = runTest {
-        cached(MovieCategory.POPULAR, 1, 2)
+        cached(TitleCategory.MOVIE_POPULAR, 1, 2)
 
-        repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = false).toList()
+        repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(
             listOf(10, 11),
-            cache[MovieCategory.POPULAR.apiEndpoint to language]!!.map { it.id }
+            cache[TitleCategory.MOVIE_POPULAR.apiCategory to language]!!.map { it.id }
         )
         assertEquals(listOf("read", "delete", "upsert", "read"), daoCalls)
     }
 
     @Test
     fun `an empty cache still emits an empty success first`() = runTest {
-        val emissions = repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = false).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(Resource.Loading, emissions[0])
         assertEquals(emptyList<Int>(), emissions[1].ids())
@@ -116,9 +122,9 @@ class HomeRepositoryTest {
 
     @Test
     fun `refresh skips the cache and goes straight to the network`() = runTest {
-        cached(MovieCategory.POPULAR, 1, 2)
+        cached(TitleCategory.MOVIE_POPULAR, 1, 2)
 
-        val emissions = repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = true).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = true).toList()
 
         assertEquals(2, emissions.size)
         assertEquals(Resource.Loading, emissions[0])
@@ -128,57 +134,67 @@ class HomeRepositoryTest {
 
     @Test
     fun `an http error keeps the cache and reports the error`() = runTest {
-        cached(MovieCategory.POPULAR, 1, 2)
-        apiResponse = { httpError(500) }
+        cached(TitleCategory.MOVIE_POPULAR, 1, 2)
+        apiResponse = { _, _ -> httpError(500) }
 
-        val emissions = repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = false).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(listOf(1, 2), emissions[1].ids())
         val error = emissions.last() as Resource.Error
         assertTrue(error.exception is AppException.Api.ServerError)
-        assertEquals(listOf(1, 2), cache[MovieCategory.POPULAR.apiEndpoint to language]!!.map { it.id })
+        assertEquals(listOf(1, 2), cache[TitleCategory.MOVIE_POPULAR.apiCategory to language]!!.map { it.id })
     }
 
     @Test
     fun `a network failure keeps the cache and reports the error`() = runTest {
-        cached(MovieCategory.TOP_RATED, 5)
-        apiResponse = { throw IOException("offline") }
+        cached(TitleCategory.MOVIE_TOP_RATED, 5)
+        apiResponse = { _, _ -> throw IOException("offline") }
 
-        val emissions = repository.getMoviesForCategory(MovieCategory.TOP_RATED, isRefresh = false).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_TOP_RATED, isRefresh = false).toList()
 
         assertEquals(listOf(5), emissions[1].ids())
         val error = emissions.last() as Resource.Error
         assertTrue(error.exception is AppException.Network.NoInternet)
-        assertEquals(listOf(5), cache[MovieCategory.TOP_RATED.apiEndpoint to language]!!.map { it.id })
+        assertEquals(listOf(5), cache[TitleCategory.MOVIE_TOP_RATED.apiCategory to language]!!.map { it.id })
     }
 
     @Test
     fun `an empty api result clears the cache`() = runTest {
-        cached(MovieCategory.POPULAR, 1, 2)
-        apiResponse = { Response.success(paginatedResponse<MovieDto>(null)) }
+        cached(TitleCategory.MOVIE_POPULAR, 1, 2)
+        apiResponse = { _, _ -> Response.success(paginatedResponse<TitleDto>(null)) }
 
-        val emissions = repository.getMoviesForCategory(MovieCategory.POPULAR, isRefresh = false).toList()
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
 
         assertEquals(emptyList<Int>(), emissions.last().ids())
-        assertTrue(cache[MovieCategory.POPULAR.apiEndpoint to language].isNullOrEmpty())
+        assertTrue(cache[TitleCategory.MOVIE_POPULAR.apiCategory to language].isNullOrEmpty())
     }
 
     @Test
     fun `each category calls its own endpoint`() = runTest {
-        MovieCategory.entries.forEach { category ->
+        TitleCategory.entries.forEach { category ->
             repository.getMoviesForCategory(category, isRefresh = true).toList()
         }
 
         assertEquals(
-            listOf("getNowPlayingMovies", "getPopularMovies", "getTopRatedMovies", "getUpcomingMovies"),
+            listOf("movie/now_playing", "movie/popular", "movie/top_rated", "movie/upcoming"),
             apiCalls
         )
     }
 
     @Test
-    fun `cache is stored per category and language`() = runTest {
-        repository.getMoviesForCategory(MovieCategory.UPCOMING, isRefresh = true).toList()
+    fun `cached and fresh items are movies`() = runTest {
+        cached(TitleCategory.MOVIE_POPULAR, 1)
 
-        assertEquals(setOf(MovieCategory.UPCOMING.apiEndpoint to language), cache.keys)
+        val emissions = repository.getMoviesForCategory(TitleCategory.MOVIE_POPULAR, isRefresh = false).toList()
+
+        val items = emissions.drop(1).flatMap { (it as Resource.Success).data }
+        assertEquals(setOf(MediaType.MOVIE), items.map { it.mediaType }.toSet())
+    }
+
+    @Test
+    fun `cache is stored per category and language`() = runTest {
+        repository.getMoviesForCategory(TitleCategory.MOVIE_UPCOMING, isRefresh = true).toList()
+
+        assertEquals(setOf(TitleCategory.MOVIE_UPCOMING.apiCategory to language), cache.keys)
     }
 }

@@ -12,7 +12,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.local.dao.Mo
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.MovieListEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntityList
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -22,7 +22,7 @@ class MovieListRemoteMediator(
     private val movieListDao: MovieListDao,
     private val remoteKeyDao: RemoteKeyDao,
     private val database: RoomDatabase,
-    private val category: MovieCategory,
+    private val category: TitleCategory,
     private val language: String,
 ) : RemoteMediator<Int, MovieListEntity>() {
 
@@ -32,7 +32,7 @@ class MovieListRemoteMediator(
 
     override suspend fun initialize(): InitializeAction {
         // Bu mantık doğru ve kalabilir.
-        val hasCachedData = movieListDao.hasCachedDataForCategory(category.apiEndpoint, language)
+        val hasCachedData = movieListDao.hasCachedDataForCategory(category.apiCategory, language)
         return if (hasCachedData) {
             InitializeAction.SKIP_INITIAL_REFRESH
         } else {
@@ -65,8 +65,9 @@ class MovieListRemoteMediator(
                 }
             }
 
-            val apiResponse = apiService.getMoviesByCategory(
-                category = category.apiEndpoint,
+            val apiResponse = apiService.getTitles(
+                mediaType = category.mediaType.apiPath,
+                category = category.apiCategory,
                 page = page,
             )
 
@@ -78,7 +79,7 @@ class MovieListRemoteMediator(
 
             database.withTransaction {
                 if (loadType == LoadType.REFRESH) {
-                    movieListDao.deleteMoviesForCategory(category.apiEndpoint, language)
+                    movieListDao.deleteMoviesForCategory(category.apiCategory, language)
                     remoteKeyDao.deleteRemoteKey(category.cacheKey, language)
                 }
 
@@ -92,7 +93,7 @@ class MovieListRemoteMediator(
                 remoteKeyDao.upsert(remoteKey)
 
                 val movieEntities = movies.toEntityList(
-                    category = category.apiEndpoint,
+                    category = category.apiCategory,
                     page = page,
                     pageSize = state.config.pageSize,
                     language = language

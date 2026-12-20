@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.mustafakocer.core_ui.component.util.bounceClick
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.ImageSize
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.ImageUrlBuilder
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.formattedRating
@@ -33,13 +33,13 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
 /**
  * A composable that displays a movie's poster, title, and rating in a card format.
  *
- * @param movie The [MovieListItem] data to display.
+ * @param movie The [TitleListItem] data to display.
  * @param onClick The callback to be invoked when this card is clicked.
  * @param modifier The modifier to be applied to the Card.
  */
 @Composable
 fun MovieCard(
-    movie: MovieListItem,
+    movie: TitleListItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

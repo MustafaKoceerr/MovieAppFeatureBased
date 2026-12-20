@@ -11,7 +11,7 @@ import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import kotlinx.coroutines.flow.flowOf
 
 /** Reads a string resource through the test activity (English, see the test JVM arguments). */
@@ -26,9 +26,9 @@ fun AndroidComposeTestRule<*, ComponentActivity>.waitUntilTextExists(text: Strin
 /** Static paged data for screens that take [LazyPagingItems]. */
 @Composable
 fun pagingItemsOf(
-    items: List<MovieListItem>,
+    items: List<TitleListItem>,
     refresh: LoadState = LoadState.NotLoading(endOfPaginationReached = true),
-): LazyPagingItems<MovieListItem> {
+): LazyPagingItems<TitleListItem> {
     val flow = remember(items, refresh) {
         val notLoading = LoadState.NotLoading(endOfPaginationReached = true)
         flowOf(

@@ -26,18 +26,19 @@ object MoviesFeatureGraph
 object HomeScreen
 
 /**
- * Represents the type-safe route for the screen that displays a list of movies for a given category.
- * @param categoryEndpoint The unique identifier for the movie category (e.g., "popular", "top_rated").
+ * Represents the type-safe route for the screen that displays a paged list of one category.
+ * @param category The `TitleCategory.name` of the list (e.g., "MOVIE_POPULAR").
  */
 @Serializable
-data class MovieListScreen(val categoryEndpoint: String)
+data class TitleListScreen(val category: String)
 
 /**
- * Represents the type-safe route for the screen that displays the details of a single movie.
- * @param movieId The unique identifier for the movie.
+ * Represents the type-safe route for the details screen of a single movie or TV show.
+ * @param id The TMDB identifier of the title.
+ * @param mediaType The `MediaType.name` of the title ("MOVIE" or "TV").
  */
 @Serializable
-data class MovieDetailsScreen(val movieId: Int)
+data class TitleDetailsScreen(val id: Int, val mediaType: String)
 
 /**
  * Represents the type-safe route for the movie Search screen.

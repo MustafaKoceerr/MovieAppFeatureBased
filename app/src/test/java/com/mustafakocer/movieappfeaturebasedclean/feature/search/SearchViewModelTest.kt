@@ -2,7 +2,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.search
 
 import androidx.paging.PagingData
 import app.cash.turbine.test
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.repository.SearchRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.domain.model.SearchQuery
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.viewmodel.SearchViewModel
@@ -31,7 +31,7 @@ class SearchViewModelTest {
     private val repository: SearchRepository =
         Mockito.mock(SearchRepository::class.java) { invocation ->
             queryFlowPassedToRepository = invocation.getArgument(0)
-            flowOf(PagingData.empty<MovieListItem>())
+            flowOf(PagingData.empty<TitleListItem>())
         }
 
     private fun createViewModel() = SearchViewModel(repository)

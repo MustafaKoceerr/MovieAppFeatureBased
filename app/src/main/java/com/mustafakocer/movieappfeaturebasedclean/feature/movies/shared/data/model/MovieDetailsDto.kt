@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
  * we create a crash-safe deserialization layer. This ensures that even if the API changes or omits
  * certain fields, the application can handle the response gracefully without crashing. The responsibility
  * of handling these nulls and providing defaults is delegated to the mapper function that converts this
- * DTO into a non-nullable domain model (`MovieDetails`).
+ * DTO into a non-nullable domain model (`TitleDetails`).
  *
  * @property id The unique, non-nullable identifier for the movie.
  * @property adult Indicates if the movie is for an adult audience.

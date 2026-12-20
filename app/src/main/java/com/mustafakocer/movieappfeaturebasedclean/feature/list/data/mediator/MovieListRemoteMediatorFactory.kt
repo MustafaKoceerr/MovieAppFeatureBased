@@ -4,7 +4,7 @@ import androidx.room.RoomDatabase
 import com.mustafakocer.core_database.dao.RemoteKeyDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.local.dao.MovieListDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,7 +40,7 @@ class MovieListRemoteMediatorFactory @Inject constructor(
      * @return A new, configured instance of [MovieListRemoteMediator].
      */
     fun create(
-        category: MovieCategory,
+        category: TitleCategory,
         language: String,
     ): MovieListRemoteMediator {
         return MovieListRemoteMediator(

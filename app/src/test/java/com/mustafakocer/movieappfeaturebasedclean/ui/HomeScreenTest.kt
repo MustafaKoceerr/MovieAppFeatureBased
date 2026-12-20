@@ -15,7 +15,8 @@ import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.screen.HomeScreen
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeUiState
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.string
 import org.junit.Assert.assertEquals
@@ -34,13 +35,13 @@ class HomeScreenTest {
     private var refreshes = 0
     private var searchClicks = 0
     private var settingsClicks = 0
-    private val clickedMovies = mutableListOf<Int>()
-    private val viewAllCategories = mutableListOf<MovieCategory>()
+    private val clickedTitles = mutableListOf<Pair<Int, MediaType>>()
+    private val viewAllCategories = mutableListOf<TitleCategory>()
 
     private val content = HomeUiState(
         categories = mapOf(
-            MovieCategory.POPULAR to listOf(movieListItem(1, "Popular One"), movieListItem(2, "Popular Two")),
-            MovieCategory.TOP_RATED to listOf(movieListItem(3, "Top Rated One")),
+            TitleCategory.MOVIE_POPULAR to listOf(movieListItem(1, "Popular One"), movieListItem(2, "Popular Two")),
+            TitleCategory.MOVIE_TOP_RATED to listOf(movieListItem(3, "Top Rated One")),
         )
     )
 
@@ -51,7 +52,7 @@ class HomeScreenTest {
                     state = state,
                     snackbarHostState = remember { SnackbarHostState() },
                     onRefresh = { refreshes++ },
-                    onMovieClick = { clickedMovies += it },
+                    onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                     onViewAllClick = { viewAllCategories += it },
                     onSearchClick = { searchClicks++ },
                     onSettingsClick = { settingsClicks++ },
@@ -71,12 +72,12 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `tapping a movie reports its id`() {
+    fun `tapping a movie reports its id and media type`() {
         show(content)
 
         composeRule.onNodeWithText("Popular Two").performClick()
 
-        assertEquals(listOf(2), clickedMovies)
+        assertEquals(listOf(2 to MediaType.MOVIE), clickedTitles)
     }
 
     @Test
@@ -86,7 +87,7 @@ class HomeScreenTest {
         // The first section is POPULAR, the second one TOP_RATED.
         composeRule.onAllNodesWithText(composeRule.string(R.string.view_all))[1].performClick()
 
-        assertEquals(listOf(MovieCategory.TOP_RATED), viewAllCategories)
+        assertEquals(listOf(TitleCategory.MOVIE_TOP_RATED), viewAllCategories)
     }
 
     @Test

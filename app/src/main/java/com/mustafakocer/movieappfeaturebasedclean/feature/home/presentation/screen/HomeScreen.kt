@@ -1,6 +1,7 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.screen
 
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import androidx.compose.runtime.remember
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,16 +36,17 @@ import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.core_ui.component.util.bounceClick
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.FakeSearchBar
-import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.MovieCategorySection
+import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.TitleCategorySection
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeUiState
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.toLocalizedTitle
 
 /**
  * A purely visual, "dumb" component that displays the UI for the Home screen.
  *
  * @param state The current UI state to render.
  * @param onRefresh Called on pull-to-refresh and on the error retry button.
- * @param onMovieClick Called with the id of the tapped movie.
+ * @param onTitleClick Called with the id and media type of the tapped title.
  * @param onViewAllClick Called with the category whose "view all" was tapped.
  * @param onSearchClick Called when the search bar is tapped.
  * @param onSettingsClick Called when the settings icon is tapped.
@@ -62,8 +64,8 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 fun HomeScreen(
     state: HomeUiState,
     onRefresh: () -> Unit,
-    onMovieClick: (Int) -> Unit,
-    onViewAllClick: (MovieCategory) -> Unit,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
+    onViewAllClick: (TitleCategory) -> Unit,
     onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -114,7 +116,7 @@ fun HomeScreen(
                     ) {
                         HomeContent(
                             state = state,
-                            onMovieClick = onMovieClick,
+                            onTitleClick = onTitleClick,
                             onViewAllClick = onViewAllClick,
                             onSearchClick = onSearchClick,
                         )
@@ -131,8 +133,8 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     state: HomeUiState,
-    onMovieClick: (Int) -> Unit,
-    onViewAllClick: (MovieCategory) -> Unit,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
+    onViewAllClick: (TitleCategory) -> Unit,
     onSearchClick: () -> Unit,
 ) {
     Column(
@@ -147,10 +149,10 @@ private fun HomeContent(
         // Iterate through movie categories and display them.
         // The order is determined by the enum's declaration order.
         state.categories.forEach { (category, movies) ->
-            MovieCategorySection(
+            TitleCategorySection(
                 categoryTitle = category.toLocalizedTitle(),
                 movies = movies,
-                onMovieClick = onMovieClick,
+                onTitleClick = onTitleClick,
                 onViewAllClick = { onViewAllClick(category) }
             )
         }
@@ -159,22 +161,10 @@ private fun HomeContent(
     }
 }
 
-/**
- * An extension function to provide a localized title for each [MovieCategory].
- */
-@Composable
-fun MovieCategory.toLocalizedTitle(): String {
-    return when (this) {
-        MovieCategory.NOW_PLAYING -> stringResource(id = R.string.category_title_now_playing)
-        MovieCategory.POPULAR -> stringResource(id = R.string.category_title_popular)
-        MovieCategory.TOP_RATED -> stringResource(id = R.string.category_title_top_rated)
-        MovieCategory.UPCOMING -> stringResource(id = R.string.category_title_upcoming)
-    }
-}
-
 private val previewMovies = List(6) { index ->
-    MovieListItem(
+    TitleListItem(
         id = index,
+        mediaType = MediaType.MOVIE,
         title = "Movie ${index + 1}",
         overview = "A short overview of the movie.",
         posterUrl = null,
@@ -191,13 +181,13 @@ private fun HomeScreenContentPreview() {
         HomeScreen(
             state = HomeUiState(
                 categories = mapOf(
-                    MovieCategory.POPULAR to previewMovies,
-                    MovieCategory.TOP_RATED to previewMovies.reversed(),
+                    TitleCategory.MOVIE_POPULAR to previewMovies,
+                    TitleCategory.MOVIE_TOP_RATED to previewMovies.reversed(),
                 )
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onRefresh = {},
-            onMovieClick = {},
+            onTitleClick = { _, _ -> },
             onViewAllClick = {},
             onSearchClick = {},
             onSettingsClick = {},
@@ -213,7 +203,7 @@ private fun HomeScreenLoadingPreview() {
             state = HomeUiState(isLoading = true),
             snackbarHostState = remember { SnackbarHostState() },
             onRefresh = {},
-            onMovieClick = {},
+            onTitleClick = { _, _ -> },
             onViewAllClick = {},
             onSearchClick = {},
             onSettingsClick = {},

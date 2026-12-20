@@ -6,7 +6,8 @@ import com.mustafakocer.core_network.util.safeApiCall
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomain
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,19 +16,23 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /**
- * Fetches movie details from the API. The result is re-fetched whenever the app language changes,
+ * Fetches title details from the API. The result is re-fetched whenever the app language changes,
  * because the API returns localized titles and overviews.
  */
 @Singleton
-class MovieDetailsRepository @Inject constructor(
+class TitleDetailsRepository @Inject constructor(
     private val movieApiService: MovieApiService,
     private val languageRepository: LanguageRepository,
 ) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun getMovieDetails(movieId: Int): Flow<Resource<MovieDetails>> =
+    fun getTitleDetails(id: Int, mediaType: MediaType): Flow<Resource<TitleDetails>> =
         languageRepository.languageFlow.flatMapLatest {
-            safeApiCall { movieApiService.getMovieDetails(movieId) }
-                .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
+            when (mediaType) {
+                MediaType.MOVIE -> safeApiCall { movieApiService.getMovieDetails(id) }
+                    .map { resource -> resource.mapSuccess { dto -> dto.toDomain() } }
+
+                MediaType.TV -> TODO("TV details are not supported yet")
+            }
         }
 }

@@ -32,7 +32,7 @@ import com.mustafakocer.core_ui.component.loading.ShimmerBrush
  * @param modifier The modifier to be applied to the root Row.
  */
 @Composable
-fun MovieListItemSkeleton(modifier: Modifier = Modifier) {
+fun TitleListItemSkeleton(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()

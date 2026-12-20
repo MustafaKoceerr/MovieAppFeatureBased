@@ -4,10 +4,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Represents a single movie item as a Data Transfer Object (DTO) from the remote API.
+ * Represents a single movie or TV show item as a Data Transfer Object (DTO) from the remote API.
  *
- * This class is designed to directly map the JSON structure of a movie object returned by list-based
- * endpoints from the TMDB API (e.g., popular, search).
+ * This class maps the JSON structure of a list item returned by list-based TMDB endpoints
+ * (`movie/{category}`, `tv/{category}`, `search/movie`, `search/multi`). Movies carry `title` and
+ * `release_date`, TV shows `name` and `first_air_date`; `search/multi` adds `media_type`.
  *
  * @property id The unique TMDB identifier for the movie.
  * @property title The title of the movie.
@@ -23,49 +24,65 @@ import kotlinx.serialization.Serializable
  * @property originalLanguage The original language of the movie (e.g., "en").
  * @property originalTitle The original title, often in its native language.
  * @property video Indicates if a video trailer is available.
+ * @property name The name of a TV show (or person in `search/multi`).
+ * @property originalName The original name of a TV show.
+ * @property firstAirDate The first air date of a TV show in "YYYY-MM-DD" format.
+ * @property mediaType "movie", "tv" or "person"; only present in `search/multi` results.
  */
 @Serializable
-data class MovieDto(
+data class TitleDto(
 
     @SerialName("id")
     val id: Int,
 
     @SerialName("title")
-    val title: String?,
+    val title: String? = null,
 
     @SerialName("overview")
-    val overview: String?,
+    val overview: String? = null,
 
     @SerialName("poster_path")
-    val posterPath: String?,
+    val posterPath: String? = null,
 
     @SerialName("backdrop_path")
-    val backdropPath: String?,
+    val backdropPath: String? = null,
 
     @SerialName("release_date")
-    val releaseDate: String?,
+    val releaseDate: String? = null,
 
     @SerialName("vote_average")
-    val voteAverage: Double?,
+    val voteAverage: Double? = null,
 
     @SerialName("vote_count")
-    val voteCount: Int?,
+    val voteCount: Int? = null,
 
     @SerialName("genre_ids")
-    val genreIds: List<Int>?,
+    val genreIds: List<Int>? = null,
 
     @SerialName("adult")
-    val adult: Boolean?,
+    val adult: Boolean? = null,
 
     @SerialName("popularity")
-    val popularity: Double?,
+    val popularity: Double? = null,
 
     @SerialName("original_language")
-    val originalLanguage: String?,
+    val originalLanguage: String? = null,
 
     @SerialName("original_title")
-    val originalTitle: String?,
+    val originalTitle: String? = null,
 
     @SerialName("video")
-    val video: Boolean?
+    val video: Boolean? = null,
+
+    @SerialName("name")
+    val name: String? = null,
+
+    @SerialName("original_name")
+    val originalName: String? = null,
+
+    @SerialName("first_air_date")
+    val firstAirDate: String? = null,
+
+    @SerialName("media_type")
+    val mediaType: String? = null,
 )

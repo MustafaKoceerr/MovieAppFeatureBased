@@ -3,10 +3,11 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.details
 import androidx.lifecycle.SavedStateHandle
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.MovieDetailsRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.MovieDetailsViewModel
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
-import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieDetailsScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleDetailsScreen
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDetails
 import kotlinx.coroutines.flow.Flow
@@ -26,25 +27,27 @@ class MovieDetailsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val details = MutableSharedFlow<Resource<MovieDetails>>(extraBufferCapacity = 8)
-    private val requestedIds = mutableListOf<Int>()
+    private val details = MutableSharedFlow<Resource<TitleDetails>>(extraBufferCapacity = 8)
+    private val requests = mutableListOf<Pair<Int, MediaType>>()
 
-    private val repository: MovieDetailsRepository =
-        Mockito.mock(MovieDetailsRepository::class.java) { invocation ->
-            requestedIds += invocation.getArgument<Int>(0)
+    private val repository: TitleDetailsRepository =
+        Mockito.mock(TitleDetailsRepository::class.java) { invocation ->
+            requests += invocation.getArgument<Int>(0) to invocation.getArgument<MediaType>(1)
             details as Flow<*>
         }
 
-    private fun createViewModel(movieId: Int = 42) = MovieDetailsViewModel(
-        movieDetailsRepository = repository,
-        savedStateHandle = SavedStateHandle(mapOf(MovieDetailsScreen::movieId.name to movieId)),
+    private fun createViewModel(id: Int = 42, mediaType: MediaType = MediaType.MOVIE) = MovieDetailsViewModel(
+        titleDetailsRepository = repository,
+        savedStateHandle = SavedStateHandle(
+            mapOf(TitleDetailsScreen::id.name to id, TitleDetailsScreen::mediaType.name to mediaType.name)
+        ),
     )
 
     @Test
-    fun `loads the movie id taken from the route arguments`() = runTest {
-        createViewModel(movieId = 42)
+    fun `loads the id and media type taken from the route arguments`() = runTest {
+        createViewModel(id = 42, mediaType = MediaType.MOVIE)
 
-        assertEquals(listOf(42), requestedIds)
+        assertEquals(listOf(42 to MediaType.MOVIE), requests)
     }
 
     @Test
@@ -86,7 +89,7 @@ class MovieDetailsViewModelTest {
         assertTrue(state.isRefreshing)
         assertFalse(state.isLoading)
         assertEquals(movieDetails(42), state.movie)
-        assertEquals(listOf(42, 42), requestedIds)
+        assertEquals(listOf(42 to MediaType.MOVIE, 42 to MediaType.MOVIE), requests)
 
         details.emit(Resource.Success(movieDetails(42, title = "Updated")))
         assertFalse(viewModel.uiState.value.isRefreshing)

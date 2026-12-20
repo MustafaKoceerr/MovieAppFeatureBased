@@ -4,11 +4,14 @@ import com.mustafakocer.core_database.cache.CacheDuration
 import com.mustafakocer.core_database.cache.CacheMetadata
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.HomeMovieEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.MovieListEntity
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 
 /**
  * This file contains extension functions for mapping between different data layers of the application,
@@ -28,55 +31,61 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 // ============================================
 
 /**
- * Maps a [MovieListEntity] from the database to a [MovieListItem] domain model.
+ * Maps a [MovieListEntity] from the database to a [TitleListItem] domain model.
  *
  * This function is responsible for converting cached data into a format suitable for presentation
  * in the UI, applying default values for any potentially missing data to ensure robustness.
+ * The cache holds only movies for now.
  *
- * @return A [MovieListItem] domain model.
+ * @return A [TitleListItem] domain model.
  */
-fun MovieListEntity.toDomainList(): MovieListItem = movieListItem(id, title, overview, posterPath, releaseDate, voteAverage, voteCount)
+fun MovieListEntity.toDomainList(): TitleListItem =
+    titleListItem(id, MediaType.MOVIE, title, overview, posterPath, releaseDate, voteAverage, voteCount)
 
 /**
- * Maps a [HomeMovieEntity] from the database to a [MovieListItem] domain model.
+ * Maps a [HomeMovieEntity] from the database to a [TitleListItem] domain model.
+ * The cache holds only movies for now.
  *
- * @return A [MovieListItem] domain model.
+ * @return A [TitleListItem] domain model.
  */
-fun HomeMovieEntity.toDomainList(): MovieListItem = movieListItem(id, title, overview, posterPath, releaseDate, voteAverage, voteCount)
+fun HomeMovieEntity.toDomainList(): TitleListItem =
+    titleListItem(id, MediaType.MOVIE, title, overview, posterPath, releaseDate, voteAverage, voteCount)
 
 // ============================================
 // 2. DTO -> DOMAIN MAPPERS
 // ============================================
 
 /**
- * Maps a [MovieDto] from the network to a [MovieListItem] domain model.
+ * Maps a [TitleDto] from the network to a [TitleListItem] domain model.
  *
- * This function serves as a crucial part of the anti-corruption layer, translating potentially
- * unreliable network data into a clean, non-nullable domain model for the rest of the app.
+ * The item's own `media_type` (present in `search/multi`) wins over [fallbackType], which is the
+ * type of the endpoint the item came from. People and unknown types give `null`.
+ * Movies carry `title`/`release_date`, TV shows `name`/`first_air_date`.
  *
- * @return A [MovieListItem] domain model.
+ * @param fallbackType The media type to use when the item has no `media_type`.
+ * @return A [TitleListItem] domain model, or `null` for people and unknown types.
  */
-fun MovieDto.toDomainList(): MovieListItem = movieListItem(id, title, overview, posterPath, releaseDate, voteAverage, voteCount)
+fun TitleDto.toTitleListItem(fallbackType: MediaType): TitleListItem? {
+    val type = if (mediaType == null) fallbackType else MediaType.fromApi(mediaType) ?: return null
+    return titleListItem(id, type, title ?: name, overview, posterPath, releaseDate ?: firstAirDate, voteAverage, voteCount)
+}
 
-/**
- * Maps a [MovieDetailsDto] from the network to a rich [MovieDetails] domain model.
- *
- * @return A [MovieDetails] domain model.
- */
 /**
  * Shared by all list-item mappers. Missing text is mapped to an empty string (and a missing year to
  * an empty year) so the UI can show localized fallbacks instead of hard-coded English text.
  */
-private fun movieListItem(
+private fun titleListItem(
     id: Int,
+    mediaType: MediaType,
     title: String?,
     overview: String?,
     posterPath: String?,
     releaseDate: String?,
     voteAverage: Double?,
     voteCount: Int?,
-) = MovieListItem(
+) = TitleListItem(
     id = id,
+    mediaType = mediaType,
     title = title?.takeIf { it.isNotBlank() }.orEmpty(),
     overview = overview?.takeIf { it.isNotBlank() }.orEmpty(),
     posterUrl = posterPath,
@@ -85,34 +94,65 @@ private fun movieListItem(
     voteCount = voteCount ?: 0,
 )
 
-fun MovieDetailsDto.toDomain(): MovieDetails {
-    return MovieDetails(
+/**
+ * Maps a [MovieDetailsDto] from the network to a rich [TitleDetails] domain model.
+ */
+fun MovieDetailsDto.toDomain(): TitleDetails {
+    return TitleDetails(
         id = id.toInt(),
+        mediaType = MediaType.MOVIE,
         title = title?.takeIf { it.isNotBlank() } ?: "",
         overview = overview?.takeIf { it.isNotBlank() } ?: "",
         posterUrl = posterPath ?: "",
         backdropUrl = backdropPath ?: "",
         releaseDate = releaseDate?.takeIf { it.isNotBlank() } ?: "",
         voteAverage = voteAverage ?: 0.0,
-        runtime = runtime?.toInt() ?: 0,
+        runtimeMinutes = runtime?.toInt()?.takeIf { it > 0 },
+        seasonCount = null,
+        episodeCount = null,
         tagline = tagline?.takeIf { it.isNotBlank() } ?: "",
-        // Architectural Decision: `mapNotNull` provides a robust way to parse the list of genres.
-        // It ensures that any genre from the DTO with a null or blank name is safely discarded,
-        // preventing nulls or empty items in the final domain model's genre list.
-        genres = genres?.mapNotNull { genreDto ->
-            genreDto.name?.takeIf { it.isNotBlank() }?.let { name ->
-                Genre(id = genreDto.id.toInt(), name = name)
-            }
-        } ?: emptyList()
+        genres = genres.toDomainGenres()
     )
 }
+
+/**
+ * Maps a [TvDetailsDto] from the network to a rich [TitleDetails] domain model. The first episode
+ * run time is used as the runtime; an empty list or 0 means unknown.
+ */
+fun TvDetailsDto.toDomain(): TitleDetails {
+    return TitleDetails(
+        id = id,
+        mediaType = MediaType.TV,
+        title = name?.takeIf { it.isNotBlank() } ?: "",
+        overview = overview?.takeIf { it.isNotBlank() } ?: "",
+        posterUrl = posterPath ?: "",
+        backdropUrl = backdropPath ?: "",
+        releaseDate = firstAirDate?.takeIf { it.isNotBlank() } ?: "",
+        voteAverage = voteAverage ?: 0.0,
+        runtimeMinutes = episodeRunTime?.firstOrNull()?.takeIf { it > 0 },
+        seasonCount = numberOfSeasons,
+        episodeCount = numberOfEpisodes,
+        tagline = tagline?.takeIf { it.isNotBlank() } ?: "",
+        genres = genres.toDomainGenres()
+    )
+}
+
+// Architectural Decision: `mapNotNull` provides a robust way to parse the list of genres.
+// It ensures that any genre from the DTO with a null or blank name is safely discarded,
+// preventing nulls or empty items in the final domain model's genre list.
+private fun List<GenreDto>?.toDomainGenres(): List<Genre> =
+    this?.mapNotNull { genreDto ->
+        genreDto.name?.takeIf { it.isNotBlank() }?.let { name ->
+            Genre(id = genreDto.id.toInt(), name = name)
+        }
+    } ?: emptyList()
 
 // ============================================
 // 3. DTO -> ENTITY MAPPERS
 // ============================================
 
 /**
- * Maps a [MovieDto] from the network to a [MovieListEntity] for database insertion.
+ * Maps a [TitleDto] from the network to a [MovieListEntity] for database insertion.
  *
  * This function enriches the network data with additional metadata required for local caching,
  * such as category, page, position, language, and cache timestamps.
@@ -123,7 +163,7 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
  * @param language The language this movie was fetched for.
  * @return A [MovieListEntity] ready for database insertion.
  */
-fun MovieDto.toEntity(
+fun TitleDto.toEntity(
     category: String,
     page: Int,
     position: Int,
@@ -131,11 +171,11 @@ fun MovieDto.toEntity(
 ): MovieListEntity {
     return MovieListEntity(
         id = id,
-        title = title,
+        title = title ?: name,
         overview = overview,
         posterPath = posterPath,
         backdropPath = backdropPath,
-        releaseDate = releaseDate,
+        releaseDate = releaseDate ?: firstAirDate,
         voteAverage = voteAverage,
         voteCount = voteCount,
         // Architectural Decision: The `genreIds` list is assigned directly. Room handles the
@@ -158,13 +198,13 @@ fun MovieDto.toEntity(
 }
 
 /**
- * Maps a [MovieDto] from the network to a [HomeMovieEntity] for the home screen cache.
+ * Maps a [TitleDto] from the network to a [HomeMovieEntity] for the home screen cache.
  *
  * @param category The category this movie belongs to.
  * @param language The language this movie was fetched for.
  * @return A [HomeMovieEntity] ready for database insertion.
  */
-fun MovieDto.toHomeMovieEntity(
+fun TitleDto.toHomeMovieEntity(
     category: String,
     language: String,
 ): HomeMovieEntity {
@@ -172,11 +212,11 @@ fun MovieDto.toHomeMovieEntity(
         id = id,
         language = language,
         category = category,
-        title = title,
+        title = title ?: name,
         overview = overview,
         posterPath = posterPath,
         backdropPath = backdropPath,
-        releaseDate = releaseDate,
+        releaseDate = releaseDate ?: firstAirDate,
         voteAverage = voteAverage,
         voteCount = voteCount,
         genreIds = genreIds,
@@ -194,23 +234,15 @@ fun MovieDto.toHomeMovieEntity(
 // ============================================
 
 /**
- * Maps a list of [MovieListEntity] to a list of [MovieListItem] domain models.
+ * Maps a list of [MovieListEntity] to a list of [TitleListItem] domain models.
  */
 @JvmName("toDomainListFromEntity")
-fun List<MovieListEntity>.toDomainList(): List<MovieListItem> {
+fun List<MovieListEntity>.toDomainList(): List<TitleListItem> {
     return this.map { it.toDomainList() }
 }
 
 /**
- * Maps a list of [MovieDto] to a list of [MovieListItem] domain models.
- */
-@JvmName("toDomainListFromDto")
-fun List<MovieDto>.toDomainList(): List<MovieListItem> {
-    return this.map { it.toDomainList() }
-}
-
-/**
- * Maps a list of [MovieDto] to a list of [MovieListEntity], calculating the absolute position
+ * Maps a list of [TitleDto] to a list of [MovieListEntity], calculating the absolute position
  * for each item, which is essential for stable pagination.
  *
  * @param category The category these movies belong to.
@@ -219,7 +251,7 @@ fun List<MovieDto>.toDomainList(): List<MovieListItem> {
  * @param language The language these movies were fetched for.
  * @return A list of [MovieListEntity] ready for database insertion.
  */
-fun List<MovieDto>.toEntityList(
+fun List<TitleDto>.toEntityList(
     category: String,
     page: Int,
     pageSize: Int,
@@ -239,19 +271,19 @@ fun List<MovieDto>.toEntityList(
 }
 
 /**
- * Maps a list of [HomeMovieEntity] to a list of [MovieListItem] domain models.
+ * Maps a list of [HomeMovieEntity] to a list of [TitleListItem] domain models.
  */
 @JvmName("toDomainListFromHomeEntity")
-fun List<HomeMovieEntity>.toDomainList(): List<MovieListItem> {
+fun List<HomeMovieEntity>.toDomainList(): List<TitleListItem> {
     return this.map { it.toDomainList() }
 }
 
 /**
- * Maps a list of [MovieDto] to a list of [HomeMovieEntity].
+ * Maps a list of [TitleDto] to a list of [HomeMovieEntity].
  */
-fun List<MovieDto>.toHomeMovieEntityList(
+fun List<TitleDto>.toHomeMovieEntityList(
     category: String,
     language: String,
 ): List<HomeMovieEntity> {
     return this.map { it.toHomeMovieEntity(category, language) }
-}
+}

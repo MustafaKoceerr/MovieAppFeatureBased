@@ -7,11 +7,12 @@ import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 
 @Composable
 fun HomeRoute(
-    onNavigateToMovieDetails: (movieId: Int) -> Unit,
-    onNavigateToMovieList: (categoryEndpoint: String) -> Unit,
+    onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
+    onNavigateToTitleList: (category: String) -> Unit,
     onNavigateToSearch: () -> Unit,
     onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -23,8 +24,8 @@ fun HomeRoute(
         state = state,
         snackbarHostState = snackbarHostState,
         onRefresh = viewModel::onRefresh,
-        onMovieClick = onNavigateToMovieDetails,
-        onViewAllClick = { category -> onNavigateToMovieList(category.apiEndpoint) },
+        onTitleClick = onNavigateToTitleDetails,
+        onViewAllClick = { category -> onNavigateToTitleList(category.name) },
         onSearchClick = onNavigateToSearch,
         onSettingsClick = onNavigateToSettings,
     )
