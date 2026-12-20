@@ -173,4 +173,29 @@ class TitleDetailsScreenTest {
         assertTrue(text.contains(composeRule.string(R.string.details_share_title_tv)))
         assertTrue(text.contains("8 seasons · 73 episodes"))
     }
+
+    @Test
+    fun `a show labels its date as first aired and a movie as release`() {
+        show(TitleDetailsUiState(movie = tvTitleDetails()))
+        composeRule.onNodeWithText(composeRule.string(R.string.details_first_aired)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(composeRule.string(R.string.release)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a movie labels its date as release`() {
+        show(TitleDetailsUiState(movie = movie))
+        composeRule.onNodeWithText(composeRule.string(R.string.release)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(composeRule.string(R.string.details_first_aired)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `sharing a show uses the first aired label and a formatted date`() {
+        show(TitleDetailsUiState(movie = tvTitleDetails(title = "Game")))
+
+        composeRule.onNodeWithContentDescription(composeRule.string(R.string.details_share_cd)).performClick()
+
+        val text = sharedTexts.single()
+        assertTrue(text.contains("${composeRule.string(R.string.details_first_aired)}: "))
+        assertTrue(!text.contains("2011-04-17"))
+    }
 }

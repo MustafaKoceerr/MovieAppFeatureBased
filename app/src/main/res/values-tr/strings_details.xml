@@ -13,4 +13,5 @@
         <item quantity="one">%d bölüm</item>
         <item quantity="other">%d bölüm</item>
     </plurals>
+    <string name="details_first_aired">İlk yayın</string>
 </resources>

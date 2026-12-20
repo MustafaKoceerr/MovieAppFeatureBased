@@ -1,6 +1,9 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.search
 
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
 import com.mustafakocer.core_domain.exception.AppException
@@ -10,6 +13,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.paging.SearchPagingSource
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.repository.SearchRepository
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
@@ -169,5 +173,37 @@ class SearchRepositoryTest {
 
         assertEquals(listOf(7), items.map { it.id })
         assertEquals(listOf(1, 2), requestedQueries.map { it.second }.distinct())
+    }
+
+    @Test
+    fun `skipping all-filtered pages stops after three pages and hands back the next key`() = runTest {
+        (1..10).forEach { page ->
+            pageResponses[page] = Response.success(
+                paginatedResponse(listOf(personTitleDto(500 + page)), page = page, totalPages = 10)
+            )
+        }
+        val source = SearchPagingSource(api, "matrix")
+
+        val result = source.load(PagingSource.LoadParams.Refresh(null, 20, false))
+
+        val page = result as PagingSource.LoadResult.Page
+        assertTrue(page.data.isEmpty())
+        assertEquals(null, page.prevKey)
+        assertEquals(4, page.nextKey)
+        assertEquals(listOf(1, 2, 3), requestedQueries.map { it.second })
+    }
+
+    @Test
+    fun `a loaded page never has a previous key and refresh starts over`() = runTest {
+        pageResponses[2] = Response.success(
+            paginatedResponse(listOf(movieDto(7, "Matrix").copy(mediaType = "movie")), page = 2, totalPages = 3)
+        )
+        val source = SearchPagingSource(api, "matrix")
+
+        val page = source.load(PagingSource.LoadParams.Append(2, 20, false)) as PagingSource.LoadResult.Page
+
+        assertEquals(null, page.prevKey)
+        assertEquals(3, page.nextKey)
+        assertEquals(null, source.getRefreshKey(PagingState(listOf(page), 0, PagingConfig(20), 0)))
     }
 }

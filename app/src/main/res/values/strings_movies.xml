@@ -26,13 +26,10 @@
     <string name="error_loading_more">An error occurred while loading more content.</string>
 
     <!-- Sharing -->
-    <string name="share_text_title">Check out this movie!</string>
     <string name="share_text_rating">Rating</string>
     <string name="share_text_release">Release</string>
     <string name="share_text_runtime">Runtime</string>
     <string name="share_text_genres">Genres</string>
-    <string name="share_text_tags">#Movies #Cinema</string>
-    <string name="error_share_movie">Unable to share movie details</string>
 
     <string name="navigate_back">Navigate back</string>
     <string name="backdrop_description">%1$s backdrop</string>
@@ -41,9 +38,6 @@
     <string name="rating">Rating</string>
     <string name="release">Release</string>
     <string name="runtime">Runtime</string>
-    <string name="share_movie">Share movie</string>
-    <string name="search">Search</string>
-    <string name="search_movies">Search movies…</string>
     <string name="view_all">View All</string>
     <string name="start_searching">Start Searching</string>
     <string name="discover_content">Find the movies and TV shows you want to watch and start discovering.</string>

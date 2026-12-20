@@ -85,6 +85,7 @@ fun TitleDetailsContent(
                 TitleStatsSection(
                     voteAverage = movie.voteAverage,
                     releaseDate = movie.releaseDate,
+                    mediaType = movie.mediaType,
                     runtime = movie.runtimeMinutes ?: 0,
                     seasonCount = movie.seasonCount,
                     episodeCount = movie.episodeCount

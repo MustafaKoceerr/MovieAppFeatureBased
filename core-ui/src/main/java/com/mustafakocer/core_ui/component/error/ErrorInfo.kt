@@ -15,12 +15,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * @property description A more detailed explanation of what went wrong.
  * @property helpText Optional text offering a hint or context to the user.
  * @property icon A vector graphic representing the type of error.
- * @property emoji A simple emoji to add a bit of character to the error display.
  */
 data class ErrorInfo(
     val title: String,
     val description: String,
     val helpText: String = "",
     val icon: ImageVector,
-    val emoji: String,
 )

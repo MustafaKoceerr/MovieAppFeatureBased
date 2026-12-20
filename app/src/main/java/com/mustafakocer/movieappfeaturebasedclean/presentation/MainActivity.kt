@@ -17,15 +17,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
-import com.mustafakocer.movieappfeaturebasedclean.navigation.AppNavHost
+import com.mustafakocer.movieappfeaturebasedclean.navigation.AppScaffold
 import com.mustafakocer.movieappfeaturebasedclean.presentation.viewmodel.MainViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * The main and only Activity in this Single-Activity Architecture application.
  *
- * It hosts the entire Jetpack Compose UI: it applies the user's theme and hosts the `AppNavHost`
- * that manages all navigation between composable screens.
+ * It hosts the entire Jetpack Compose UI: it applies the user's theme and hosts the `AppScaffold`
+ * (bottom bar and `AppNavHost`) that manages all navigation between composable screens.
  *
  * It extends [AppCompatActivity] because AppCompat's per-app locale support (used for the in-app
  * language setting, see `applyAppLanguage`) needs it on Android 12 and below.
@@ -65,9 +65,9 @@ class MainActivity : AppCompatActivity() {
                 // The custom theme composable applies the appropriate colors and typography
                 // based on the collected theme state.
                 MovieDiscoveryTheme(theme = theme) {
-                    // The AppNavHost is the container for the entire application's navigation graph.
-                    // It starts at the movies feature graph.
-                    AppNavHost(navController = navController)
+                    // AppScaffold hosts the bottom bar and the app's navigation graph, which
+                    // starts at the movies feature graph.
+                    AppScaffold(navController = navController)
                 }
             }
         }

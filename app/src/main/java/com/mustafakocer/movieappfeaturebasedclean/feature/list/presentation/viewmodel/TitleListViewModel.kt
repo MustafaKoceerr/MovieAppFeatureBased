@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.emptyFlow
  * argument and the paged movies are exposed as a separate flow (never stored inside a state class).
  */
 @HiltViewModel
-class MovieListViewModel @Inject constructor(
+class TitleListViewModel @Inject constructor(
     movieListRepository: MovieListRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {

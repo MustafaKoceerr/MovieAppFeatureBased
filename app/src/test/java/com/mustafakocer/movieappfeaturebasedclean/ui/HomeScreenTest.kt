@@ -36,7 +36,6 @@ class HomeScreenTest {
 
     private var refreshes = 0
     private val selectedTypes = mutableListOf<MediaType>()
-    private var searchClicks = 0
     private var settingsClicks = 0
     private val clickedTitles = mutableListOf<Pair<Int, MediaType>>()
     private val viewAllCategories = mutableListOf<TitleCategory>()
@@ -58,7 +57,6 @@ class HomeScreenTest {
                     onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                     onViewAllClick = { viewAllCategories += it },
                     onMediaTypeSelected = { selectedTypes += it },
-                    onSearchClick = { searchClicks++ },
                     onSettingsClick = { settingsClicks++ },
                 )
             }
@@ -95,13 +93,11 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `search bar and top bar actions are wired`() {
+    fun `the settings action is wired and there is no search bar`() {
         show(content)
 
-        composeRule.onNodeWithText(composeRule.string(R.string.search_movies)).performClick()
         composeRule.onNodeWithContentDescription(composeRule.string(R.string.settings)).performClick()
 
-        assertEquals(1, searchClicks)
         assertEquals(1, settingsClicks)
     }
 

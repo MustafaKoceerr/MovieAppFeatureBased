@@ -47,7 +47,8 @@ class SearchPagingSource(
 
             // search/multi also returns people and unknown types; those are dropped by the mapper.
             // A page that is entirely dropped would give Paging nothing to scroll to, so keep
-            // fetching the following pages until something is left or the results run out.
+            // fetching the following pages until something is left or the results run out, but
+            // at most MAX_PAGES_PER_LOAD pages in one load.
             while (true) {
                 val response = movieApiService.searchMulti(
                     query = searchQuery,
@@ -68,10 +69,12 @@ class SearchPagingSource(
                     ?: emptyList()
                 val hasMore = currentPage < searchResponse.totalPages
 
-                if (titles.isNotEmpty() || !hasMore) {
+                val reachedLimit = currentPage - startPage + 1 >= MAX_PAGES_PER_LOAD
+                if (titles.isNotEmpty() || !hasMore || reachedLimit) {
                     return LoadResult.Page(
                         data = titles,
-                        prevKey = if (startPage == 1) null else startPage - 1,
+                        // Search only pages forward.
+                        prevKey = null,
                         nextKey = if (hasMore) currentPage + 1 else null
                     )
                 }
@@ -90,24 +93,10 @@ class SearchPagingSource(
         }
     }
 
-    /**
-     * Provides a key for the Paging library to use when the data is invalidated and needs to be
-     * reloaded.
-     *
-     * The goal is to load data around the user's last scroll position to provide a seamless
-     * experience after a refresh.
-     *
-     * @param state The current [PagingState], which contains information about the pages that have
-     *              been loaded so far.
-     * @return The key (page number) to be passed to the `load` function, or null if a key cannot
-     *         be determined.
-     */
-    override fun getRefreshKey(state: PagingState<Int, TitleListItem>): Int? {
-        // We try to find the page key that was closest to the user's last viewing position.
-        return state.anchorPosition?.let { anchorPosition ->
-            val anchorPage = state.closestPageToPosition(anchorPosition)
-            // If we have an anchor page, we can determine the refresh key from its prev/next keys.
-            anchorPage?.prevKey?.plus(1) ?: anchorPage?.nextKey?.minus(1)
-        }
+    /** Search only pages forward, so a refresh always starts again from the first page. */
+    override fun getRefreshKey(state: PagingState<Int, TitleListItem>): Int? = null
+
+    private companion object {
+        const val MAX_PAGES_PER_LOAD = 3
     }
 }

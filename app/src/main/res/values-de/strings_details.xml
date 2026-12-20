@@ -13,4 +13,5 @@
         <item quantity="one">%d Folge</item>
         <item quantity="other">%d Folgen</item>
     </plurals>
+    <string name="details_first_aired">Erstausstrahlung</string>
 </resources>

@@ -33,40 +33,34 @@ fun AppException.toErrorInfo(): ErrorInfo {
         is AppException.Network.NoInternet -> ErrorInfo(
             title = stringResource(id = R.string.error_title_no_internet),
             description = stringResource(id = R.string.error_desc_no_internet),
-            icon = Icons.Default.WifiOff,
-            emoji = "📡"
+            icon = Icons.Default.WifiOff
         )
         is AppException.Network.Timeout -> ErrorInfo(
             title = stringResource(id = R.string.error_title_timeout),
             description = stringResource(id = R.string.error_desc_timeout),
-            icon = Icons.Default.CloudOff,
-            emoji = "⏱️"
+            icon = Icons.Default.CloudOff
         )
         is AppException.Api.Unauthorized -> ErrorInfo(
             title = stringResource(id = R.string.error_title_unauthorized),
             description = stringResource(id = R.string.error_desc_unauthorized),
-            icon = Icons.Default.Lock,
-            emoji = "🔑"
+            icon = Icons.Default.Lock
         )
         is AppException.Api.NotFound -> ErrorInfo(
             title = stringResource(id = R.string.error_title_not_found),
             description = stringResource(id = R.string.error_desc_not_found),
-            icon = Icons.Default.SearchOff,
-            emoji = "🤷"
+            icon = Icons.Default.SearchOff
         )
         is AppException.Api.ServerError -> ErrorInfo(
             title = stringResource(id = R.string.error_title_server),
             description = stringResource(id = R.string.error_desc_server),
-            icon = Icons.Default.Error,
-            emoji = "🔧"
+            icon = Icons.Default.Error
         )
         is AppException.Data.Parse,
         is AppException.Data.EmptyResponse,
         is AppException.Unknown -> ErrorInfo(
             title = stringResource(id = R.string.error_title_unknown),
             description = stringResource(id = R.string.error_desc_unknown),
-            icon = Icons.Default.Error,
-            emoji = "😕"
+            icon = Icons.Default.Error
         )
     }
 }

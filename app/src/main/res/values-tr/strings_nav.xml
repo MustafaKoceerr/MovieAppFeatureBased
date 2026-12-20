@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_discover">Keşfet</string>
+    <string name="nav_my_list">Listem</string>
+    <string name="nav_search">Ara</string>
+    <string name="my_list_empty_title">Listen henüz boş</string>
+    <string name="my_list_empty_description">Kaydettiğin yapımlar burada görünecek.</string>
+</resources>

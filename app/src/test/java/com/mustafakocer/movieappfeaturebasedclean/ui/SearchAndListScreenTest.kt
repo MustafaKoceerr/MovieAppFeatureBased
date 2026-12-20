@@ -3,6 +3,7 @@ package com.mustafakocer.movieappfeaturebasedclean.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -16,7 +17,7 @@ import androidx.paging.LoadState
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.MovieListScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.TitleListScreen
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
@@ -64,7 +65,6 @@ class SearchAndListScreenTest {
                     onQueryChange = { queries += it },
                     onClearSearch = { clears++ },
                     onSearchSubmitted = { submits++ },
-                    onBackClick = { backClicks++ },
                     onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                 )
             }
@@ -146,12 +146,17 @@ class SearchAndListScreenTest {
     }
 
     @Test
-    fun `search back button is wired`() {
+    fun `the search screen has no back button`() {
         showSearch(query = "")
 
-        composeRule.onNodeWithContentDescription(composeRule.string(R.string.back)).performClick()
+        composeRule.onAllNodesWithContentDescription(composeRule.string(R.string.back)).assertCountEquals(0)
+    }
 
-        assertEquals(1, backClicks)
+    @Test
+    fun `the search field is not focused when the screen opens`() {
+        showSearch(query = "")
+
+        composeRule.onNode(hasSetTextAction()).assertIsNotFocused()
     }
 
     // --- Movie list ---
@@ -163,7 +168,7 @@ class SearchAndListScreenTest {
     ) {
         composeRule.setContent {
             MovieDiscoveryTheme {
-                MovieListScreen(
+                TitleListScreen(
                     category = category,
                     movies = pagingItemsOf(items, refresh),
                     onBackClick = { backClicks++ },
@@ -202,6 +207,15 @@ class SearchAndListScreenTest {
         composeRule.onNodeWithText("Same Id Show").performClick()
 
         assertEquals(listOf(7 to MediaType.MOVIE, 7 to MediaType.TV), clickedTitles)
+    }
+
+    @Test
+    fun `list rows do not show a media type label`() {
+        showList(items = listOf(movieListItem(7, "Same Id Movie"), tvTitleListItem(7, "Same Id Show")))
+        composeRule.waitUntilTextExists("Same Id Show")
+
+        composeRule.onAllNodesWithText(composeRule.string(R.string.media_type_movie)).assertCountEquals(0)
+        composeRule.onAllNodesWithText(composeRule.string(R.string.media_type_tv)).assertCountEquals(0)
     }
 
     @Test

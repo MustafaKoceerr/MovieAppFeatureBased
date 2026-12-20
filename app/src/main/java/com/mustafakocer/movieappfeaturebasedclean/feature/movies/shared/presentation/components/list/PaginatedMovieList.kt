@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
  * @param lazyPagingItems The Paging 3 data stream, created using `.collectAsLazyPagingItems()` in the UI layer.
  * @param onTitleClick Called with the id and media type of the clicked item.
  * @param modifier The modifier to be applied to this component.
+ * @param showMediaTypeLabel Whether each row shows a "Movie" / "TV Show" label (for lists that mix both).
  * @param contentPadding Padding values from a parent composable like `Scaffold`.
  */
 @Composable
@@ -70,6 +71,7 @@ fun PaginatedMovieList(
     lazyPagingItems: LazyPagingItems<TitleListItem>,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     modifier: Modifier = Modifier,
+    showMediaTypeLabel: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val listState = rememberLazyListState()
@@ -113,6 +115,7 @@ fun PaginatedMovieList(
                 lazyPagingItems[index]?.let { movie ->
                     MovieRow(
                         movie = movie,
+                        showMediaTypeLabel = showMediaTypeLabel,
                         onClick = { onTitleClick(movie.id, movie.mediaType) }
                     )
                 }
@@ -185,6 +188,7 @@ private fun ScrollToTopButton(
 @Composable
 private fun MovieRow(
     movie: TitleListItem,
+    showMediaTypeLabel: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -207,6 +211,7 @@ private fun MovieRow(
             )
             MovieInfo(
                 movie = movie,
+                showMediaTypeLabel = showMediaTypeLabel,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -222,6 +227,7 @@ private fun MovieRow(
 @Composable
 private fun MovieInfo(
     movie: TitleListItem,
+    showMediaTypeLabel: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -240,13 +246,15 @@ private fun MovieInfo(
                 overflow = TextOverflow.Ellipsis, // Prevents long titles from breaking the layout.
                 modifier = Modifier.weight(1f, fill = false)
             )
-            Text(
-                text = stringResource(
-                    if (movie.mediaType == MediaType.TV) R.string.media_type_tv else R.string.media_type_movie
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary
-            )
+            if (showMediaTypeLabel) {
+                Text(
+                    text = stringResource(
+                        if (movie.mediaType == MediaType.TV) R.string.media_type_tv else R.string.media_type_movie
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
         }
         Text(
             text = movie.releaseYear.ifBlank { stringResource(R.string.unknown_year) },

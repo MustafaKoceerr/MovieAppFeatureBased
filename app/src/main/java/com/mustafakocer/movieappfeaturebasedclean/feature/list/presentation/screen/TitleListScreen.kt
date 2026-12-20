@@ -24,7 +24,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presenta
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MovieListScreen(
+fun TitleListScreen(
     category: TitleCategory?,
     movies: LazyPagingItems<TitleListItem>,
     onBackClick: () -> Unit,

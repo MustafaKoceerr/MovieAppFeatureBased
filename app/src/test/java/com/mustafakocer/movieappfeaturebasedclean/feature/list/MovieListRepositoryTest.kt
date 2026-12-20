@@ -13,6 +13,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.mediator.Mov
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.mediator.MovieListRemoteMediatorFactory
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.repository.MovieListRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.MovieListEntity
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
@@ -39,8 +40,8 @@ class MovieListRepositoryTest {
     private val mediatorsCreated = mutableListOf<Pair<TitleCategory, String>>()
 
     private fun entitiesFor(category: String, language: String): List<MovieListEntity> = listOf(
-        movieDto(1, "First ($language)").toEntity(category, page = 1, position = 0, language = language),
-        movieDto(2, "Second ($language)").toEntity(category, page = 1, position = 1, language = language),
+        movieDto(1, "First ($language)").toEntity(category, page = 1, position = 0, language = language, mediaType = MediaType.MOVIE),
+        movieDto(2, "Second ($language)").toEntity(category, page = 1, position = 1, language = language, mediaType = MediaType.MOVIE),
     )
 
     private fun pagingSourceOf(entities: List<MovieListEntity>) =

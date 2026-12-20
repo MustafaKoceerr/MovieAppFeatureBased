@@ -38,7 +38,6 @@ import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.core_ui.component.util.bounceClick
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.FakeSearchBar
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.components.TitleCategorySection
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeUiState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
@@ -52,7 +51,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presenta
  * @param onTitleClick Called with the id and media type of the tapped title.
  * @param onViewAllClick Called with the category whose "view all" was tapped.
  * @param onMediaTypeSelected Called when the Movies / TV shows selector changes.
- * @param onSearchClick Called when the search bar is tapped.
  * @param onSettingsClick Called when the settings icon is tapped.
  * @param snackbarHostState The state manager for displaying Snackbars.
  *
@@ -71,7 +69,6 @@ fun HomeScreen(
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     onViewAllClick: (TitleCategory) -> Unit,
     onMediaTypeSelected: (MediaType) -> Unit,
-    onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
@@ -131,7 +128,6 @@ fun HomeScreen(
                             state = state,
                             onTitleClick = onTitleClick,
                             onViewAllClick = onViewAllClick,
-                            onSearchClick = onSearchClick,
                         )
                     }
                 }
@@ -169,23 +165,19 @@ private fun MediaTypeSelector(
 }
 
 /**
- * Displays the main content of the Home screen, including search bar and movie categories.
+ * Displays the main content of the Home screen, with the category rows.
  */
 @Composable
 private fun HomeContent(
     state: HomeUiState,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     onViewAllClick: (TitleCategory) -> Unit,
-    onSearchClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-
-        FakeSearchBar(onClick = onSearchClick,
-            modifier = Modifier.padding(vertical = 16.dp))
 
         // Iterate through movie categories and display them.
         // The order is determined by the enum's declaration order.
@@ -231,7 +223,6 @@ private fun HomeScreenContentPreview() {
             onTitleClick = { _, _ -> },
             onViewAllClick = {},
             onMediaTypeSelected = {},
-            onSearchClick = {},
             onSettingsClick = {},
         )
     }
@@ -248,7 +239,6 @@ private fun HomeScreenLoadingPreview() {
             onTitleClick = { _, _ -> },
             onViewAllClick = {},
             onMediaTypeSelected = {},
-            onSearchClick = {},
             onSettingsClick = {},
         )
     }

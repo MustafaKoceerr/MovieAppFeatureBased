@@ -167,7 +167,7 @@ fun TitleDto.toEntity(
     page: Int,
     position: Int,
     language: String,
-    mediaType: MediaType = MediaType.MOVIE,
+    mediaType: MediaType,
 ): MovieListEntity {
     return MovieListEntity(
         id = id,
@@ -209,7 +209,7 @@ fun TitleDto.toEntity(
 fun TitleDto.toHomeMovieEntity(
     category: String,
     language: String,
-    mediaType: MediaType = MediaType.MOVIE,
+    mediaType: MediaType,
 ): HomeMovieEntity {
     return HomeMovieEntity(
         id = id,
@@ -260,7 +260,7 @@ fun List<TitleDto>.toEntityList(
     page: Int,
     pageSize: Int,
     language: String,
-    mediaType: MediaType = MediaType.MOVIE,
+    mediaType: MediaType,
 ): List<MovieListEntity> {
     // Calculate the starting position for items on this page to ensure a continuous, ordered list.
     val startPosition = (page - 1) * pageSize
@@ -290,7 +290,7 @@ fun List<HomeMovieEntity>.toDomainList(): List<TitleListItem> {
 fun List<TitleDto>.toHomeMovieEntityList(
     category: String,
     language: String,
-    mediaType: MediaType = MediaType.MOVIE,
+    mediaType: MediaType,
 ): List<HomeMovieEntity> {
     return this.map { it.toHomeMovieEntity(category, language, mediaType) }
 }

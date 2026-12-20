@@ -20,7 +20,7 @@ import kotlinx.serialization.Serializable
 object MoviesFeatureGraph
 
 /**
- * Represents the type-safe route for the main Home screen.
+ * Represents the type-safe route for the Discover tab (the start destination).
  */
 @Serializable
 object HomeScreen
@@ -41,7 +41,7 @@ data class TitleListScreen(val category: String)
 data class TitleDetailsScreen(val id: Int, val mediaType: String)
 
 /**
- * Represents the type-safe route for the movie Search screen.
+ * Represents the type-safe route for the Search tab.
  */
 @Serializable
 object SearchScreen
@@ -51,3 +51,9 @@ object SearchScreen
  */
 @Serializable
 object SettingsScreen
+
+/**
+ * Represents the type-safe route for the My List tab.
+ */
+@Serializable
+object MyListScreen
