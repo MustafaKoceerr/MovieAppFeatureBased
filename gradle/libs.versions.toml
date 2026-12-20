@@ -1,47 +1,47 @@
 [versions]
 # Android & Kotlin
-agp = "8.9.2"
+agp = "9.5.3"
 
-kotlin = "2.1.0"
-ksp = "2.1.0-1.0.29"
-compose-bom = "2025.06.01"
-lifecycle = "2.9.1"
-activity-compose = "1.10.1"
-appcompat = "1.7.1"
+kotlin = "2.4.21"
+ksp = "2.3.16"
+compose-bom = "2026.12.00"
+lifecycle = "2.11.1"
+activity-compose = "1.13.1"
+appcompat = "1.8.0"
 
 
 # Architecture
-hilt = "2.56.2"
-hilt-navigation-compose = "1.2.0"
-mockitoCore = "5.20.0"
-robolectric = "4.16"
-navigation = "2.8.4"
-room = "2.6.1"
-paging = "3.2.1"
+hilt = "2.61"
+hilt-navigation-compose = "1.4.0"
+mockitoCore = "5.25.0"
+robolectric = "4.18.1"
+navigation = "2.10.2"
+room = "2.8.5"
+paging = "3.5.3"
 
 # Network
-retrofit = "2.11.0"
-okhttp = "4.12.0"
-kotlinx-serialization = "1.7.3"
+retrofit = "3.0.0"
+okhttp = "5.5.1"
+kotlinx-serialization = "1.13.0"
 
 # Coroutines
-coroutines = "1.9.0"
+coroutines = "1.11.0"
 
 # Image
-coilCompose = "3.2.0"
-coilNetworkOkhttp = "3.2.0"
+coilCompose = "3.7.0"
+coilNetworkOkhttp = "3.7.0"
 
 # Testing
 junit = "4.13.2"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
 
 # Icons Extended
 compose-material = "1.7.8"
 
 # Preferences
-datastore = "1.1.7"
-turbine = "1.0.0"
+datastore = "1.3.0"
+turbine = "1.2.1"
 
 [libraries]
 
@@ -82,7 +82,7 @@ room-paging = { group = "androidx.room", name = "room-paging", version.ref = "ro
 retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
-retrofit-kotlinx-serialization-converter = { group = "com.jakewharton.retrofit", name = "retrofit2-kotlinx-serialization-converter", version = "1.0.0" }
+retrofit-kotlinx-serialization-converter = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 
 # Image Loading
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilNetworkOkhttp" }
@@ -111,7 +111,6 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

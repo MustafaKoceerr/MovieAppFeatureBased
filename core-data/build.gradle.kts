@@ -1,7 +1,6 @@
 // core-data: Resource/AppException, network, DataStore preferences ve Room/Paging base sınıfları.
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -10,7 +9,9 @@ plugins {
 
 android {
     namespace = "com.mustafakocer.core_data"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24
@@ -31,9 +32,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
     }
 }
 
