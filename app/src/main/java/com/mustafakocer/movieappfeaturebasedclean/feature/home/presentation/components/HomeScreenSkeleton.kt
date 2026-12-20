@@ -29,17 +29,6 @@ fun HomeScreenSkeleton() {
     Column(modifier = Modifier.fillMaxSize()) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Skeleton placeholder for the FakeSearchBar.
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-                .height(56.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(ShimmerBrush()) // The shimmer provides an animated loading gradient.
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-
         // Skeleton placeholders for multiple movie category rows.
         // The `repeat(3)` count is a pragmatic choice to simulate a typical screen's content length
         // without needing to know the actual number of categories beforehand.
