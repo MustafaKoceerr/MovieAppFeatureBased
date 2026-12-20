@@ -1,7 +1,7 @@
 # Movie Discovery App
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-blue.svg)](https://kotlinlang.org)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202025.06.01-green.svg)](https://developer.android.com/jetpack/compose)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.12.00-green.svg)](https://developer.android.com/jetpack/compose)
 
 An Android app for browsing and searching movies from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
 
@@ -93,7 +93,7 @@ feature/details/
 
 ## Libraries
 
-Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 · Retrofit 2.11.0 · OkHttp 4.12.0 · Paging 3.2.1 · DataStore 1.1.7 · Coroutines 1.9.0 · Coil 3.2.0
+Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · Retrofit 3.0.0 · OkHttp 5.5.1 · Paging 3.5.3 · DataStore 1.3.0 · Coroutines 1.11.0 · Coil 3.7.0
 
 ## Running it
 
@@ -102,7 +102,7 @@ Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 ·
    API_KEY=your_tmdb_api_key
    ```
    Without it the app builds but API calls fail.
-2. Use a JDK between 17 and 23 for Gradle (Gradle 8.11 does not support newer JDKs). Android Studio's bundled JDK works.
+2. Use JDK 17 or newer for Gradle (AGP 9.5.3 needs at least 17; the project builds with JDK 21 and 25). Android Studio's bundled JDK works.
 3. Build and test:
    ```
    ./gradlew assembleDebug
