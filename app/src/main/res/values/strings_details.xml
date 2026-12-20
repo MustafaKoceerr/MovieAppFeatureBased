@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_share_title_movie">Check out this movie!</string>
+    <string name="details_share_title_tv">Check out this series!</string>
+    <string name="details_share_tags">#Movies #TVShows</string>
+    <string name="details_share_cd">Share</string>
+    <string name="details_share_error">Unable to share details</string>
+    <plurals name="details_seasons">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
+    <plurals name="details_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+</resources>

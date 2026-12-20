@@ -12,21 +12,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.MovieDetailsViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.TitleDetailsViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun MovieDetailsRoute(
     onNavigateUp: () -> Unit,
-    viewModel: MovieDetailsViewModel = hiltViewModel(),
+    viewModel: TitleDetailsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val shareErrorMessage = stringResource(R.string.error_share_movie)
-    val chooserTitle = stringResource(R.string.share_text_title)
+    val shareErrorMessage = stringResource(R.string.details_share_error)
+    val chooserTitle = stringResource(R.string.details_share_cd)
 
     // Sharing is a pure UI action (launching a chooser), so it needs no ViewModel round trip.
     val onShareClick: (String) -> Unit = { content ->
@@ -46,7 +46,7 @@ fun MovieDetailsRoute(
         }
     }
 
-    MovieDetailsScreen(
+    TitleDetailsScreen(
         state = state,
         snackbarHostState = snackbarHostState,
         onBackClick = onNavigateUp,

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.formattedRating
 
@@ -22,12 +23,15 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
  */
 @Composable
 fun formatShareContent(movie: TitleDetails): String {
-    val shareTitle = stringResource(R.string.share_text_title)
+    val shareTitle = stringResource(
+        if (movie.mediaType == MediaType.TV) R.string.details_share_title_tv
+        else R.string.details_share_title_movie
+    )
     val textRating = stringResource(R.string.share_text_rating)
     val textRelease = stringResource(R.string.share_text_release)
     val textRuntime = stringResource(R.string.share_text_runtime)
     val textGenres = stringResource(R.string.share_text_genres)
-    val textTags = stringResource(R.string.share_text_tags)
+    val textTags = stringResource(R.string.details_share_tags)
 
     return buildString {
         append("$shareTitle\n\n")
@@ -45,6 +49,7 @@ fun formatShareContent(movie: TitleDetails): String {
             )
             append("⏱️ $textRuntime: $formattedRuntime\n")
         }
+        seasonsEpisodesText(movie.seasonCount, movie.episodeCount)?.let { append("📺 $it\n") }
         if (movie.genres.isNotEmpty()) {
             append("🎭 $textGenres: ${movie.genres.joinToString { it.name }}\n")
         }

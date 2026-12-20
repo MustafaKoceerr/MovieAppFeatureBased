@@ -23,13 +23,13 @@ import com.mustafakocer.core_ui.component.loading.ShimmerBrush
  *
  * Architectural Note:
  * This component provides a better user experience during initial data loading than a simple
- * spinner. It mimics the final layout of the `MovieDetailsContent`, which prevents jarring
+ * spinner. It mimics the final layout of the `TitleDetailsContent`, which prevents jarring
  * content shifts when the data arrives. It is a "dumb" component that reuses the
  * centralized `ShimmerBrush` from the `:core_ui` module to ensure a consistent loading
  * animation style across the application.
  */
 @Composable
-fun MovieDetailsSkeleton() {
+fun TitleDetailsSkeleton() {
     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
         // Hero Section Skeleton
         Box(

@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
-data class MovieDetailsUiState(
+data class TitleDetailsUiState(
     val movie: TitleDetails? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
@@ -27,7 +27,7 @@ data class MovieDetailsUiState(
 )
 
 @HiltViewModel
-class MovieDetailsViewModel @Inject constructor(
+class TitleDetailsViewModel @Inject constructor(
     private val titleDetailsRepository: TitleDetailsRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -37,8 +37,8 @@ class MovieDetailsViewModel @Inject constructor(
         checkNotNull(savedStateHandle[TitleDetailsScreen::mediaType.name]) { "mediaType is required" }
     )
 
-    private val _uiState = MutableStateFlow(MovieDetailsUiState())
-    val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(TitleDetailsUiState())
+    val uiState: StateFlow<TitleDetailsUiState> = _uiState.asStateFlow()
 
     private var dataCollectionJob: Job? = null
 

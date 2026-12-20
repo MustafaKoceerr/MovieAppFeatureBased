@@ -25,7 +25,7 @@ fun ShareFloatingActionButton(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Default.Share,
-            contentDescription = stringResource(R.string.share_movie),
+            contentDescription = stringResource(R.string.details_share_cd),
             tint = MaterialTheme.colorScheme.onPrimary
         )
     }

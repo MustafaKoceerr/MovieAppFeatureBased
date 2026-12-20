@@ -26,7 +26,7 @@ import com.mustafakocer.movieappfeaturebasedclean.R
  * Architectural Note:
  * This component encapsulates the specific styling and behavior of the top app bar for the
  * details screen.
- * - **Reusability:** Creating a dedicated component simplifies the main `MovieDetailsScreen` layout
+ * - **Reusability:** Creating a dedicated component simplifies the main `TitleDetailsScreen` layout
  *   and ensures a consistent appearance.
  * - **Transparent on Scroll:** The `colors` are configured to be transparent by default, allowing
  *   the backdrop image to show through. When the user scrolls, the `scrolledContainerColor`
@@ -35,7 +35,7 @@ import com.mustafakocer.movieappfeaturebasedclean.R
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MovieDetailsTopBar(
+fun TitleDetailsTopBar(
     title: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,

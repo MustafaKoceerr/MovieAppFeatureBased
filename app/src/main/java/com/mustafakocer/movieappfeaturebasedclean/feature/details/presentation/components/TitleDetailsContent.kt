@@ -54,7 +54,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.Ima
  * pull-to-refresh action. The main content itself is delegated to smaller, more focused Composables.
  */
 @Composable
-fun MovieDetailsContent(
+fun TitleDetailsContent(
     movie: TitleDetails,
     isRefreshLoading: Boolean,
     modifier: Modifier = Modifier,
@@ -65,7 +65,7 @@ fun MovieDetailsContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            MovieHeroSection(
+            TitleHeroSection(
                 backdropUrl = ImageUrlBuilder.build(
                     path = movie.backdropUrl,
                     size = ImageSize.BACKDROP_W780
@@ -82,10 +82,12 @@ fun MovieDetailsContent(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                MovieStatsSection(
+                TitleStatsSection(
                     voteAverage = movie.voteAverage,
                     releaseDate = movie.releaseDate,
-                    runtime = movie.runtimeMinutes ?: 0
+                    runtime = movie.runtimeMinutes ?: 0,
+                    seasonCount = movie.seasonCount,
+                    episodeCount = movie.episodeCount
                 )
                 if (movie.genres.isNotEmpty()) {
                     MovieGenresSection(genres = movie.genres)
@@ -107,7 +109,7 @@ fun MovieDetailsContent(
  * Displays the main hero section, including the backdrop image, poster, and title overlay.
  */
 @Composable
-private fun MovieHeroSection(
+private fun TitleHeroSection(
     backdropUrl: String,
     posterUrl: String,
     title: String,
