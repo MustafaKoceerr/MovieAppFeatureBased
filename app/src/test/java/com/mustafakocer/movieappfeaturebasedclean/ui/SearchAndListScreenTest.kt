@@ -100,6 +100,19 @@ class SearchAndListScreenTest {
     }
 
     @Test
+    fun `each result row shows a media type label and reports its own type on tap`() {
+        showSearch(query = "matrix", results = listOf(movieListItem(7, "Same Id Movie"), tvTitleListItem(7, "Same Id Show")))
+        composeRule.waitUntilTextExists("Same Id Show")
+
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_movie)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv)).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Same Id Show").performClick()
+
+        assertEquals(listOf(7 to MediaType.TV), clickedTitles)
+    }
+
+    @Test
     fun `typing reports the entered text`() {
         showSearch(query = "")
 

@@ -228,13 +228,26 @@ private fun MovieInfo(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(
-            text = movie.title.ifBlank { stringResource(R.string.unknown_title) },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis // Prevents long titles from breaking the layout.
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = movie.title.ifBlank { stringResource(R.string.unknown_title) },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis, // Prevents long titles from breaking the layout.
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Text(
+                text = stringResource(
+                    if (movie.mediaType == MediaType.TV) R.string.media_type_tv else R.string.media_type_movie
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
         Text(
             text = movie.releaseYear.ifBlank { stringResource(R.string.unknown_year) },
             style = MaterialTheme.typography.bodySmall,

@@ -40,46 +40,53 @@ class SearchPagingSource(
      *         [LoadResult.Error] on failure.
      */
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, TitleListItem> {
-        return try {
+        try {
             // Determine the page number to fetch. `params.key` is null for the initial load.
-            val currentPage = params.key ?: 1
+            val startPage = params.key ?: 1
+            var currentPage = startPage
 
-            // Execute the network API call to search for movies.
-            val response = movieApiService.searchMovies(
-                query = searchQuery,
-                page = currentPage
-            )
+            // search/multi also returns people and unknown types; those are dropped by the mapper.
+            // A page that is entirely dropped would give Paging nothing to scroll to, so keep
+            // fetching the following pages until something is left or the results run out.
+            while (true) {
+                val response = movieApiService.searchMulti(
+                    query = searchQuery,
+                    page = currentPage
+                )
 
-            if (!response.isSuccessful) {
-                throw HttpException(response)
+                if (!response.isSuccessful) {
+                    throw HttpException(response)
+                }
+                // If the response body is null, it's treated as an unrecoverable error.
+                val searchResponse = response.body()
+                    ?: return LoadResult.Error(Exception("Empty response body"))
+
+                // `media_type` is always present on search/multi; the fallback is never used for
+                // valid items, and items without a usable type are skipped.
+                val titles = searchResponse.results
+                    ?.mapNotNull { dto -> dto.mediaType?.let { dto.toTitleListItem(MediaType.MOVIE) } }
+                    ?: emptyList()
+                val hasMore = currentPage < searchResponse.totalPages
+
+                if (titles.isNotEmpty() || !hasMore) {
+                    return LoadResult.Page(
+                        data = titles,
+                        prevKey = if (startPage == 1) null else startPage - 1,
+                        nextKey = if (hasMore) currentPage + 1 else null
+                    )
+                }
+                currentPage++
             }
-            // If the response body is null, it's treated as an unrecoverable error.
-            val searchResponse = response.body()
-                ?: return LoadResult.Error(Exception("Empty response body"))
-
-            // The list of DTOs from the network is mapped to a list of domain models.
-            // This ensures the rest of the app is decoupled from the specific data layer models.
-            val movies = searchResponse.results?.mapNotNull { it.toTitleListItem(MediaType.MOVIE) } ?: emptyList()
-
-            // Calculate the keys for the previous and next pages.
-            val prevPage = if (currentPage == 1) null else currentPage - 1
-            val nextPage = if (currentPage >= searchResponse.totalPages || movies.isEmpty()) null else currentPage + 1
-
-            LoadResult.Page(
-                data = movies,
-                prevKey = prevPage,
-                nextKey = nextPage
-            )
 
         } catch (e: IOException) {
             // IOException typically indicates a network failure (e.g., no internet connection).
-            LoadResult.Error(e.toAppException())
+            return LoadResult.Error(e.toAppException())
         } catch (e: HttpException) {
             // HttpException indicates a non-2xx response from the server (e.g., 404 Not Found, 500 Server Error).
-            LoadResult.Error(e.toAppException())
+            return LoadResult.Error(e.toAppException())
         } catch (e: Exception) {
             // Catch any other unexpected exceptions to prevent crashes.
-            LoadResult.Error(e.toAppException())
+            return LoadResult.Error(e.toAppException())
         }
     }
 

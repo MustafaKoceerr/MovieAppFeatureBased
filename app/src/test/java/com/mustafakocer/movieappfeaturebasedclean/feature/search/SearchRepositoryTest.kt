@@ -13,7 +13,10 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.repository.SearchRepository
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
+import com.mustafakocer.movieappfeaturebasedclean.testutil.multiSearchResponse
+import com.mustafakocer.movieappfeaturebasedclean.testutil.personTitleDto
 import com.mustafakocer.movieappfeaturebasedclean.testutil.paginatedResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -35,13 +38,22 @@ class SearchRepositoryTest {
 
     private val language = MutableStateFlow(LanguagePreference.ENGLISH)
     private var response: Response<PaginatedResponseDto<TitleDto>> =
-        Response.success(paginatedResponse(listOf(movieDto(1, "Matrix"), movieDto(2, "Matrix Reloaded"))))
+        Response.success(
+            paginatedResponse(
+                listOf(
+                    movieDto(1, "Matrix").copy(mediaType = "movie"),
+                    movieDto(2, "Matrix Reloaded").copy(mediaType = "movie"),
+                )
+            )
+        )
+    private val pageResponses = mutableMapOf<Int, Response<PaginatedResponseDto<TitleDto>>>()
     private val requestedQueries = mutableListOf<Pair<String, Int>>()
 
     private val api: MovieApiService = Mockito.mock(MovieApiService::class.java) { invocation ->
-        if (invocation.method.name == "searchMovies") {
-            requestedQueries += invocation.getArgument<String>(0) to invocation.getArgument<Int>(1)
-            response
+        if (invocation.method.name == "searchMulti") {
+            val page = invocation.getArgument<Int>(1)
+            requestedQueries += invocation.getArgument<String>(0) to page
+            pageResponses[page] ?: response
         } else {
             null
         }
@@ -133,5 +145,29 @@ class SearchRepositoryTest {
         val failure = runCatching { search("matrix").asSnapshot() }.exceptionOrNull()
 
         assertTrue(failure is AppException)
+    }
+
+    @Test
+    fun `a mixed response keeps only movies and shows with their media type`() = runTest {
+        response = Response.success(multiSearchResponse())
+
+        val items = search("matrix").asSnapshot()
+
+        assertEquals(listOf(1 to MediaType.MOVIE, 100 to MediaType.TV), items.map { it.id to it.mediaType })
+    }
+
+    @Test
+    fun `a page that only holds people is skipped and the next page is loaded`() = runTest {
+        pageResponses[1] = Response.success(
+            paginatedResponse(listOf(personTitleDto(500), personTitleDto(501)), page = 1, totalPages = 2)
+        )
+        pageResponses[2] = Response.success(
+            paginatedResponse(listOf(movieDto(7, "Matrix").copy(mediaType = "movie")), page = 2, totalPages = 2)
+        )
+
+        val items = search("matrix").asSnapshot()
+
+        assertEquals(listOf(7), items.map { it.id })
+        assertEquals(listOf(1, 2), requestedQueries.map { it.second }.distinct())
     }
 }
