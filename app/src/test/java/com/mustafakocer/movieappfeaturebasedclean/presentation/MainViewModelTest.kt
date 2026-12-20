@@ -1,8 +1,10 @@
 package com.mustafakocer.movieappfeaturebasedclean.presentation
 
 import app.cash.turbine.test
+import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.LibraryRepository
 import com.mustafakocer.movieappfeaturebasedclean.presentation.viewmodel.MainViewModel
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +26,35 @@ class MainViewModelTest {
             if (invocation.method.name == "getThemeFlow") themeFlow else null
         }
 
-    private fun createViewModel() = MainViewModel(themeRepository)
+    private var refreshCalls = 0
+    private var refreshFailure: AppException? = null
+    private val libraryRepository: LibraryRepository =
+        Mockito.mock(LibraryRepository::class.java) { invocation ->
+            if (invocation.method.name == "refresh") {
+                refreshCalls++
+                refreshFailure?.let { throw it }
+            }
+            null
+        }
+
+    private fun createViewModel() = MainViewModel(themeRepository, libraryRepository)
+
+    @Test
+    fun `the library is synced once when the app starts`() = runTest {
+        createViewModel()
+
+        assertEquals(1, refreshCalls)
+    }
+
+    @Test
+    fun `a failed library sync at start does not break the app`() = runTest {
+        refreshFailure = AppException.Network.NoInternet()
+
+        val viewModel = createViewModel()
+
+        assertEquals(1, refreshCalls)
+        assertEquals(ThemePreference.SYSTEM, viewModel.themeState.value)
+    }
 
     @Test
     fun `theme state follows the stored theme preference`() = runTest {

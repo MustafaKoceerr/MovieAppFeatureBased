@@ -6,6 +6,8 @@ import androidx.room.TypeConverters
 import com.mustafakocer.core_database.dao.RemoteKeyDao
 import com.mustafakocer.core_database.pagination.RemoteKey
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.local.dao.HomeMovieDao
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.dao.LibraryDao
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.entity.LibraryTitleEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.local.dao.MovieListDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.converter.MovieConverters
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.HomeMovieEntity
@@ -16,7 +18,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.loc
  */
 internal object DatabaseConstants {
     const val DATABASE_NAME = "movie_app_database.db"
-    const val DATABASE_VERSION = 4
+    const val DATABASE_VERSION = 5
 }
 
 /**
@@ -44,6 +46,7 @@ internal object DatabaseConstants {
         // Feature:Movies Entities
         MovieListEntity::class,
         HomeMovieEntity::class,
+        LibraryTitleEntity::class,
 
         // Entities from other future features would be added here...
     ],
@@ -62,6 +65,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun movieListDao(): MovieListDao
 
     abstract fun homeMovieDao(): HomeMovieDao
+    abstract fun libraryDao(): LibraryDao
 
     // DAOs from other future features would be added here...
 }

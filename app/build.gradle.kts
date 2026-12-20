@@ -37,6 +37,8 @@ android {
 
         buildConfigField("String", "API_URL", "\"https://api.themoviedb.org/3/\"")
         buildConfigField("String", "API_KEY", "\"$apiKey\"")
+        // Empty: the app uses the in-app fake backend. See docs/api-contract.md.
+        buildConfigField("String", "BACKEND_URL", "\"\"")
     }
 
     buildTypes {

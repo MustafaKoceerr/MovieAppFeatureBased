@@ -2,13 +2,16 @@ package com.mustafakocer.movieappfeaturebasedclean.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.LibraryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * A top-level ViewModel for the main application container (e.g., `MainActivity`).
@@ -24,7 +27,18 @@ import kotlinx.coroutines.flow.stateIn
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val themeRepository: ThemeRepository,
+    private val libraryRepository: LibraryRepository,
 ) : ViewModel() {
+
+    init {
+        // Brings the library of this account onto the device. Offline the last copy stays in use.
+        viewModelScope.launch {
+            try {
+                libraryRepository.refresh()
+            } catch (_: AppException) {
+            }
+        }
+    }
 
     /**
      * A hot [StateFlow] that emits the current application theme preference.
