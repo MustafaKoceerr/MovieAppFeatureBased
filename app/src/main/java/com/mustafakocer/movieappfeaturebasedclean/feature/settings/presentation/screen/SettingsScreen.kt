@@ -5,9 +5,7 @@ import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +22,6 @@ import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.LanguageSelectionSection
-import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.SettingsHeader
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.SettingsTopBar
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.ThemeSelectionSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.viewmodel.SettingsUiState
@@ -109,8 +106,6 @@ private fun SettingsContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp) // Adds space between sections.
     ) {
-        SettingsHeader()
-
         ThemeSelectionSection(
             currentTheme = state.currentTheme,
             // The `isLoading` state can be used to disable the selection buttons or show an
@@ -124,8 +119,6 @@ private fun SettingsContent(
             isLoading = state.isSaving,
             onLanguageSelected = onLanguageSelected
         )
-
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
