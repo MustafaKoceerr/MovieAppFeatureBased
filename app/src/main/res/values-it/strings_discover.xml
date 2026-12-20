@@ -4,5 +4,5 @@
     <string name="category_title_tv_top_rated">Serie TV Più Votate</string>
     <string name="category_title_tv_on_the_air">Serie TV in Onda</string>
     <string name="media_type_movies">Film</string>
-    <string name="media_type_tv">Serie TV</string>
+    <string name="media_type_tv_shows">Serie TV</string>
 </resources>

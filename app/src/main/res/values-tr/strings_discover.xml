@@ -4,5 +4,5 @@
     <string name="category_title_tv_top_rated">En Çok Puan Alan Diziler</string>
     <string name="category_title_tv_on_the_air">Yayındaki Diziler</string>
     <string name="media_type_movies">Filmler</string>
-    <string name="media_type_tv">Diziler</string>
+    <string name="media_type_tv_shows">Diziler</string>
 </resources>

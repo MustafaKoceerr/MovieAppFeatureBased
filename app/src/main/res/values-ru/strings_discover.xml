@@ -4,5 +4,5 @@
     <string name="category_title_tv_top_rated">Лучшие сериалы</string>
     <string name="category_title_tv_on_the_air">Сейчас в эфире</string>
     <string name="media_type_movies">Фильмы</string>
-    <string name="media_type_tv">Сериалы</string>
+    <string name="media_type_tv_shows">Сериалы</string>
 </resources>

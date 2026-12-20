@@ -4,5 +4,5 @@
     <string name="category_title_tv_top_rated">Am besten bewertete Serien</string>
     <string name="category_title_tv_on_the_air">Laufende Serien</string>
     <string name="media_type_movies">Filme</string>
-    <string name="media_type_tv">Serien</string>
+    <string name="media_type_tv_shows">Serien</string>
 </resources>

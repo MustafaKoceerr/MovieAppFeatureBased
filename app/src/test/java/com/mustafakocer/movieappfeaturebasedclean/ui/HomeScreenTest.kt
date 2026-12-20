@@ -110,7 +110,7 @@ class HomeScreenTest {
         show(content)
 
         composeRule.onNodeWithText(composeRule.string(R.string.media_type_movies)).assertIsDisplayed()
-        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv)).performClick()
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv_shows)).performClick()
 
         assertEquals(listOf(MediaType.TV), selectedTypes)
     }
@@ -119,7 +119,7 @@ class HomeScreenTest {
     fun `the selector stays visible while loading`() {
         show(HomeUiState(selectedMediaType = MediaType.TV, isLoading = true))
 
-        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.string(R.string.media_type_tv_shows)).assertIsDisplayed()
     }
 
     @Test

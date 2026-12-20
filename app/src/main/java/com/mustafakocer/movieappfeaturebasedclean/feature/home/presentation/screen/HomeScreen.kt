@@ -159,7 +159,7 @@ private fun MediaTypeSelector(
                     text = stringResource(
                         when (type) {
                             MediaType.MOVIE -> R.string.media_type_movies
-                            MediaType.TV -> R.string.media_type_tv
+                            MediaType.TV -> R.string.media_type_tv_shows
                         }
                     )
                 )
