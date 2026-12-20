@@ -4,8 +4,9 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.mustafakocer.core_domain.exception.toAppException
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomainList
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toTitleListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -25,7 +26,7 @@ import java.io.IOException
 class SearchPagingSource(
     private val movieApiService: MovieApiService,
     private val searchQuery: String,
-) : PagingSource<Int, MovieListItem>() {
+) : PagingSource<Int, TitleListItem>() {
 
     /**
      * The core function of the PagingSource, responsible for fetching a single page of data.
@@ -38,7 +39,7 @@ class SearchPagingSource(
      * @return A [LoadResult] object, which can be a [LoadResult.Page] on success or a
      *         [LoadResult.Error] on failure.
      */
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, MovieListItem> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, TitleListItem> {
         return try {
             // Determine the page number to fetch. `params.key` is null for the initial load.
             val currentPage = params.key ?: 1
@@ -58,7 +59,7 @@ class SearchPagingSource(
 
             // The list of DTOs from the network is mapped to a list of domain models.
             // This ensures the rest of the app is decoupled from the specific data layer models.
-            val movies = searchResponse.results?.toDomainList() ?: emptyList()
+            val movies = searchResponse.results?.mapNotNull { it.toTitleListItem(MediaType.MOVIE) } ?: emptyList()
 
             // Calculate the keys for the previous and next pages.
             val prevPage = if (currentPage == 1) null else currentPage - 1
@@ -94,7 +95,7 @@ class SearchPagingSource(
      * @return The key (page number) to be passed to the `load` function, or null if a key cannot
      *         be determined.
      */
-    override fun getRefreshKey(state: PagingState<Int, MovieListItem>): Int? {
+    override fun getRefreshKey(state: PagingState<Int, TitleListItem>): Int? {
         // We try to find the page key that was closest to the user's last viewing position.
         return state.anchorPosition?.let { anchorPosition ->
             val anchorPage = state.closestPageToPosition(anchorPosition)

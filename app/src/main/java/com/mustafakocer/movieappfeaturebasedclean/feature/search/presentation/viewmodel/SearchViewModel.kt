@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.repository.SearchRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,7 +31,7 @@ class SearchViewModel @Inject constructor(
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     @OptIn(FlowPreview::class)
-    val searchResults: Flow<PagingData<MovieListItem>> = searchRepository.searchMovies(
+    val searchResults: Flow<PagingData<TitleListItem>> = searchRepository.searchMovies(
         queryFlow = _searchQuery
             .debounce(SEARCH_DEBOUNCE_MILLIS)
             .distinctUntilChanged()

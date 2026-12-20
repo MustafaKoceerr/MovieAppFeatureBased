@@ -17,7 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 
 /**
  * A reusable composable that displays a single movie category (e.g., "Popular Movies")
@@ -25,15 +26,15 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
  *
  * @param categoryTitle The title of the category to be displayed.
  * @param movies The list of movies belonging to this category.
- * @param onMovieClick A callback invoked when a movie card is clicked, returning the movie's ID.
+ * @param onTitleClick A callback invoked when a card is clicked, with the title's id and media type.
  * @param onViewAllClick A callback invoked when the "View All" button is clicked.
  * @param modifier The modifier to be applied to the root Column of the section.
  */
 @Composable
-fun MovieCategorySection(
+fun TitleCategorySection(
     categoryTitle: String,
-    movies: List<MovieListItem>,
-    onMovieClick: (movieId: Int) -> Unit,
+    movies: List<TitleListItem>,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -69,11 +70,11 @@ fun MovieCategorySection(
                 // allows Jetpack Compose to intelligently handle recompositions. It can identify
                 // specific items that have changed, moved, or been removed, preventing unnecessary
                 // recomposition of the entire list.
-                key = { movie -> movie.id }
+                key = { movie -> "${movie.mediaType.name}_${movie.id}" }
             ) { movie ->
                 MovieCard(
                     movie = movie,
-                    onClick = { onMovieClick(movie.id) }
+                    onClick = { onTitleClick(movie.id, movie.mediaType) }
                 )
             }
         }

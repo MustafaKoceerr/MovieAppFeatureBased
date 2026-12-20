@@ -7,7 +7,7 @@ import com.mustafakocer.core_database.cache.CacheMetadata
 /**
  * A Room Entity designed to store individual movie items for paginated lists.
  *
- * This entity combines the core movie data (similar to `MovieDto`) with additional metadata
+ * This entity combines the core movie data (similar to `TitleDto`) with additional metadata
  * required for pagination and caching within the local database.
  *
  * @property id The unique identifier for the movie.
@@ -43,7 +43,7 @@ data class MovieListEntity(
     val id: Int,
     val language: String,
 
-    // Core movie data from MovieDto
+    // Core movie data from TitleDto
     val title: String?,
     val overview: String?,
     val posterPath: String?,

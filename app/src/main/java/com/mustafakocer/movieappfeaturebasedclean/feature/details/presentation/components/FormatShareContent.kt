@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.formattedRating
 
 /**
- * Formats `MovieDetails` into a user-friendly, shareable plain text string.
+ * Formats `TitleDetails` into a user-friendly, shareable plain text string.
  *
  * @param movie The movie details to format.
  * @return A formatted `String` ready to be used in a share intent.
@@ -21,7 +21,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
  * Centralizing this logic here ensures a consistent share message format is used everywhere.
  */
 @Composable
-fun formatShareContent(movie: MovieDetails): String {
+fun formatShareContent(movie: TitleDetails): String {
     val shareTitle = stringResource(R.string.share_text_title)
     val textRating = stringResource(R.string.share_text_rating)
     val textRelease = stringResource(R.string.share_text_release)
@@ -37,11 +37,11 @@ fun formatShareContent(movie: MovieDetails): String {
         }
         append("⭐ $textRating: ${movie.voteAverage.formattedRating}/10\n")
         append("📅 $textRelease: ${movie.releaseDate}\n")
-        if (movie.runtime > 0) {
+        movie.runtimeMinutes?.let { runtime ->
             val formattedRuntime = LocalContext.current.resources.getQuantityString(
                 R.plurals.movie_runtime_in_minutes,
-                movie.runtime,
-                movie.runtime
+                runtime,
+                runtime
             )
             append("⏱️ $textRuntime: $formattedRuntime\n")
         }

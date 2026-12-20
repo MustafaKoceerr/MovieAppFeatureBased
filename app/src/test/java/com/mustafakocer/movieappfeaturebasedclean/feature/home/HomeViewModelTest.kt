@@ -4,8 +4,8 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase.GetHomeScreenDataUseCase
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeViewModel
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieListItem
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +24,7 @@ class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val homeData = MutableSharedFlow<Resource<Map<MovieCategory, List<MovieListItem>>>>(
+    private val homeData = MutableSharedFlow<Resource<Map<TitleCategory, List<TitleListItem>>>>(
         extraBufferCapacity = 8
     )
     private val requestedRefreshFlags = mutableListOf<Boolean>()
@@ -35,7 +35,7 @@ class HomeViewModelTest {
             homeData as Flow<*>
         }
 
-    private val content = mapOf(MovieCategory.POPULAR to listOf(movieListItem(1), movieListItem(2)))
+    private val content = mapOf(TitleCategory.MOVIE_POPULAR to listOf(movieListItem(1), movieListItem(2)))
 
     private fun createViewModel() = HomeViewModel(useCase)
 

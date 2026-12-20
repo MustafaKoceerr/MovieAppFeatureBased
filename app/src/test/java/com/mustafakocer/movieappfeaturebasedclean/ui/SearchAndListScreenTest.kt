@@ -17,10 +17,12 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.MovieListScreen
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.screen.SearchScreen
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieListItem
+import com.mustafakocer.movieappfeaturebasedclean.testutil.tvTitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.pagingItemsOf
 import com.mustafakocer.movieappfeaturebasedclean.testutil.string
 import com.mustafakocer.movieappfeaturebasedclean.testutil.waitUntilTextExists
@@ -49,11 +51,11 @@ class SearchAndListScreenTest {
     private var submits = 0
     private var clears = 0
     private val queries = mutableListOf<String>()
-    private val clickedMovies = mutableListOf<Int>()
+    private val clickedTitles = mutableListOf<Pair<Int, MediaType>>()
 
     // --- Search ---
 
-    private fun showSearch(query: String, results: List<MovieListItem> = movies) {
+    private fun showSearch(query: String, results: List<TitleListItem> = movies) {
         composeRule.setContent {
             MovieDiscoveryTheme {
                 SearchScreen(
@@ -63,7 +65,7 @@ class SearchAndListScreenTest {
                     onClearSearch = { clears++ },
                     onSearchSubmitted = { submits++ },
                     onBackClick = { backClicks++ },
-                    onMovieClick = { clickedMovies += it },
+                    onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                 )
             }
         }
@@ -88,13 +90,13 @@ class SearchAndListScreenTest {
     }
 
     @Test
-    fun `tapping a result reports its id`() {
+    fun `tapping a result reports its id and media type`() {
         showSearch(query = "matrix")
         composeRule.waitUntilTextExists("The Matrix Reloaded")
 
         composeRule.onNodeWithText("The Matrix Reloaded").performClick()
 
-        assertEquals(listOf(2), clickedMovies)
+        assertEquals(listOf(2 to MediaType.MOVIE), clickedTitles)
     }
 
     @Test
@@ -142,8 +144,8 @@ class SearchAndListScreenTest {
     // --- Movie list ---
 
     private fun showList(
-        category: MovieCategory? = MovieCategory.POPULAR,
-        items: List<MovieListItem> = movies,
+        category: TitleCategory? = TitleCategory.MOVIE_POPULAR,
+        items: List<TitleListItem> = movies,
         refresh: LoadState = LoadState.NotLoading(endOfPaginationReached = true),
     ) {
         composeRule.setContent {
@@ -152,7 +154,7 @@ class SearchAndListScreenTest {
                     category = category,
                     movies = pagingItemsOf(items, refresh),
                     onBackClick = { backClicks++ },
-                    onMovieClick = { clickedMovies += it },
+                    onTitleClick = { id, mediaType -> clickedTitles += id to mediaType },
                 )
             }
         }
@@ -160,7 +162,7 @@ class SearchAndListScreenTest {
 
     @Test
     fun `list shows the category title and its movies`() {
-        showList(category = MovieCategory.TOP_RATED)
+        showList(category = TitleCategory.MOVIE_TOP_RATED)
         composeRule.waitUntilTextExists("The Matrix")
 
         composeRule.onNodeWithText(composeRule.string(R.string.category_title_top_rated)).assertIsDisplayed()
@@ -169,13 +171,24 @@ class SearchAndListScreenTest {
     }
 
     @Test
-    fun `tapping a movie in the list reports its id`() {
+    fun `tapping a movie in the list reports its id and media type`() {
         showList()
         composeRule.waitUntilTextExists("The Matrix Revolutions")
 
         composeRule.onNodeWithText("The Matrix Revolutions").performClick()
 
-        assertEquals(listOf(3), clickedMovies)
+        assertEquals(listOf(3 to MediaType.MOVIE), clickedTitles)
+    }
+
+    @Test
+    fun `a movie and a show with the same id are both listed and report their own type`() {
+        showList(items = listOf(movieListItem(7, "Same Id Movie"), tvTitleListItem(7, "Same Id Show")))
+        composeRule.waitUntilTextExists("Same Id Show")
+
+        composeRule.onNodeWithText("Same Id Movie").performClick()
+        composeRule.onNodeWithText("Same Id Show").performClick()
+
+        assertEquals(listOf(7 to MediaType.MOVIE, 7 to MediaType.TV), clickedTitles)
     }
 
     @Test

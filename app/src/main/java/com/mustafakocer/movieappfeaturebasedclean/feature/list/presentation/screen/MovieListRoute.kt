@@ -5,10 +5,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.viewmodel.MovieListViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 
 @Composable
 fun MovieListRoute(
-    onNavigateToMovieDetails: (movieId: Int) -> Unit,
+    onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
     onNavigateUp: () -> Unit,
     viewModel: MovieListViewModel = hiltViewModel(),
 ) {
@@ -20,6 +21,6 @@ fun MovieListRoute(
         category = viewModel.category,
         movies = viewModel.movies.collectAsLazyPagingItems(),
         onBackClick = onNavigateUp,
-        onMovieClick = onNavigateToMovieDetails,
+        onTitleClick = onNavigateToTitleDetails,
     )
 }

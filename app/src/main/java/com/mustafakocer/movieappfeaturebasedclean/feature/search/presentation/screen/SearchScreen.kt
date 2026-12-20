@@ -8,7 +8,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.commonpagination.HandlePagingLoadState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.list.PaginatedMovieList
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.components.SearchInitialPrompt
@@ -23,12 +24,12 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.search.domain.model.Se
 @Composable
 fun SearchScreen(
     searchQuery: String,
-    searchResults: LazyPagingItems<MovieListItem>,
+    searchResults: LazyPagingItems<TitleListItem>,
     onQueryChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onSearchSubmitted: () -> Unit,
     onBackClick: () -> Unit,
-    onMovieClick: (movieId: Int) -> Unit,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
 ) {
     val canSearch = searchQuery.trim().length >= SearchQuery.MIN_LENGTH
 
@@ -52,7 +53,7 @@ fun SearchScreen(
                 HandlePagingLoadState(lazyPagingItems = searchResults) {
                     PaginatedMovieList(
                         lazyPagingItems = searchResults,
-                        onMovieClick = { movie -> onMovieClick(movie.id) }
+                        onTitleClick = onTitleClick
                     )
                 }
             } else {

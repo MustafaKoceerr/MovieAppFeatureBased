@@ -5,11 +5,12 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.MovieDetailsRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDetailsDto
@@ -18,13 +19,14 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 import retrofit2.Response
 
-class MovieDetailsRepositoryTest {
+class TitleDetailsRepositoryTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -47,7 +49,7 @@ class MovieDetailsRepositoryTest {
             if (invocation.method.name == "getLanguageFlow") language else null
         }
 
-    private val repository = MovieDetailsRepository(api, languageRepository)
+    private val repository = TitleDetailsRepository(api, languageRepository)
 
     @Test
     fun `emits loading and then the mapped movie details`() = runTest {
@@ -65,7 +67,7 @@ class MovieDetailsRepositoryTest {
             )
         )
 
-        repository.getMovieDetails(7).test {
+        repository.getTitleDetails(7, MediaType.MOVIE).test {
             assertEquals(Resource.Loading, awaitItem())
 
             val details = (awaitItem() as Resource.Success).data
@@ -76,7 +78,10 @@ class MovieDetailsRepositoryTest {
             assertEquals("", details.backdropUrl)
             assertEquals("1999-03-31", details.releaseDate)
             assertEquals(8.7, details.voteAverage, 0.0)
-            assertEquals(136, details.runtime)
+            assertEquals(136, details.runtimeMinutes)
+            assertEquals(MediaType.MOVIE, details.mediaType)
+            assertNull(details.seasonCount)
+            assertNull(details.episodeCount)
             assertEquals("Welcome to the real world", details.tagline)
             // Genres without a usable name are dropped.
             assertEquals(listOf(Genre(1, "Action")), details.genres)
@@ -90,14 +95,14 @@ class MovieDetailsRepositoryTest {
     fun `missing optional fields are mapped to empty defaults`() = runTest {
         response = Response.success(movieDetailsDto(id = 9, title = null))
 
-        repository.getMovieDetails(9).test {
+        repository.getTitleDetails(9, MediaType.MOVIE).test {
             awaitItem() // Loading
             val details = (awaitItem() as Resource.Success).data
 
             assertEquals("", details.title)
             assertEquals("", details.overview)
             assertEquals("", details.posterUrl)
-            assertEquals(0, details.runtime)
+            assertNull(details.runtimeMinutes)
             assertEquals(0.0, details.voteAverage, 0.0)
             assertEquals(emptyList<Genre>(), details.genres)
             cancelAndIgnoreRemainingEvents()
@@ -108,7 +113,7 @@ class MovieDetailsRepositoryTest {
     fun `an http error becomes an error resource`() = runTest {
         response = httpError(404)
 
-        repository.getMovieDetails(7).test {
+        repository.getTitleDetails(7, MediaType.MOVIE).test {
             assertEquals(Resource.Loading, awaitItem())
             val error = awaitItem() as Resource.Error
             assertTrue(error.exception is AppException.Api.NotFound)
@@ -118,7 +123,7 @@ class MovieDetailsRepositoryTest {
 
     @Test
     fun `details are fetched again when the app language changes`() = runTest {
-        repository.getMovieDetails(7).test {
+        repository.getTitleDetails(7, MediaType.MOVIE).test {
             assertEquals(Resource.Loading, awaitItem())
             assertTrue(awaitItem() is Resource.Success)
             assertEquals(1, requestedIds.size)
@@ -134,7 +139,7 @@ class MovieDetailsRepositoryTest {
 
     @Test
     fun `the same language is not fetched twice`() = runTest {
-        val emissions = repository.getMovieDetails(7).take(2).toList()
+        val emissions = repository.getTitleDetails(7, MediaType.MOVIE).take(2).toList()
 
         assertEquals(2, emissions.size)
         assertEquals(1, requestedIds.size)

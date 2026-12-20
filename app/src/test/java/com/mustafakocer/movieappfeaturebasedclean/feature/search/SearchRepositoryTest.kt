@@ -7,9 +7,9 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.repository.SearchRepository
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.httpError
@@ -34,7 +34,7 @@ class SearchRepositoryTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val language = MutableStateFlow(LanguagePreference.ENGLISH)
-    private var response: Response<PaginatedResponseDto<MovieDto>> =
+    private var response: Response<PaginatedResponseDto<TitleDto>> =
         Response.success(paginatedResponse(listOf(movieDto(1, "Matrix"), movieDto(2, "Matrix Reloaded"))))
     private val requestedQueries = mutableListOf<Pair<String, Int>>()
 
@@ -54,14 +54,14 @@ class SearchRepositoryTest {
 
     private val repository = SearchRepository(api, languageRepository)
 
-    private fun search(query: String): Flow<PagingData<MovieListItem>> =
+    private fun search(query: String): Flow<PagingData<TitleListItem>> =
         repository.searchMovies(MutableStateFlow(query))
 
     /**
      * `asSnapshot` never finishes for an intentionally empty PagingData, so give it a short real-time
      * budget: null (nothing loaded) is the expected result for queries that must not be searched.
      */
-    private suspend fun Flow<PagingData<MovieListItem>>.snapshotOrNull(): List<MovieListItem>? =
+    private suspend fun Flow<PagingData<TitleListItem>>.snapshotOrNull(): List<TitleListItem>? =
         withContext(Dispatchers.Default) { withTimeoutOrNull(500) { asSnapshot() } }
 
     @Test

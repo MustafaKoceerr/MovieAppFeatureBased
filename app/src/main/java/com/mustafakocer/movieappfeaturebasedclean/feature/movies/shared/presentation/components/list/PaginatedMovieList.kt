@@ -45,7 +45,8 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.mustafakocer.movieappfeaturebasedclean.R
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.MoviePoster
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.PosterSize
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.formattedRating
@@ -60,14 +61,14 @@ import kotlinx.coroutines.launch
  * loading and error states.
  *
  * @param lazyPagingItems The Paging 3 data stream, created using `.collectAsLazyPagingItems()` in the UI layer.
- * @param onMovieClick The callback to be invoked when a movie item is clicked.
+ * @param onTitleClick Called with the id and media type of the clicked item.
  * @param modifier The modifier to be applied to this component.
  * @param contentPadding Padding values from a parent composable like `Scaffold`.
  */
 @Composable
 fun PaginatedMovieList(
-    lazyPagingItems: LazyPagingItems<MovieListItem>,
-    onMovieClick: (MovieListItem) -> Unit,
+    lazyPagingItems: LazyPagingItems<TitleListItem>,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -107,12 +108,12 @@ fun PaginatedMovieList(
                 count = lazyPagingItems.itemCount,
                 // Performance Optimization: Providing a stable and unique key for each item allows
                 // Compose to be more intelligent about recompositions, moves, and deletions.
-                key = lazyPagingItems.itemKey { it.id }
+                key = lazyPagingItems.itemKey { "${it.mediaType.name}_${it.id}" }
             ) { index ->
                 lazyPagingItems[index]?.let { movie ->
                     MovieRow(
                         movie = movie,
-                        onClick = { onMovieClick(movie) }
+                        onClick = { onTitleClick(movie.id, movie.mediaType) }
                     )
                 }
             }
@@ -183,7 +184,7 @@ private fun ScrollToTopButton(
  */
 @Composable
 private fun MovieRow(
-    movie: MovieListItem,
+    movie: TitleListItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -220,7 +221,7 @@ private fun MovieRow(
  */
 @Composable
 private fun MovieInfo(
-    movie: MovieListItem,
+    movie: TitleListItem,
     modifier: Modifier = Modifier,
 ) {
     Column(

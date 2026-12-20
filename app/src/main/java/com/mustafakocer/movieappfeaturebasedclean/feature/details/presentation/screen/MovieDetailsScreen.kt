@@ -1,7 +1,8 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.screen
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import androidx.compose.runtime.remember
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
@@ -90,15 +91,18 @@ private fun MovieDetailsScreenPreview() {
     MovieDiscoveryTheme {
         MovieDetailsScreen(
             state = MovieDetailsUiState(
-                movie = MovieDetails(
+                movie = TitleDetails(
                     id = 1,
+                    mediaType = MediaType.MOVIE,
                     title = "Preview Movie",
                     overview = "A longer overview that explains what the movie is about.",
                     posterUrl = "",
                     backdropUrl = "",
                     releaseDate = "2024-05-01",
                     voteAverage = 8.1,
-                    runtime = 128,
+                    runtimeMinutes = 128,
+                    seasonCount = null,
+                    episodeCount = null,
                     tagline = "The best preview ever",
                     genres = listOf(Genre(1, "Action"), Genre(2, "Drama")),
                 )

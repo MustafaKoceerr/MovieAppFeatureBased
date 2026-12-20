@@ -7,11 +7,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.viewmodel.SearchViewModel
 
 @Composable
 fun SearchRoute(
-    onNavigateToMovieDetails: (movieId: Int) -> Unit,
+    onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
     onNavigateUp: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
@@ -30,6 +31,6 @@ fun SearchRoute(
             focusManager.clearFocus()
         },
         onBackClick = onNavigateUp,
-        onMovieClick = onNavigateToMovieDetails,
+        onTitleClick = onNavigateToTitleDetails,
     )
 }

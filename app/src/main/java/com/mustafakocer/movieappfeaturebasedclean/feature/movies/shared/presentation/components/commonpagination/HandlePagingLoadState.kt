@@ -16,7 +16,7 @@ import com.mustafakocer.core_domain.exception.toAppException
 import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.core_ui.component.loading.ShimmerLoadingScreen
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.MovieListItemSkeleton
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presentation.components.atoms.TitleListItemSkeleton
 
 /**
  * A centralized and reusable composable for handling the common load states of Jetpack Paging 3.
@@ -62,7 +62,7 @@ fun <T : Any> HandlePagingLoadState(
             ShimmerLoadingScreen(
                 itemHeight = 150.dp,
                 itemWidth = 300.dp,
-                skeletonContent = { MovieListItemSkeleton() }
+                skeletonContent = { TitleListItemSkeleton() }
             )
         } else {
             if (loadState is LoadState.Error) {

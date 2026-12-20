@@ -8,13 +8,10 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.local.dao.Ho
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomainList
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntityList
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDto
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,14 +40,14 @@ class HomeRepository @Inject constructor(
      * @return A Flow emitting resource states for the movie list.
      */
     fun getMoviesForCategory(
-        category: MovieCategory,
+        category: TitleCategory,
         isRefresh: Boolean,
-    ): Flow<Resource<List<MovieListItem>>> = flow {
+    ): Flow<Resource<List<TitleListItem>>> = flow {
         // 1. Emit Loading state to inform the UI that a data operation has started.
         emit(Resource.Loading)
 
         val language = languageProvider.getLanguageParam()
-        val categoryKey = category.apiEndpoint
+        val categoryKey = category.apiCategory
 
         try {
             // 2. Emit cached data first (if not a forced refresh).
@@ -61,7 +58,7 @@ class HomeRepository @Inject constructor(
             }
 
             // 3. Fetch fresh data from the network.
-            val response = fetchMoviesFromApi(category)
+            val response = movieApiService.getTitles(category.mediaType.apiPath, category.apiCategory)
 
             if (response.isSuccessful && response.body() != null) {
                 val moviesDto = response.body()!!.results ?: emptyList()
@@ -86,22 +83,6 @@ class HomeRepository @Inject constructor(
         } catch (e: Exception) {
             // Catch any other exceptions (e.g., network connectivity issues) and wrap them.
             emit(Resource.Error(e.toAppException()))
-        }
-    }
-
-    /**
-     * A private helper function to encapsulate the logic of calling the correct API endpoint.
-     * This keeps the main repository method cleaner and more focused on the caching strategy.
-     *
-     * @param category The movie category to determine which API endpoint to call.
-     * @return The Retrofit [Response] object from the API call.
-     */
-    private suspend fun fetchMoviesFromApi(category: MovieCategory): Response<PaginatedResponseDto<MovieDto>> {
-        return when (category) {
-            MovieCategory.NOW_PLAYING -> movieApiService.getNowPlayingMovies()
-            MovieCategory.POPULAR -> movieApiService.getPopularMovies()
-            MovieCategory.TOP_RATED -> movieApiService.getTopRatedMovies()
-            MovieCategory.UPCOMING -> movieApiService.getUpcomingMovies()
         }
     }
 }

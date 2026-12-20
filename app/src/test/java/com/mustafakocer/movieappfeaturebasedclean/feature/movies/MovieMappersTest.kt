@@ -5,7 +5,11 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.map
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntityList
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toHomeMovieEntityList
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toTitleListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
+import com.mustafakocer.movieappfeaturebasedclean.testutil.multiSearchResponse
+import com.mustafakocer.movieappfeaturebasedclean.testutil.tvTitleDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -14,9 +18,10 @@ class MovieMappersTest {
 
     @Test
     fun `a complete dto maps to a list item`() {
-        val item = movieDto(id = 5, title = "Matrix", overview = "Wake up", releaseDate = "1999-03-31").toDomainList()
+        val item = movieDto(id = 5, title = "Matrix", overview = "Wake up", releaseDate = "1999-03-31").toTitleListItem(MediaType.MOVIE)!!
 
         assertEquals(5, item.id)
+        assertEquals(MediaType.MOVIE, item.mediaType)
         assertEquals("Matrix", item.title)
         assertEquals("Wake up", item.overview)
         assertEquals("/poster5.jpg", item.posterUrl)
@@ -27,7 +32,7 @@ class MovieMappersTest {
 
     @Test
     fun `missing or blank text is mapped to empty strings for the ui to localize`() {
-        val item = movieDto(id = 1, title = null, overview = "   ", releaseDate = null).toDomainList()
+        val item = movieDto(id = 1, title = null, overview = "   ", releaseDate = null).toTitleListItem(MediaType.MOVIE)!!
 
         assertEquals("", item.title)
         assertEquals("", item.overview)
@@ -36,20 +41,36 @@ class MovieMappersTest {
 
     @Test
     fun `a short release date does not crash the year extraction`() {
-        assertEquals("20", movieDto(releaseDate = "20").toDomainList().releaseYear)
-        assertEquals("", movieDto(releaseDate = "").toDomainList().releaseYear)
+        assertEquals("20", movieDto(releaseDate = "20").toTitleListItem(MediaType.MOVIE)!!.releaseYear)
+        assertEquals("", movieDto(releaseDate = "").toTitleListItem(MediaType.MOVIE)!!.releaseYear)
     }
 
     @Test
     fun `list entities and home entities map to the same list item as the dto`() {
         val dto = movieDto(id = 3, title = "Heat", releaseDate = "1995-12-15")
 
-        val fromDto = dto.toDomainList()
+        val fromDto = dto.toTitleListItem(MediaType.MOVIE)
         val fromListEntity = dto.toEntity("popular", page = 1, position = 0, language = "en-US").toDomainList()
         val fromHomeEntity = dto.toHomeMovieEntity("popular", "en-US").toDomainList()
 
         assertEquals(fromDto, fromListEntity)
         assertEquals(fromDto, fromHomeEntity)
+    }
+
+    @Test
+    fun `a tv dto without media type uses the fallback type and its name and first air date`() {
+        val item = tvTitleDto(id = 9, name = "Dark", firstAirDate = "2017-12-01").toTitleListItem(MediaType.TV)!!
+
+        assertEquals(MediaType.TV, item.mediaType)
+        assertEquals("Dark", item.title)
+        assertEquals("2017", item.releaseYear)
+    }
+
+    @Test
+    fun `an item's own media type wins over the fallback and people are dropped`() {
+        val items = multiSearchResponse().results!!.mapNotNull { it.toTitleListItem(MediaType.MOVIE) }
+
+        assertEquals(listOf(1 to MediaType.MOVIE, 100 to MediaType.TV), items.map { it.id to it.mediaType })
     }
 
     @Test

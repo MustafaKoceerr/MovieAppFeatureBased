@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.ImageSize
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.ImageUrlBuilder
 
@@ -55,7 +55,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.Ima
  */
 @Composable
 fun MovieDetailsContent(
-    movie: MovieDetails,
+    movie: TitleDetails,
     isRefreshLoading: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -85,7 +85,7 @@ fun MovieDetailsContent(
                 MovieStatsSection(
                     voteAverage = movie.voteAverage,
                     releaseDate = movie.releaseDate,
-                    runtime = movie.runtime
+                    runtime = movie.runtimeMinutes ?: 0
                 )
                 if (movie.genres.isNotEmpty()) {
                     MovieGenresSection(genres = movie.genres)

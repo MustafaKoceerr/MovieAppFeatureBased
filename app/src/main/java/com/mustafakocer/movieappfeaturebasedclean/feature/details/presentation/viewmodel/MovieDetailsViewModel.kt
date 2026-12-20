@@ -5,9 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.MovieDetailsRepository
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieDetails
-import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieDetailsScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.TitleDetailsRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleDetailsScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 data class MovieDetailsUiState(
-    val movie: MovieDetails? = null,
+    val movie: TitleDetails? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val error: AppException? = null,
@@ -27,11 +28,14 @@ data class MovieDetailsUiState(
 
 @HiltViewModel
 class MovieDetailsViewModel @Inject constructor(
-    private val movieDetailsRepository: MovieDetailsRepository,
+    private val titleDetailsRepository: TitleDetailsRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val movieId: Int = checkNotNull(savedStateHandle[MovieDetailsScreen::movieId.name]) { "movieId is required" }
+    private val id: Int = checkNotNull(savedStateHandle[TitleDetailsScreen::id.name]) { "id is required" }
+    private val mediaType: MediaType = MediaType.valueOf(
+        checkNotNull(savedStateHandle[TitleDetailsScreen::mediaType.name]) { "mediaType is required" }
+    )
 
     private val _uiState = MutableStateFlow(MovieDetailsUiState())
     val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
@@ -39,14 +43,14 @@ class MovieDetailsViewModel @Inject constructor(
     private var dataCollectionJob: Job? = null
 
     init {
-        loadMovieDetails(isRefresh = false)
+        loadDetails(isRefresh = false)
     }
 
-    fun onRefresh() = loadMovieDetails(isRefresh = true)
+    fun onRefresh() = loadDetails(isRefresh = true)
 
-    private fun loadMovieDetails(isRefresh: Boolean) {
+    private fun loadDetails(isRefresh: Boolean) {
         dataCollectionJob?.cancel()
-        dataCollectionJob = movieDetailsRepository.getMovieDetails(movieId)
+        dataCollectionJob = titleDetailsRepository.getTitleDetails(id, mediaType)
             .onEach { resource ->
                 _uiState.update { current ->
                     when (resource) {

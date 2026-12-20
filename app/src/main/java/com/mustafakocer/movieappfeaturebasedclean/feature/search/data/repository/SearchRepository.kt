@@ -5,7 +5,7 @@ import androidx.paging.PagingData
 import com.mustafakocer.core_database.pagination.PaginationSettings
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.data.paging.SearchPagingSource
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.domain.model.SearchQuery
 import javax.inject.Inject
@@ -27,7 +27,7 @@ class SearchRepository @Inject constructor(
 ) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun searchMovies(queryFlow: Flow<String>): Flow<PagingData<MovieListItem>> =
+    fun searchMovies(queryFlow: Flow<String>): Flow<PagingData<TitleListItem>> =
         // The language flow only acts as a re-trigger; the query is what we search for.
         combine(queryFlow, languageRepository.languageFlow) { query, _ -> SearchQuery(query) }
             .flatMapLatest { searchQuery ->

@@ -3,8 +3,9 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.repository.HomeRepository
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -37,7 +38,7 @@ class GetHomeScreenDataUseCase @Inject constructor(
      * @return A [Flow] that emits [Resource] states, containing a map of movie categories to their
      * respective movie lists.
      */
-    operator fun invoke(isRefresh: Boolean = false): Flow<Resource<Map<MovieCategory, List<MovieListItem>>>> {
+    operator fun invoke(isRefresh: Boolean = false): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
         // Architectural Decision: `flatMapLatest` is crucial for reactivity. It subscribes to the
         // `languageFlow`. Whenever the language changes, it automatically cancels the previous
         // data fetching operation (the `fetchAllCategories` flow) and initiates a new one. This
@@ -48,10 +49,10 @@ class GetHomeScreenDataUseCase @Inject constructor(
         }
     }
 
-    private fun fetchAllCategories(isRefresh: Boolean): Flow<Resource<Map<MovieCategory, List<MovieListItem>>>> {
-        val categories = MovieCategory.getAllCategories()
+    private fun fetchAllCategories(isRefresh: Boolean): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
+        val categories = TitleCategory.forMediaType(MediaType.MOVIE)
 
-        val categoryFlows: List<Flow<Resource<List<MovieListItem>>>> = categories.map { category ->
+        val categoryFlows: List<Flow<Resource<List<TitleListItem>>>> = categories.map { category ->
             homeRepository.getMoviesForCategory(category, isRefresh)
         }
 
@@ -59,7 +60,7 @@ class GetHomeScreenDataUseCase @Inject constructor(
         // It collects the most recent emission from each of the `categoryFlows`. This is far more
         // efficient than fetching categories sequentially, dramatically improving screen load time.
         return combine(categoryFlows) { resources ->
-            val resultMap = mutableMapOf<MovieCategory, List<MovieListItem>>()
+            val resultMap = mutableMapOf<TitleCategory, List<TitleListItem>>()
             var firstError: Resource.Error? = null
 
             resources.forEachIndexed { index, resource ->
@@ -86,7 +87,7 @@ class GetHomeScreenDataUseCase @Inject constructor(
             }
 
             // Determine the final result to emit.
-            val result: Resource<Map<MovieCategory, List<MovieListItem>>> =
+            val result: Resource<Map<TitleCategory, List<TitleListItem>>> =
                 if (resultMap.isNotEmpty()) {
                     // If we have any data, consider it a success, even if other calls failed.
                     Resource.Success(resultMap)

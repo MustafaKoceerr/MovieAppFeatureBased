@@ -14,7 +14,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.mediator.Mov
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.repository.MovieListRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.MovieListEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toEntity
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDto
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +36,7 @@ class MovieListRepositoryTest {
     private val daoQueries = mutableListOf<Pair<String, String>>()
 
     /** (category, language) pairs the remote mediator was created for. */
-    private val mediatorsCreated = mutableListOf<Pair<MovieCategory, String>>()
+    private val mediatorsCreated = mutableListOf<Pair<TitleCategory, String>>()
 
     private fun entitiesFor(category: String, language: String): List<MovieListEntity> = listOf(
         movieDto(1, "First ($language)").toEntity(category, page = 1, position = 0, language = language),
@@ -75,7 +75,7 @@ class MovieListRepositoryTest {
     private val mediatorFactory: MovieListRemoteMediatorFactory =
         Mockito.mock(MovieListRemoteMediatorFactory::class.java) { invocation ->
             if (invocation.method.name == "create") {
-                mediatorsCreated += invocation.getArgument<MovieCategory>(0) to invocation.getArgument<String>(1)
+                mediatorsCreated += invocation.getArgument<TitleCategory>(0) to invocation.getArgument<String>(1)
                 mediator
             } else {
                 null
@@ -91,7 +91,7 @@ class MovieListRepositoryTest {
 
     @Test
     fun `movies come from the local cache mapped to domain items`() = runTest {
-        val items = repository.getMoviesByCategory(MovieCategory.POPULAR).asSnapshot()
+        val items = repository.getMoviesByCategory(TitleCategory.MOVIE_POPULAR).asSnapshot()
 
         assertEquals(listOf(1, 2), items.map { it.id })
         assertEquals(listOf("First (en-US)", "Second (en-US)"), items.map { it.title })
@@ -100,26 +100,26 @@ class MovieListRepositoryTest {
 
     @Test
     fun `the cache and mediator are keyed by category and language`() = runTest {
-        repository.getMoviesByCategory(MovieCategory.TOP_RATED).asSnapshot()
+        repository.getMoviesByCategory(TitleCategory.MOVIE_TOP_RATED).asSnapshot()
 
         assertEquals(listOf("top_rated" to "en-US"), daoQueries.distinct())
-        assertEquals(listOf(MovieCategory.TOP_RATED to "en-US"), mediatorsCreated.distinct())
+        assertEquals(listOf(TitleCategory.MOVIE_TOP_RATED to "en-US"), mediatorsCreated.distinct())
     }
 
     @Test
     fun `a different language reads a different cache`() = runTest {
         language.value = LanguagePreference.TURKISH
 
-        val items = repository.getMoviesByCategory(MovieCategory.POPULAR).asSnapshot()
+        val items = repository.getMoviesByCategory(TitleCategory.MOVIE_POPULAR).asSnapshot()
 
         assertEquals(listOf("First (tr-TR)", "Second (tr-TR)"), items.map { it.title })
         assertEquals(listOf("popular" to "tr-TR"), daoQueries.distinct())
-        assertEquals(listOf(MovieCategory.POPULAR to "tr-TR"), mediatorsCreated.distinct())
+        assertEquals(listOf(TitleCategory.MOVIE_POPULAR to "tr-TR"), mediatorsCreated.distinct())
     }
 
     @Test
     fun `a new pager is created when the language changes`() = runTest {
-        repository.getMoviesByCategory(MovieCategory.POPULAR).test {
+        repository.getMoviesByCategory(TitleCategory.MOVIE_POPULAR).test {
             awaitItem()
 
             language.value = LanguagePreference.FRENCH

@@ -4,9 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.repository.MovieListRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.viewmodel.MovieListViewModel
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieCategory
-import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MovieListItem
-import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieListScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleListScreen
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -25,38 +25,38 @@ class MovieListViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val requestedCategories = mutableListOf<MovieCategory>()
+    private val requestedCategories = mutableListOf<TitleCategory>()
 
     private val repository: MovieListRepository =
         Mockito.mock(MovieListRepository::class.java) { invocation ->
-            requestedCategories += invocation.getArgument<MovieCategory>(0)
-            flowOf(PagingData.empty<MovieListItem>())
+            requestedCategories += invocation.getArgument<TitleCategory>(0)
+            flowOf(PagingData.empty<TitleListItem>())
         }
 
-    private fun createViewModel(endpoint: String) = MovieListViewModel(
+    private fun createViewModel(category: String) = MovieListViewModel(
         movieListRepository = repository,
-        savedStateHandle = SavedStateHandle(mapOf(MovieListScreen::categoryEndpoint.name to endpoint)),
+        savedStateHandle = SavedStateHandle(mapOf(TitleListScreen::category.name to category)),
     )
 
     @Test
-    fun `known endpoint resolves the category and loads its movies`() = runTest {
-        val viewModel = createViewModel("top_rated")
+    fun `known category resolves the category and loads its movies`() = runTest {
+        val viewModel = createViewModel("MOVIE_TOP_RATED")
 
-        assertEquals(MovieCategory.TOP_RATED, viewModel.category)
+        assertEquals(TitleCategory.MOVIE_TOP_RATED, viewModel.category)
         assertNotNull(viewModel.movies.first())
-        assertEquals(listOf(MovieCategory.TOP_RATED), requestedCategories)
+        assertEquals(listOf(TitleCategory.MOVIE_TOP_RATED), requestedCategories)
     }
 
     @Test
-    fun `every category endpoint maps to its category`() = runTest {
-        MovieCategory.entries.forEach { category ->
-            assertEquals(category, createViewModel(category.apiEndpoint).category)
+    fun `every category name maps to its category`() = runTest {
+        TitleCategory.entries.forEach { category ->
+            assertEquals(category, createViewModel(category.name).category)
         }
     }
 
     @Test
-    fun `unknown endpoint has no category and never queries the repository`() = runTest {
-        val viewModel = createViewModel("not_a_category")
+    fun `unknown category has no category and never queries the repository`() = runTest {
+        val viewModel = createViewModel("top_rated")
 
         assertNull(viewModel.category)
         assertTrue(viewModel.movies.toList().isEmpty())
