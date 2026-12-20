@@ -34,23 +34,24 @@ class GetHomeScreenDataUseCase @Inject constructor(
     /**
      * Invokes the use case.
      *
+     * @param mediaType Only the categories of this kind of title are fetched.
      * @param isRefresh When true, forces a data refresh, bypassing any cached data.
      * @return A [Flow] that emits [Resource] states, containing a map of movie categories to their
      * respective movie lists.
      */
-    operator fun invoke(isRefresh: Boolean = false): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
+    operator fun invoke(mediaType: MediaType, isRefresh: Boolean = false): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
         // Architectural Decision: `flatMapLatest` is crucial for reactivity. It subscribes to the
         // `languageFlow`. Whenever the language changes, it automatically cancels the previous
         // data fetching operation (the `fetchAllCategories` flow) and initiates a new one. This
         // ensures the UI always displays data consistent with the currently selected language
         // without requiring manual refresh triggers from the ViewModel.
         return languageRepository.languageFlow.flatMapLatest {
-            fetchAllCategories(isRefresh)
+            fetchAllCategories(mediaType, isRefresh)
         }
     }
 
-    private fun fetchAllCategories(isRefresh: Boolean): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
-        val categories = TitleCategory.forMediaType(MediaType.MOVIE)
+    private fun fetchAllCategories(mediaType: MediaType, isRefresh: Boolean): Flow<Resource<Map<TitleCategory, List<TitleListItem>>>> {
+        val categories = TitleCategory.forMediaType(mediaType)
 
         val categoryFlows: List<Flow<Resource<List<TitleListItem>>>> = categories.map { category ->
             homeRepository.getMoviesForCategory(category, isRefresh)

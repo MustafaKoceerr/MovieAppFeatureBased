@@ -32,7 +32,7 @@ class MovieListRemoteMediator(
 
     override suspend fun initialize(): InitializeAction {
         // Bu mantık doğru ve kalabilir.
-        val hasCachedData = movieListDao.hasCachedDataForCategory(category.apiCategory, language)
+        val hasCachedData = movieListDao.hasCachedDataForCategory(category.apiCategory, language, category.mediaType.name)
         return if (hasCachedData) {
             InitializeAction.SKIP_INITIAL_REFRESH
         } else {
@@ -79,7 +79,7 @@ class MovieListRemoteMediator(
 
             database.withTransaction {
                 if (loadType == LoadType.REFRESH) {
-                    movieListDao.deleteMoviesForCategory(category.apiCategory, language)
+                    movieListDao.deleteMoviesForCategory(category.apiCategory, language, category.mediaType.name)
                     remoteKeyDao.deleteRemoteKey(category.cacheKey, language)
                 }
 
@@ -96,7 +96,8 @@ class MovieListRemoteMediator(
                     category = category.apiCategory,
                     page = page,
                     pageSize = state.config.pageSize,
-                    language = language
+                    language = language,
+                    mediaType = category.mediaType,
                 )
                 movieListDao.upsertAll(movieEntities)
             }

@@ -4,6 +4,7 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.domain.usecase.GetHomeScreenDataUseCase
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.viewmodel.HomeViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
@@ -28,10 +29,12 @@ class HomeViewModelTest {
         extraBufferCapacity = 8
     )
     private val requestedRefreshFlags = mutableListOf<Boolean>()
+    private val requestedMediaTypes = mutableListOf<MediaType>()
 
     private val useCase: GetHomeScreenDataUseCase =
         Mockito.mock(GetHomeScreenDataUseCase::class.java) { invocation ->
-            requestedRefreshFlags += invocation.getArgument<Boolean>(0)
+            requestedMediaTypes += invocation.getArgument<MediaType>(0)
+            requestedRefreshFlags += invocation.getArgument<Boolean>(1)
             homeData as Flow<*>
         }
 
@@ -107,5 +110,52 @@ class HomeViewModelTest {
         homeData.emit(Resource.Success(content))
         assertFalse(viewModel.uiState.value.isRefreshing)
         assertEquals(listOf(false, true), requestedRefreshFlags)
+    }
+
+    @Test
+    fun `movies are selected and loaded by default`() = runTest {
+        val viewModel = createViewModel()
+
+        assertEquals(MediaType.MOVIE, viewModel.uiState.value.selectedMediaType)
+        assertEquals(listOf(MediaType.MOVIE), requestedMediaTypes)
+    }
+
+    @Test
+    fun `selecting tv shows loads only tv and drops the movie rows`() = runTest {
+        val viewModel = createViewModel()
+        homeData.emit(Resource.Success(content))
+
+        viewModel.onMediaTypeSelected(MediaType.TV)
+
+        val state = viewModel.uiState.value
+        assertEquals(MediaType.TV, state.selectedMediaType)
+        assertTrue(state.categories.isEmpty())
+        assertEquals(listOf(MediaType.MOVIE, MediaType.TV), requestedMediaTypes)
+        assertEquals(listOf(false, false), requestedRefreshFlags)
+
+        val tvContent = mapOf(TitleCategory.TV_POPULAR to listOf(movieListItem(5)))
+        homeData.emit(Resource.Success(tvContent))
+        assertEquals(tvContent, viewModel.uiState.value.categories)
+    }
+
+    @Test
+    fun `selecting the already selected type does not reload`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onMediaTypeSelected(MediaType.MOVIE)
+
+        assertEquals(listOf(MediaType.MOVIE), requestedMediaTypes)
+    }
+
+    @Test
+    fun `refresh reloads the selected type`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onMediaTypeSelected(MediaType.TV)
+
+        viewModel.onRefresh()
+
+        assertEquals(listOf(MediaType.MOVIE, MediaType.TV, MediaType.TV), requestedMediaTypes)
+        assertEquals(true, requestedRefreshFlags.last())
+        assertEquals(MediaType.TV, viewModel.uiState.value.selectedMediaType)
     }
 }

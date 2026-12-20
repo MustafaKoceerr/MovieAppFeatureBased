@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_title_tv_popular">Popular TV Shows</string>
+    <string name="category_title_tv_top_rated">Top Rated TV Shows</string>
+    <string name="category_title_tv_on_the_air">Currently Airing</string>
+    <string name="media_type_movies">Movies</string>
+    <string name="media_type_tv">TV Shows</string>
+</resources>

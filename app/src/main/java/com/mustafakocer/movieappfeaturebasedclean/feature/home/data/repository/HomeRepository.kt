@@ -48,12 +48,13 @@ class HomeRepository @Inject constructor(
 
         val language = languageProvider.getLanguageParam()
         val categoryKey = category.apiCategory
+        val mediaType = category.mediaType
 
         try {
             // 2. Emit cached data first (if not a forced refresh).
             // This provides an instant UI update with potentially stale data, improving perceived performance.
             if (!isRefresh) {
-                val cachedMovies = homeMovieDao.getMoviesForCategory(categoryKey, language)
+                val cachedMovies = homeMovieDao.getMoviesForCategory(categoryKey, language, mediaType.name)
                 emit(Resource.Success(cachedMovies.toDomainList()))
             }
 
@@ -65,13 +66,13 @@ class HomeRepository @Inject constructor(
 
                 // 4. Update the cache with the new network data in an atomic operation.
                 // Deleting old data before inserting new data ensures the cache is always consistent.
-                homeMovieDao.deleteMoviesForCategory(categoryKey, language)
-                val movieEntities = moviesDto.toHomeMovieEntityList(categoryKey, language)
+                homeMovieDao.deleteMoviesForCategory(categoryKey, language, mediaType.name)
+                val movieEntities = moviesDto.toHomeMovieEntityList(categoryKey, language, mediaType)
                 homeMovieDao.upsertAll(movieEntities)
 
                 // 5. Emit the updated cache as the final, authoritative data.
                 // This reinforces the database as the Single Source of Truth.
-                val updatedCache = homeMovieDao.getMoviesForCategory(categoryKey, language)
+                val updatedCache = homeMovieDao.getMoviesForCategory(categoryKey, language, mediaType.name)
                 emit(Resource.Success(updatedCache.toDomainList()))
             } else {
                 // If the network call fails, emit an error.

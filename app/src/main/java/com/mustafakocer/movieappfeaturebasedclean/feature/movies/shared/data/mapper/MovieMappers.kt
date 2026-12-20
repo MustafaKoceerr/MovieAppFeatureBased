@@ -35,21 +35,19 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
  *
  * This function is responsible for converting cached data into a format suitable for presentation
  * in the UI, applying default values for any potentially missing data to ensure robustness.
- * The cache holds only movies for now.
  *
  * @return A [TitleListItem] domain model.
  */
 fun MovieListEntity.toDomainList(): TitleListItem =
-    titleListItem(id, MediaType.MOVIE, title, overview, posterPath, releaseDate, voteAverage, voteCount)
+    titleListItem(id, MediaType.valueOf(mediaType), title, overview, posterPath, releaseDate, voteAverage, voteCount)
 
 /**
  * Maps a [HomeMovieEntity] from the database to a [TitleListItem] domain model.
- * The cache holds only movies for now.
  *
  * @return A [TitleListItem] domain model.
  */
 fun HomeMovieEntity.toDomainList(): TitleListItem =
-    titleListItem(id, MediaType.MOVIE, title, overview, posterPath, releaseDate, voteAverage, voteCount)
+    titleListItem(id, MediaType.valueOf(mediaType), title, overview, posterPath, releaseDate, voteAverage, voteCount)
 
 // ============================================
 // 2. DTO -> DOMAIN MAPPERS
@@ -161,6 +159,7 @@ private fun List<GenreDto>?.toDomainGenres(): List<Genre> =
  * @param page The page number this movie was fetched from.
  * @param position The absolute position of this movie in the paginated list.
  * @param language The language this movie was fetched for.
+ * @param mediaType The kind of title; part of the cache key, since a movie and a TV show can share an id.
  * @return A [MovieListEntity] ready for database insertion.
  */
 fun TitleDto.toEntity(
@@ -168,9 +167,11 @@ fun TitleDto.toEntity(
     page: Int,
     position: Int,
     language: String,
+    mediaType: MediaType = MediaType.MOVIE,
 ): MovieListEntity {
     return MovieListEntity(
         id = id,
+        mediaType = mediaType.name,
         title = title ?: name,
         overview = overview,
         posterPath = posterPath,
@@ -202,14 +203,17 @@ fun TitleDto.toEntity(
  *
  * @param category The category this movie belongs to.
  * @param language The language this movie was fetched for.
+ * @param mediaType The kind of title; part of the cache key, since a movie and a TV show can share an id.
  * @return A [HomeMovieEntity] ready for database insertion.
  */
 fun TitleDto.toHomeMovieEntity(
     category: String,
     language: String,
+    mediaType: MediaType = MediaType.MOVIE,
 ): HomeMovieEntity {
     return HomeMovieEntity(
         id = id,
+        mediaType = mediaType.name,
         language = language,
         category = category,
         title = title ?: name,
@@ -256,6 +260,7 @@ fun List<TitleDto>.toEntityList(
     page: Int,
     pageSize: Int,
     language: String,
+    mediaType: MediaType = MediaType.MOVIE,
 ): List<MovieListEntity> {
     // Calculate the starting position for items on this page to ensure a continuous, ordered list.
     val startPosition = (page - 1) * pageSize
@@ -265,7 +270,8 @@ fun List<TitleDto>.toEntityList(
             language = language,
             category = category,
             page = page,
-            position = startPosition + index
+            position = startPosition + index,
+            mediaType = mediaType,
         )
     }
 }
@@ -284,6 +290,7 @@ fun List<HomeMovieEntity>.toDomainList(): List<TitleListItem> {
 fun List<TitleDto>.toHomeMovieEntityList(
     category: String,
     language: String,
+    mediaType: MediaType = MediaType.MOVIE,
 ): List<HomeMovieEntity> {
-    return this.map { it.toHomeMovieEntity(category, language) }
+    return this.map { it.toHomeMovieEntity(category, language, mediaType) }
 }

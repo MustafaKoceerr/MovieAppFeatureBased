@@ -16,12 +16,12 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.loc
 @Dao
 interface MovieListDao : BaseDao<MovieListEntity> {
 
-    @Query("SELECT * FROM movie_list WHERE category = :category AND language = :language ORDER BY position ASC")
-    fun getMoviesForCategory(category: String, language: String): PagingSource<Int, MovieListEntity>
+    @Query("SELECT * FROM movie_list WHERE category = :category AND language = :language AND mediaType = :mediaType ORDER BY position ASC")
+    fun getMoviesForCategory(category: String, language: String, mediaType: String): PagingSource<Int, MovieListEntity>
 
-    @Query("DELETE FROM movie_list WHERE category = :category AND language = :language")
-    suspend fun deleteMoviesForCategory(category: String, language: String): Int
+    @Query("DELETE FROM movie_list WHERE category = :category AND language = :language AND mediaType = :mediaType")
+    suspend fun deleteMoviesForCategory(category: String, language: String, mediaType: String): Int
 
-    @Query("SELECT COUNT(*) > 0 FROM movie_list WHERE category = :category AND language = :language")
-    suspend fun hasCachedDataForCategory(category: String, language: String): Boolean
+    @Query("SELECT COUNT(*) > 0 FROM movie_list WHERE category = :category AND language = :language AND mediaType = :mediaType")
+    suspend fun hasCachedDataForCategory(category: String, language: String, mediaType: String): Boolean
 }

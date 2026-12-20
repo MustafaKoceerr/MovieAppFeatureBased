@@ -14,6 +14,7 @@ import com.mustafakocer.core_database.cache.CacheMetadata
  * adhering to the Single Responsibility Principle and keeping the data models clean and purpose-focused.
  *
  * @property id The unique identifier for the movie from the API.
+ * @property mediaType The [com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType] name of the title.
  * @property language The language code (e.g., "en-US") for which this movie data was fetched.
  * @property category The home screen category this movie belongs to (e.g., "popular", "upcoming").
  * @property title The movie's title.
@@ -38,10 +39,12 @@ import com.mustafakocer.core_database.cache.CacheMetadata
     // This is necessary because the same movie could potentially appear in multiple categories
     // (e.g., "Popular" and "Now Playing") and must be stored as distinct entries for each context
     // and for each supported language.
-    primaryKeys = ["id", "category", "language"]
+    primaryKeys = ["id", "mediaType", "category", "language"]
 )
 data class HomeMovieEntity(
     val id: Int,
+    // `MediaType.name`: a movie and a TV show can share the same TMDB id.
+    val mediaType: String,
     val language: String,
     val category: String,
 

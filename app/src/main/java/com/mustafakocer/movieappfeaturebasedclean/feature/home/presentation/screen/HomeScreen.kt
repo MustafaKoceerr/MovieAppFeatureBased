@@ -8,10 +8,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import HomeScreenSkeleton
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +22,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -48,6 +51,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.presenta
  * @param onRefresh Called on pull-to-refresh and on the error retry button.
  * @param onTitleClick Called with the id and media type of the tapped title.
  * @param onViewAllClick Called with the category whose "view all" was tapped.
+ * @param onMediaTypeSelected Called when the Movies / TV shows selector changes.
  * @param onSearchClick Called when the search bar is tapped.
  * @param onSettingsClick Called when the settings icon is tapped.
  * @param snackbarHostState The state manager for displaying Snackbars.
@@ -66,6 +70,7 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
     onViewAllClick: (TitleCategory) -> Unit,
+    onMediaTypeSelected: (MediaType) -> Unit,
     onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -89,12 +94,20 @@ fun HomeScreen(
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
         ) {
+            MediaTypeSelector(
+                selected = state.selectedMediaType,
+                onSelect = onMediaTypeSelected,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
             Crossfade(
+                modifier = Modifier.weight(1f),
                 targetState = state.showFullScreenLoading || state.showFullScreenError,
                 animationSpec = tween(500),
                 label = "ContentCrossfade"
@@ -122,6 +135,34 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The "Movies / TV shows" switch above the category rows. */
+@Composable
+private fun MediaTypeSelector(
+    selected: MediaType,
+    onSelect: (MediaType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val options = MediaType.entries
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        options.forEachIndexed { index, type ->
+            SegmentedButton(
+                selected = type == selected,
+                onClick = { onSelect(type) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+            ) {
+                Text(
+                    text = stringResource(
+                        when (type) {
+                            MediaType.MOVIE -> R.string.media_type_movies
+                            MediaType.TV -> R.string.media_type_tv
+                        }
+                    )
+                )
             }
         }
     }
@@ -189,6 +230,7 @@ private fun HomeScreenContentPreview() {
             onRefresh = {},
             onTitleClick = { _, _ -> },
             onViewAllClick = {},
+            onMediaTypeSelected = {},
             onSearchClick = {},
             onSettingsClick = {},
         )
@@ -205,6 +247,7 @@ private fun HomeScreenLoadingPreview() {
             onRefresh = {},
             onTitleClick = { _, _ -> },
             onViewAllClick = {},
+            onMediaTypeSelected = {},
             onSearchClick = {},
             onSettingsClick = {},
         )
