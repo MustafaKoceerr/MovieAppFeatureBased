@@ -8,11 +8,6 @@
     <string name="category_title_top_rated">Mejor Valoradas</string>
     <string name="category_title_upcoming">Próximamente</string>
 
-    <!-- Búsqueda -->
-    <string name="search_placeholder">Buscar películas, series o actores…</string>
-    <string name="search_initial_title">Comenzar Búsqueda</string>
-    <string name="search_initial_description">Descubre películas, series y tus actores favoritos buscando.</string>
-
     <!-- Detalles de Películas -->
     <string name="genres">Géneros</string>
     <string name="overview">Sinopsis</string>
@@ -20,33 +15,16 @@
 
     <!-- Configuración -->
     <string name="settings">Configuración</string>
-    <string name="theme">Tema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_system">Sistema</string>
 
     <!-- Acciones Comunes -->
     <string name="back">Atrás</string>
-    <string name="clear">Limpiar</string>
     <string name="try_again">Intentar de nuevo</string>
-    <string name="retry">Reintentar</string>
 
     <!-- Mensajes de Error -->
-    <string name="error_generic">Ocurrió un error</string>
     <string name="error_loading_more">Error al cargar más contenido.</string>
-    <string name="error_no_internet">Sin conexión a internet</string>
-
-    <!-- Calificación -->
-    <string name="votes_format">(%d votos)</string>
-
-    <!-- Cargando -->
-    <string name="loading">Cargando…</string>
-    <string name="please_wait">Por favor espera…</string>
-    <string name="more_to_come">Más por venir</string>
-    <string name="language_region"><![CDATA[Idioma y Región]]></string>
-    <string name="choose_preferred_language">Elige tu idioma preferido</string>
-    <string name="account_sync"><![CDATA[Cuenta y Sincronización]]></string>
-    <string name="manage_account_preferences">Administra las preferencias de tu cuenta</string>
 
     <!-- Compartir -->
     <string name="share_text_title">¡Echa un vistazo a esta película!</string>
@@ -56,10 +34,7 @@
     <string name="share_text_genres">Géneros</string>
     <string name="share_text_tags">#Películas #Cine</string>
     <string name="error_share_movie">No se pueden compartir los detalles de la película</string>
-    <string name="movie_details">Detalles de la Película</string>
-    <string name="loading_movie_details">Cargando detalles de la película…</string>
 
-    <string name="loading_movies">Cargando películas…</string>
     <string name="navigate_back">Navegar atrás</string>
     <string name="backdrop_description">Imagen de fondo de %1$s</string>
     <string name="poster_description">Póster de %1$s</string>
@@ -76,21 +51,12 @@
 
     <string name="search_placeholder_alt">Buscar películas, series o actores…</string>
     <string name="clear_search">Limpiar Consulta de Búsqueda</string>
-    <string name="go_back">Regresar</string>
-    <string name="soon">Pronto</string>
-    <string name="customize_experience">Personaliza Tu Experiencia</string>
-    <string name="personalize_app">Personaliza la aplicación según tus preferencias</string>
     <string name="app_theme">Tema de la Aplicación</string>
     <string name="language_title">Idioma</string>
-    <string name="theme_light_always">Usar siempre tema claro</string>
-    <string name="theme_dark_always">Usar siempre tema oscuro</string>
-    <string name="theme_follow_system">Seguir configuración del sistema</string>
-    <string name="selected_text">Seleccionado</string>
     <string name="votes">(%1$s votos)</string>
 
     <string name="no_movies_found">No se encontraron películas.</string>
     <string name="scroll_to_top">Ir arriba</string>
-    <string name="account">Cuenta</string>
     <plurals name="movie_runtime_in_minutes">
         <item quantity="one">%d min</item>
         <item quantity="other">%d min</item>

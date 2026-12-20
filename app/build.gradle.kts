@@ -35,8 +35,6 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
         buildConfigField("String", "API_URL", "\"https://api.themoviedb.org/3/\"")
         buildConfigField("String", "API_KEY", "\"$apiKey\"")
     }
@@ -51,8 +49,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-
-            buildConfigField("String", "APP_NAME", "\"Movie App\"")
             buildConfigField("Boolean", "ENABLE_LOGGING", "false")
         }
 
@@ -61,8 +57,6 @@ android {
             versionNameSuffix = "-debug"
             isDebuggable = true
             isMinifyEnabled = false
-
-            buildConfigField("String", "APP_NAME", "\"Movie App Debug\"")
             buildConfigField("Boolean", "ENABLE_LOGGING", "true")
         }
     }

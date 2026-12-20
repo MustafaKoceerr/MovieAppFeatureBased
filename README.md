@@ -1,7 +1,7 @@
 # Movie Discovery App
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-blue.svg)](https://kotlinlang.org)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202025.06.01-green.svg)](https://developer.android.com/jetpack/compose)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.12.00-green.svg)](https://developer.android.com/jetpack/compose)
 
 An Android app for browsing and searching movies from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
 
@@ -45,14 +45,13 @@ I built it as my internship project at enoca in the summer of 2025. It started a
   </tr>
 </table>
 
-More screenshots (settings, auth, error and share screens) are in [`assets/`](assets).
+More screenshots (settings, error and share screens) are in [`assets/`](assets).
 
 ## What it does
 
 - Movies by category: popular, now playing, top rated, upcoming
-- Search for movies, series and actors, with pagination
+- Search for movies, with pagination
 - Home and list screens load from the local cache first and work offline
-- TMDB login through the web approval flow; the session is kept between launches
 - Light, dark and system themes, and in-app language switching that also changes the API language
 - Shimmer placeholders while network data loads
 
@@ -70,7 +69,7 @@ More screenshots (settings, auth, error and share screens) are in [`assets/`](as
 ```
 app/                      Application, MainActivity, NavHost, all features, AppDatabase
   └─ feature/
-       splash/  auth/  home/  list/  details/  search/  settings/
+       home/  list/  details/  search/  settings/
        movies/            (shared by the movie screens: API, DTOs, entities, mappers, models)
 core-data/                Resource/AppException, network, DataStore preferences, Room/Paging base classes
 core-ui/                  Theme, shared Compose components, error UI
@@ -94,7 +93,7 @@ feature/details/
 
 ## Libraries
 
-Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 · Retrofit 2.11.0 · OkHttp 4.12.0 · Paging 3.2.1 · DataStore 1.1.7 · Coroutines 1.9.0 · Coil 3.2.0
+Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · Retrofit 3.0.0 · OkHttp 5.5.1 · Paging 3.5.3 · DataStore 1.3.0 · Coroutines 1.11.0 · Coil 3.7.0
 
 ## Running it
 
@@ -103,7 +102,7 @@ Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 ·
    API_KEY=your_tmdb_api_key
    ```
    Without it the app builds but API calls fail.
-2. Use a JDK between 17 and 23 for Gradle (Gradle 8.11 does not support newer JDKs). Android Studio's bundled JDK works.
+2. Use JDK 17 or newer for Gradle (AGP 9.5.3 needs at least 17; the project builds with JDK 21 and 25). Android Studio's bundled JDK works.
 3. Build and test:
    ```
    ./gradlew assembleDebug
@@ -119,4 +118,4 @@ Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 ·
 
 ## Not done
 
-Profile screen, favorites and ratings for logged-in users, push notifications, and instrumented tests on a real device.
+Profile screen, favorites and ratings, push notifications, and instrumented tests on a real device.

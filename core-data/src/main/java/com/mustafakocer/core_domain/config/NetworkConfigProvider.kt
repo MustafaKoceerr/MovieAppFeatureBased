@@ -15,9 +15,5 @@ interface NetworkConfigProvider {
 
     val apiKey: String
 
-    val userAgent: String
-
-    val isDebug: Boolean
-
     val enableLogging: Boolean
 }

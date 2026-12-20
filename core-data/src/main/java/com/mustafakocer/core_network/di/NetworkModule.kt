@@ -42,7 +42,7 @@ object NetworkModule {
 
     /**
      * Provides an HttpLoggingInterceptor that logs network traffic only in debug builds.
-     * Secrets (api key, session id, request token) are masked before anything is logged.
+     * The API key is masked before anything is logged.
      */
     @Provides
     @Singleton
@@ -50,7 +50,7 @@ object NetworkModule {
         configProvider: NetworkConfigProvider,
     ): HttpLoggingInterceptor {
         return HttpLoggingInterceptor { message -> Log.d(LOG_TAG, message.redactSecrets()) }.apply {
-            level = if (configProvider.isDebug && configProvider.enableLogging) {
+            level = if (configProvider.enableLogging) {
                 HttpLoggingInterceptor.Level.BODY
             } else {
                 HttpLoggingInterceptor.Level.NONE
