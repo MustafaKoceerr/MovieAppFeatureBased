@@ -5,4 +5,7 @@
     <string name="nav_search">Ara</string>
     <string name="my_list_empty_title">Listen henüz boş</string>
     <string name="my_list_empty_description">Kaydettiğin yapımlar burada görünecek.</string>
+    <string name="my_list_tab_watchlist">İzleyeceğim</string>
+    <string name="my_list_tab_watched">İzledim</string>
+    <string name="my_list_tab_empty">Burada henüz bir şey yok.</string>
 </resources>

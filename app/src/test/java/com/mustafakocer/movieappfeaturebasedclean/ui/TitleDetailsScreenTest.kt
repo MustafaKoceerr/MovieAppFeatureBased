@@ -5,6 +5,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,6 +19,8 @@ import com.mustafakocer.core_domain.exception.AppException
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.screen.TitleDetailsScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.TitleDetailsUiState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
 import com.mustafakocer.movieappfeaturebasedclean.testutil.movieDetails
@@ -39,6 +45,7 @@ class TitleDetailsScreenTest {
     private var backClicks = 0
     private var refreshes = 0
     private val sharedTexts = mutableListOf<String>()
+    private val clicks = mutableListOf<String>()
 
     private val movie = movieDetails(id = 1, title = "The Matrix").copy(
         overview = "A hacker discovers the truth about his reality.",
@@ -55,6 +62,10 @@ class TitleDetailsScreenTest {
                     onBackClick = { backClicks++ },
                     onRefresh = { refreshes++ },
                     onShareClick = { sharedTexts += it },
+                    onWatchlistClick = { clicks += "watchlist" },
+                    onWatchedClick = { clicks += "watched" },
+                    onLikeClick = { clicks += "like" },
+                    onDislikeClick = { clicks += "dislike" },
                 )
             }
         }
@@ -197,5 +208,33 @@ class TitleDetailsScreenTest {
         val text = sharedTexts.single()
         assertTrue(text.contains("${composeRule.string(R.string.details_first_aired)}: "))
         assertTrue(!text.contains("2011-04-17"))
+    }
+
+    @Test
+    fun `the actions show what is saved about the title`() {
+        show(TitleDetailsUiState(movie = movie, status = LibraryStatus.WATCHED, reaction = Reaction.LIKED))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_watched)).assertIsSelected()
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_watchlist)).assertIsNotSelected()
+        composeRule.onNodeWithContentDescription(composeRule.string(R.string.details_action_like)).assertIsOn()
+        composeRule.onNodeWithContentDescription(composeRule.string(R.string.details_action_dislike)).assertIsOff()
+    }
+
+    @Test
+    fun `every action is wired, for a show too`() {
+        show(TitleDetailsUiState(movie = tvTitleDetails()))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_watchlist)).performClick()
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_watched)).performClick()
+        composeRule.onNodeWithContentDescription(composeRule.string(R.string.details_action_like)).performClick()
+        composeRule.onNodeWithContentDescription(composeRule.string(R.string.details_action_dislike)).performClick()
+
+        assertEquals(listOf("watchlist", "watched", "like", "dislike"), clicks)
+    }
+
+    @Test
+    fun `there are no actions while no title is loaded`() {
+        show(TitleDetailsUiState(isLoading = true))
+        composeRule.onAllNodesWithText(composeRule.string(R.string.details_action_watchlist)).assertCountEquals(0)
     }
 }

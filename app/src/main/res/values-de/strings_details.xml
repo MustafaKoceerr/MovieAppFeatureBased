@@ -14,4 +14,9 @@
         <item quantity="other">%d Folgen</item>
     </plurals>
     <string name="details_first_aired">Erstausstrahlung</string>
+    <string name="details_action_watchlist">Meine Liste</string>
+    <string name="details_action_watched">Gesehen</string>
+    <string name="details_action_like">Gefällt mir</string>
+    <string name="details_action_dislike">Gefällt mir nicht</string>
+    <string name="details_action_error">Speichern fehlgeschlagen. Prüfe deine Verbindung.</string>
 </resources>

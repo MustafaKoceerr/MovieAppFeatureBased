@@ -14,4 +14,9 @@
         <item quantity="other">%d episodios</item>
     </plurals>
     <string name="details_first_aired">Primera emisión</string>
+    <string name="details_action_watchlist">Mi lista</string>
+    <string name="details_action_watched">Visto</string>
+    <string name="details_action_like">Me gusta</string>
+    <string name="details_action_dislike">No me gusta</string>
+    <string name="details_action_error">No se pudo guardar. Revisa tu conexión.</string>
 </resources>

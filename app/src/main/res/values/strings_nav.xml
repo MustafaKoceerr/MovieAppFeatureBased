@@ -5,4 +5,7 @@
     <string name="nav_search">Search</string>
     <string name="my_list_empty_title">Your list is empty</string>
     <string name="my_list_empty_description">Titles you save will show up here.</string>
+    <string name="my_list_tab_watchlist">Watchlist</string>
+    <string name="my_list_tab_watched">Watched</string>
+    <string name="my_list_tab_empty">Nothing here yet.</string>
 </resources>

@@ -8,7 +8,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.s
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.screen.HomeRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.TitleListRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
-import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.screen.MyListScreen
+import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.screen.MyListRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.screen.SearchRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.screen.SettingsRoute
 import com.mustafakocer.movieappfeaturebasedclean.navigation.HomeScreen
@@ -63,7 +63,7 @@ fun NavGraphBuilder.moviesNavGraph(
         }
 
         composable<MyListDestination> {
-            MyListScreen()
+            MyListRoute(onNavigateToTitleDetails = navigateToDetails)
         }
 
         composable<SettingsScreen> {

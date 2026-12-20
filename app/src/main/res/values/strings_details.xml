@@ -14,4 +14,9 @@
         <item quantity="other">%d episodes</item>
     </plurals>
     <string name="details_first_aired">First aired</string>
+    <string name="details_action_watchlist">My List</string>
+    <string name="details_action_watched">Watched</string>
+    <string name="details_action_like">Like</string>
+    <string name="details_action_dislike">Dislike</string>
+    <string name="details_action_error">Couldn’t save. Check your connection.</string>
 </resources>

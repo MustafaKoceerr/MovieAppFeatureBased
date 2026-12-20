@@ -14,4 +14,9 @@
         <item quantity="other">%d épisodes</item>
     </plurals>
     <string name="details_first_aired">Première diffusion</string>
+    <string name="details_action_watchlist">Ma liste</string>
+    <string name="details_action_watched">Vu</string>
+    <string name="details_action_like">J’aime</string>
+    <string name="details_action_dislike">Je n’aime pas</string>
+    <string name="details_action_error">Échec de l’enregistrement. Vérifie ta connexion.</string>
 </resources>

@@ -18,4 +18,9 @@
         <item quantity="other">%d серии</item>
     </plurals>
     <string name="details_first_aired">Первый выход в эфир</string>
+    <string name="details_action_watchlist">Мой список</string>
+    <string name="details_action_watched">Просмотрено</string>
+    <string name="details_action_like">Нравится</string>
+    <string name="details_action_dislike">Не нравится</string>
+    <string name="details_action_error">Не удалось сохранить. Проверьте подключение.</string>
 </resources>

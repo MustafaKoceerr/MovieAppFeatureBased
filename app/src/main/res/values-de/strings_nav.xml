@@ -5,4 +5,7 @@
     <string name="nav_search">Suchen</string>
     <string name="my_list_empty_title">Deine Liste ist leer</string>
     <string name="my_list_empty_description">Gespeicherte Titel erscheinen hier.</string>
+    <string name="my_list_tab_watchlist">Merkliste</string>
+    <string name="my_list_tab_watched">Gesehen</string>
+    <string name="my_list_tab_empty">Hier ist noch nichts.</string>
 </resources>

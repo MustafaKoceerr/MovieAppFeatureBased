@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,6 +28,14 @@ fun TitleDetailsRoute(
 
     val shareErrorMessage = stringResource(R.string.details_share_error)
     val chooserTitle = stringResource(R.string.details_share_cd)
+    val actionErrorMessage = stringResource(R.string.details_action_error)
+
+    LaunchedEffect(state.actionFailed) {
+        if (state.actionFailed) {
+            snackbarHostState.showSnackbar(message = actionErrorMessage, duration = SnackbarDuration.Short)
+            viewModel.onActionErrorShown()
+        }
+    }
 
     // Sharing is a pure UI action (launching a chooser), so it needs no ViewModel round trip.
     val onShareClick: (String) -> Unit = { content ->
@@ -52,5 +61,9 @@ fun TitleDetailsRoute(
         onBackClick = onNavigateUp,
         onRefresh = viewModel::onRefresh,
         onShareClick = onShareClick,
+        onWatchlistClick = viewModel::onWatchlistClick,
+        onWatchedClick = viewModel::onWatchedClick,
+        onLikeClick = viewModel::onLikeClick,
+        onDislikeClick = viewModel::onDislikeClick,
     )
 }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
+import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleActions
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsContent
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsSkeleton
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleDetailsTopBar
@@ -49,6 +50,10 @@ fun TitleDetailsScreen(
     onBackClick: () -> Unit,
     onRefresh: () -> Unit,
     onShareClick: (String) -> Unit,
+    onWatchlistClick: () -> Unit,
+    onWatchedClick: () -> Unit,
+    onLikeClick: () -> Unit,
+    onDislikeClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     Scaffold(
@@ -75,7 +80,20 @@ fun TitleDetailsScreen(
         ) {
             when {
                 state.isLoading -> TitleDetailsSkeleton()
-                state.movie != null -> TitleDetailsContent(movie = state.movie, isRefreshLoading = state.isRefreshing)
+                state.movie != null -> TitleDetailsContent(
+                    movie = state.movie,
+                    isRefreshLoading = state.isRefreshing,
+                    actions = {
+                        TitleActions(
+                            status = state.status,
+                            reaction = state.reaction,
+                            onWatchlistClick = onWatchlistClick,
+                            onWatchedClick = onWatchedClick,
+                            onLikeClick = onLikeClick,
+                            onDislikeClick = onDislikeClick,
+                        )
+                    },
+                )
                 state.error != null -> ErrorScreen(
                     error = state.error.toErrorInfo(),
                     onRetry = onRefresh
@@ -111,6 +129,10 @@ private fun TitleDetailsScreenPreview() {
             onBackClick = {},
             onRefresh = {},
             onShareClick = {},
+            onWatchlistClick = {},
+            onWatchedClick = {},
+            onLikeClick = {},
+            onDislikeClick = {},
         )
     }
 }
@@ -125,6 +147,10 @@ private fun TitleDetailsScreenLoadingPreview() {
             onBackClick = {},
             onRefresh = {},
             onShareClick = {},
+            onWatchlistClick = {},
+            onWatchedClick = {},
+            onLikeClick = {},
+            onDislikeClick = {},
         )
     }
 }

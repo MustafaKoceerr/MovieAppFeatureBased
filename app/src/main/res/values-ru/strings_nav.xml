@@ -5,4 +5,7 @@
     <string name="nav_search">Поиск</string>
     <string name="my_list_empty_title">Ваш список пуст</string>
     <string name="my_list_empty_description">Сохранённые фильмы и сериалы появятся здесь.</string>
+    <string name="my_list_tab_watchlist">Буду смотреть</string>
+    <string name="my_list_tab_watched">Просмотрено</string>
+    <string name="my_list_tab_empty">Здесь пока ничего нет.</string>
 </resources>

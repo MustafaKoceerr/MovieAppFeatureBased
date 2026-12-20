@@ -1,5 +1,8 @@
 package com.mustafakocer.movieappfeaturebasedclean.testutil
 
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryItem
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
@@ -167,3 +170,23 @@ fun <T> paginatedResponse(
 )
 
 fun <T> httpError(code: Int): Response<T> = Response.error(code, "".toResponseBody(null))
+
+// ---------- Library ----------
+
+fun libraryItem(
+    id: Int = 1,
+    mediaType: MediaType = MediaType.MOVIE,
+    title: String = "Title $id",
+    status: LibraryStatus? = LibraryStatus.WATCHLIST,
+    reaction: Reaction? = null,
+) = LibraryItem(
+    id = id,
+    mediaType = mediaType,
+    title = title,
+    posterUrl = null,
+    releaseYear = "2020",
+    voteAverage = 7.0,
+    status = status,
+    reaction = reaction,
+    updatedAt = 0,
+)

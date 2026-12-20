@@ -14,4 +14,9 @@
         <item quantity="other">%d bölüm</item>
     </plurals>
     <string name="details_first_aired">İlk yayın</string>
+    <string name="details_action_watchlist">Listem</string>
+    <string name="details_action_watched">İzledim</string>
+    <string name="details_action_like">Beğendim</string>
+    <string name="details_action_dislike">Beğenmedim</string>
+    <string name="details_action_error">Kaydedilemedi. Bağlantını kontrol et.</string>
 </resources>

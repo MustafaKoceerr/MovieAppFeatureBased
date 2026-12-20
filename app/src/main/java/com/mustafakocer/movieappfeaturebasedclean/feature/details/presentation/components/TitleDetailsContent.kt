@@ -57,6 +57,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.Ima
 fun TitleDetailsContent(
     movie: TitleDetails,
     isRefreshLoading: Boolean,
+    actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
@@ -90,6 +91,7 @@ fun TitleDetailsContent(
                     seasonCount = movie.seasonCount,
                     episodeCount = movie.episodeCount
                 )
+                actions()
                 if (movie.genres.isNotEmpty()) {
                     MovieGenresSection(genres = movie.genres)
                 }
