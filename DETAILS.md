@@ -39,7 +39,7 @@ This document provides in-depth explanations of the architectural decisions, pat
 - Each ViewModel owns a private `MutableStateFlow<XUiState>` and exposes it as `StateFlow`
 - User actions are ViewModel functions (`onRefresh()`, `onQueryChange()`), not event objects
 - State flows down, actions flow up: the `Route` collects state with `collectAsStateWithLifecycle` and passes it plus callbacks to a stateless `Screen`
-- One-shot events (open browser, restart activity, navigate) are **state fields** that the route consumes in a `LaunchedEffect`; the ViewModel resets them when needed. Unlike a `SharedFlow`, they cannot be lost while nothing is collecting
+- One-shot events (such as applying a new language, which recreates the activity) are **state fields** that the route consumes in a `LaunchedEffect`; the ViewModel resets them when needed. Unlike a `SharedFlow`, they cannot be lost while nothing is collecting
 - Paging flows (`Flow<PagingData>`) are separate ViewModel properties, never part of a state class
 - Pure UI actions (share intent, hiding the keyboard, navigation) are handled in the route and never go through the ViewModel
 

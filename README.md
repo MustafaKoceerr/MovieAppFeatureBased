@@ -58,7 +58,7 @@ More screenshots (settings, error and share screens) are in [`assets/`](assets).
 ## How it is built
 
 - **One ViewModel per screen**, each exposing a single `StateFlow<UiState>`. User actions are plain ViewModel functions.
-- **One-shot events** (navigate, open the browser, restart) are part of the state and consumed by the route, so they can't be lost.
+- **One-shot events** (such as applying a new language, which recreates the activity) are part of the state and consumed by the route, so they can't be lost.
 - **Stateless screens.** A `Route` composable connects the ViewModel and navigation; the `Screen` composable only renders.
 - **Type-safe navigation** with `@Serializable` routes. Screens get navigation lambdas, not a `NavController`.
 - **Offline-first lists.** Room is the source of truth, and a Paging 3 `RemoteMediator` fills it.
