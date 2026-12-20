@@ -45,14 +45,13 @@ I built it as my internship project at enoca in the summer of 2025. It started a
   </tr>
 </table>
 
-More screenshots (settings, auth, error and share screens) are in [`assets/`](assets).
+More screenshots (settings, error and share screens) are in [`assets/`](assets).
 
 ## What it does
 
 - Movies by category: popular, now playing, top rated, upcoming
-- Search for movies, series and actors, with pagination
+- Search for movies, with pagination
 - Home and list screens load from the local cache first and work offline
-- TMDB login through the web approval flow; the session is kept between launches
 - Light, dark and system themes, and in-app language switching that also changes the API language
 - Shimmer placeholders while network data loads
 
@@ -70,7 +69,7 @@ More screenshots (settings, auth, error and share screens) are in [`assets/`](as
 ```
 app/                      Application, MainActivity, NavHost, all features, AppDatabase
   └─ feature/
-       splash/  auth/  home/  list/  details/  search/  settings/
+       home/  list/  details/  search/  settings/
        movies/            (shared by the movie screens: API, DTOs, entities, mappers, models)
 core-data/                Resource/AppException, network, DataStore preferences, Room/Paging base classes
 core-ui/                  Theme, shared Compose components, error UI
@@ -119,4 +118,4 @@ Kotlin 2.1.0 · Jetpack Compose (BOM 2025.06.01) · Hilt 2.56.2 · Room 2.6.1 ·
 
 ## Not done
 
-Profile screen, favorites and ratings for logged-in users, push notifications, and instrumented tests on a real device.
+Profile screen, favorites and ratings, push notifications, and instrumented tests on a real device.

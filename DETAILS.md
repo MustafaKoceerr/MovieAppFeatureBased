@@ -39,7 +39,7 @@ This document provides in-depth explanations of the architectural decisions, pat
 - Each ViewModel owns a private `MutableStateFlow<XUiState>` and exposes it as `StateFlow`
 - User actions are ViewModel functions (`onRefresh()`, `onQueryChange()`), not event objects
 - State flows down, actions flow up: the `Route` collects state with `collectAsStateWithLifecycle` and passes it plus callbacks to a stateless `Screen`
-- One-shot events (open browser, restart activity, navigate after login) are **state fields** that the route consumes in a `LaunchedEffect`; the ViewModel resets them when needed. Unlike a `SharedFlow`, they cannot be lost while nothing is collecting
+- One-shot events (open browser, restart activity, navigate) are **state fields** that the route consumes in a `LaunchedEffect`; the ViewModel resets them when needed. Unlike a `SharedFlow`, they cannot be lost while nothing is collecting
 - Paging flows (`Flow<PagingData>`) are separate ViewModel properties, never part of a state class
 - Pure UI actions (share intent, hiding the keyboard, navigation) are handled in the route and never go through the ViewModel
 
@@ -82,7 +82,7 @@ This document provides in-depth explanations of the architectural decisions, pat
 
 **How is it implemented?**
 - Routes are `@Serializable` objects/data classes in `navigation/` (e.g. `MovieDetailsScreen(movieId)`)
-- Each feature exposes a `NavGraphBuilder` extension (`splashNavGraph`, `moviesNavGraph`, `authNavGraph`); `AppNavHost` composes them
+- Each feature exposes a `NavGraphBuilder` extension (`moviesNavGraph`); `AppNavHost` composes it
 - A `Route` composable takes plain lambdas (`onNavigateToMovieDetails: (Int) -> Unit`), and the nav graph implements them with `navController`
 
 **Best Practices Applied:**
@@ -176,26 +176,7 @@ This document provides in-depth explanations of the architectural decisions, pat
 
 ---
 
-### 9. Persistent Auth & Token Management
-
-**Why persistent login?**
-- Seamless user experience, no repeated logins
-
-**How is it implemented?**
-- The session id is stored in DataStore (app-private storage, not additionally encrypted)
-- On app launch, `SplashViewModel` checks the stored session and routes to Home or Welcome
-
-**Best Practices Applied:**
-- No token in memory only
-- Session id, request token and API key are masked in debug network logs (`redactSecrets`)
-
-**Pitfalls Avoided:**
-- No forced logout on app restart
-- No token leaks
-
----
-
-### 10. File Structure & Naming
+### 9. File Structure & Naming
 
 **Why strict file structure?**
 - Makes codebase easy to navigate and maintain
@@ -316,30 +297,26 @@ data class MovieDetailsScreen(val movieId: Int)
 
 **The nav graph turns navigation into lambdas; the route knows nothing about `NavController`:**
 ```kotlin
-fun NavGraphBuilder.splashNavGraph(navController: NavController) {
-    navigation<SplashFeatureGraph>(startDestination = SplashScreen) {
-        composable<SplashScreen> {
-            SplashRoute(
-                onNavigateToHome = {
-                    navController.navigate(MoviesFeatureGraph) {
-                        popUpTo(SplashFeatureGraph) { inclusive = true }
-                    }
+fun NavGraphBuilder.moviesNavGraph(navController: NavController) {
+    navigation<MoviesFeatureGraph>(startDestination = HomeScreen) {
+        composable<HomeScreen> {
+            HomeRoute(
+                onNavigateToMovieDetails = { movieId ->
+                    navController.navigate(MovieDetailsScreen(movieId))
                 },
-                onNavigateToWelcome = { /* ... */ },
+                // ...
             )
         }
     }
 }
 ```
 
-**AppNavHost composes the graphs:**
+**AppNavHost composes the graph and starts on Home:**
 ```kotlin
 @Composable
 fun AppNavHost(navController: NavHostController, ...) {
-    NavHost(navController = navController, startDestination = startDestination) {
-        splashNavGraph(navController)
+    NavHost(navController = navController, startDestination = MoviesFeatureGraph) {
         moviesNavGraph(navController)
-        authNavGraph(navController)
     }
 }
 ```
@@ -479,17 +456,7 @@ fun ErrorScreen(error: ErrorInfo, onRetry: (() -> Unit)? = null, onNavigateBack:
 
 ---
 
-### 8. Persistent Auth & Token Management
-
-**SessionManager (DataStore):**
-```kotlin
-@Singleton
-class SessionManager @Inject constructor(private val dataStore: DataStore<Preferences>) {
-    val sessionIdFlow: Flow<String?> = dataStore.data.map { it[PreferenceKeys.SESSION_ID] }
-    suspend fun saveSessionId(sessionId: String) { dataStore.edit { it[PreferenceKeys.SESSION_ID] = sessionId } }
-    suspend fun clearSessionId() { dataStore.edit { it.remove(PreferenceKeys.SESSION_ID) } }
-}
-```
+### 8. Language Preference (DataStore)
 
 **LanguageRepository (DataStore):**
 ```kotlin
