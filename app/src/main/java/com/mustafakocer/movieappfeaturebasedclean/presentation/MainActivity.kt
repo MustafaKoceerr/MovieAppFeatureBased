@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
                 // based on the collected theme state.
                 MovieDiscoveryTheme(theme = theme) {
                     // The AppNavHost is the container for the entire application's navigation graph.
-                    // It uses its own default start destination (SplashFeatureGraph).
+                    // It starts at the movies feature graph.
                     AppNavHost(navController = navController)
                 }
             }

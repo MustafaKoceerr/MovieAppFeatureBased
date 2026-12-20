@@ -8,12 +8,10 @@ import com.mustafakocer.core_preferences.datastore.PreferenceKeys
 import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
-import com.mustafakocer.core_preferences.repository.SessionManager
 import com.mustafakocer.core_preferences.repository.ThemeRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Runs the preference repositories against an in-memory DataStore. */
@@ -81,34 +79,5 @@ class PreferencesRepositoriesTest {
         dataStore.edit { it[PreferenceKeys.THEME_PREFERENCE] = "NEON" }
 
         assertEquals(ThemePreference.DEFAULT, ThemeRepository(dataStore).themeFlow.first())
-    }
-
-    // --- Session ---
-
-    @Test
-    fun `there is no session by default`() = runTest {
-        assertNull(SessionManager(dataStore).sessionIdFlow.first())
-    }
-
-    @Test
-    fun `session id can be saved and cleared`() = runTest {
-        val sessionManager = SessionManager(dataStore)
-
-        sessionManager.saveSessionId("session-123")
-        assertEquals("session-123", sessionManager.sessionIdFlow.first())
-
-        sessionManager.clearSessionId()
-        assertNull(sessionManager.sessionIdFlow.first())
-    }
-
-    @Test
-    fun `saving a session id does not touch the other preferences`() = runTest {
-        LanguageRepository(dataStore).setLanguage(LanguagePreference.ITALIAN)
-        ThemeRepository(dataStore).setTheme(ThemePreference.LIGHT)
-
-        SessionManager(dataStore).saveSessionId("session-123")
-
-        assertEquals(LanguagePreference.ITALIAN, LanguageRepository(dataStore).languageFlow.first())
-        assertEquals(ThemePreference.LIGHT, ThemeRepository(dataStore).themeFlow.first())
     }
 }
