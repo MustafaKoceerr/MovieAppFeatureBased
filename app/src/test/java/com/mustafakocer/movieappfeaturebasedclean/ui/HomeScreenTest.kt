@@ -34,7 +34,6 @@ class HomeScreenTest {
     private var refreshes = 0
     private var searchClicks = 0
     private var settingsClicks = 0
-    private var accountClicks = 0
     private val clickedMovies = mutableListOf<Int>()
     private val viewAllCategories = mutableListOf<MovieCategory>()
 
@@ -56,7 +55,6 @@ class HomeScreenTest {
                     onViewAllClick = { viewAllCategories += it },
                     onSearchClick = { searchClicks++ },
                     onSettingsClick = { settingsClicks++ },
-                    onAccountClick = { accountClicks++ },
                 )
             }
         }
@@ -97,11 +95,9 @@ class HomeScreenTest {
 
         composeRule.onNodeWithText(composeRule.string(R.string.search_movies)).performClick()
         composeRule.onNodeWithContentDescription(composeRule.string(R.string.settings)).performClick()
-        composeRule.onNodeWithContentDescription(composeRule.string(R.string.account)).performClick()
 
         assertEquals(1, searchClicks)
         assertEquals(1, settingsClicks)
-        assertEquals(1, accountClicks)
     }
 
     @Test

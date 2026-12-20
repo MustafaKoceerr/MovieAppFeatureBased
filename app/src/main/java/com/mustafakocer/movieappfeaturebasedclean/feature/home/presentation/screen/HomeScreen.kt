@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,7 +48,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
  * @param onViewAllClick Called with the category whose "view all" was tapped.
  * @param onSearchClick Called when the search bar is tapped.
  * @param onSettingsClick Called when the settings icon is tapped.
- * @param onAccountClick Called when the account icon is tapped.
  * @param snackbarHostState The state manager for displaying Snackbars.
  *
  * Architectural Note:
@@ -68,7 +66,6 @@ fun HomeScreen(
     onViewAllClick: (MovieCategory) -> Unit,
     onSearchClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onAccountClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     Scaffold(
@@ -77,15 +74,6 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(
-                        onClick = onAccountClick,
-                        modifier = Modifier.bounceClick()
-                    ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = stringResource(R.string.account)
-                        )
-                    }
                     IconButton(
                         onClick = onSettingsClick,
                         modifier = Modifier.bounceClick()
@@ -213,7 +201,6 @@ private fun HomeScreenContentPreview() {
             onViewAllClick = {},
             onSearchClick = {},
             onSettingsClick = {},
-            onAccountClick = {},
         )
     }
 }
@@ -230,7 +217,6 @@ private fun HomeScreenLoadingPreview() {
             onViewAllClick = {},
             onSearchClick = {},
             onSettingsClick = {},
-            onAccountClick = {},
         )
     }
 }

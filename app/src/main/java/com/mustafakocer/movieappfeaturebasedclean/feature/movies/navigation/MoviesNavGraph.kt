@@ -9,7 +9,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.scre
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.MovieListRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.screen.SearchRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.screen.SettingsRoute
-import com.mustafakocer.movieappfeaturebasedclean.navigation.AccountScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.HomeScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieDetailsScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.MovieListScreen
@@ -39,7 +38,6 @@ fun NavGraphBuilder.moviesNavGraph(
                 onNavigateToMovieList = { navController.navigate(MovieListScreen(it)) },
                 onNavigateToSearch = { navController.navigate(SearchScreen) },
                 onNavigateToSettings = { navController.navigate(SettingsScreen) },
-                onNavigateToAccount = { navController.navigate(AccountScreen) },
             )
         }
 

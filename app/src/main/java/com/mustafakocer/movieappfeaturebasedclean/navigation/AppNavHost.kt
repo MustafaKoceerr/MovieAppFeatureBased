@@ -4,10 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.mustafakocer.movieappfeaturebasedclean.feature.auth.navigation.authNavGraph
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.navigation.moviesNavGraph
-import com.mustafakocer.movieappfeaturebasedclean.feature.splash.navigation.splashNavGraph
-import com.mustafakocer.movieappfeaturebasedclean.navigation.SplashFeatureGraph
 
 /**
  * The main navigation host for the entire application.
@@ -17,17 +14,15 @@ import com.mustafakocer.movieappfeaturebasedclean.navigation.SplashFeatureGraph
  *
  * @param navController The top-level [NavHostController] that manages the navigation state.
  * @param modifier The modifier to be applied to the NavHost container.
- * @param startDestination The route of the initial feature graph to be displayed when the app starts.
  */
 @Composable
 fun AppNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    startDestination: SplashFeatureGraph = SplashFeatureGraph,
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = MoviesFeatureGraph,
         modifier = modifier
     ) {
         // Architectural Decision: The `:app` module is completely decoupled from the internal
@@ -36,16 +31,8 @@ fun AppNavHost(
         // module exposes. This is the core principle of modular navigation, keeping the app-level
         // graph clean and making features plug-and-play.
 
-        // The splash screen feature graph is the entry point of the application.
-        splashNavGraph(navController = navController)
-
-        // The main movies feature graph.
+        // The main movies feature graph, which is also the entry point of the application.
         moviesNavGraph(navController = navController)
-
-        // The authentication feature graph.
-        authNavGraph(
-            navController = navController
-        )
 
         // When a new feature (e.g., `:feature-profile`) is added in the future,
         // its navigation graph would be included here in the same manner.

@@ -14,7 +14,6 @@ fun HomeRoute(
     onNavigateToMovieList: (categoryEndpoint: String) -> Unit,
     onNavigateToSearch: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToAccount: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -28,6 +27,5 @@ fun HomeRoute(
         onViewAllClick = { category -> onNavigateToMovieList(category.apiEndpoint) },
         onSearchClick = onNavigateToSearch,
         onSettingsClick = onNavigateToSettings,
-        onAccountClick = onNavigateToAccount,
     )
 }

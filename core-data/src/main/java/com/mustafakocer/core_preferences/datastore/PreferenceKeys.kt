@@ -19,9 +19,4 @@ object PreferenceKeys {
     val THEME_PREFERENCE = stringPreferencesKey("theme_preference")
 
     val LANGUAGE_PREFERENCE = stringPreferencesKey("language_preference")
-
-    /**
-     * Stores the active user session ID obtained after a successful login.
-     */
-    val SESSION_ID = stringPreferencesKey("session_id")
 }
