@@ -47,15 +47,15 @@
     <string name="search_movies">Rechercher des films…</string>
     <string name="view_all">Voir Tout</string>
     <string name="start_searching">Commencer la recherche</string>
-    <string name="discover_content">Trouvez les films, émissions TV et acteurs favoris que vous voulez regarder et commencez à découvrir.</string>
+    <string name="discover_content">Trouvez les films et séries que vous voulez regarder et commencez à découvrir.</string>
 
-    <string name="search_placeholder_alt">Rechercher des films, séries ou acteurs…</string>
+    <string name="search_placeholder_alt">Rechercher des films ou séries…</string>
     <string name="clear_search">Effacer la requête de recherche</string>
     <string name="app_theme">Thème de l\'Application</string>
     <string name="language_title">Langue</string>
     <string name="votes">(%1$s votes)</string>
 
-    <string name="no_movies_found">Aucun film trouvé.</string>
+    <string name="no_movies_found">Aucun résultat trouvé.</string>
     <string name="scroll_to_top">Aller en haut</string>
 
     <plurals name="movie_runtime_in_minutes">
@@ -65,4 +65,6 @@
     <string name="unknown_title">Titre inconnu</string>
     <string name="no_overview">Aucun résumé disponible</string>
     <string name="unknown_year">Inconnu</string>
+    <string name="media_type_movie">Film</string>
+    <string name="media_type_tv">Série</string>
 </resources>

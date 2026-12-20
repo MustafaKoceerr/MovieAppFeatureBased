@@ -45,14 +45,14 @@
     <string name="search_movies">Filmleri ara…</string>
     <string name="view_all">Hepsini Gör</string>
     <string name="start_searching">Aramaya Başla</string>
-    <string name="discover_content">İzlemek istediğin film, dizi ve favori oyuncuları bul ve keşfetmeye başla.</string>
-    <string name="search_placeholder_alt">Film, dizi veya oyuncu ara…</string>
+    <string name="discover_content">İzlemek istediğin film ve dizileri bul ve keşfetmeye başla.</string>
+    <string name="search_placeholder_alt">Film veya dizi ara…</string>
     <string name="clear_search">Aramayı Temizle</string>
     <string name="app_theme">Uygulama Teması</string>
     <string name="language_title">Dil</string>
     <string name="votes">(%1$s oy)</string>
 
-    <string name="no_movies_found">Film bulunamadı.</string>
+    <string name="no_movies_found">Sonuç bulunamadı.</string>
     <string name="scroll_to_top">Yukarı çık</string>
     <plurals name="movie_runtime_in_minutes">
         <item quantity="one">%d dk</item>
@@ -61,4 +61,6 @@
     <string name="unknown_title">Bilinmeyen başlık</string>
     <string name="no_overview">Özet mevcut değil</string>
     <string name="unknown_year">Bilinmiyor</string>
+    <string name="media_type_movie">Film</string>
+    <string name="media_type_tv">Dizi</string>
 </resources>
