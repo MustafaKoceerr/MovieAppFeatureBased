@@ -3,7 +3,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.list
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.repository.MovieListRepository
-import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.viewmodel.MovieListViewModel
+import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.viewmodel.TitleListViewModel
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleCategory
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleListScreen
@@ -20,7 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 
-class MovieListViewModelTest {
+class TitleListViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -33,7 +33,7 @@ class MovieListViewModelTest {
             flowOf(PagingData.empty<TitleListItem>())
         }
 
-    private fun createViewModel(category: String) = MovieListViewModel(
+    private fun createViewModel(category: String) = TitleListViewModel(
         movieListRepository = repository,
         savedStateHandle = SavedStateHandle(mapOf(TitleListScreen::category.name to category)),
     )

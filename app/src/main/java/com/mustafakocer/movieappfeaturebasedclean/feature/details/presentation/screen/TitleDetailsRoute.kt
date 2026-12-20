@@ -16,7 +16,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.v
 import kotlinx.coroutines.launch
 
 @Composable
-fun MovieDetailsRoute(
+fun TitleDetailsRoute(
     onNavigateUp: () -> Unit,
     viewModel: TitleDetailsViewModel = hiltViewModel(),
 ) {

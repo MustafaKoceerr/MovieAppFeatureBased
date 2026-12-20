@@ -37,17 +37,6 @@ interface MovieApiService {
     // ==================== SEARCH ENDPOINTS ====================
 
     /**
-     * Searches for movies based on a user-provided query.
-     * @param query The search term to look for.
-     * @param page The page number of the search results to fetch.
-     */
-    @GET("search/movie")
-    suspend fun searchMovies(
-        @Query("query") query: String,
-        @Query("page") page: Int = 1,
-    ): Response<PaginatedResponseDto<TitleDto>>
-
-    /**
      * Searches movies, TV shows and people at once; each result carries a `media_type`.
      * @param query The search term to look for.
      * @param page The page number of the search results to fetch.

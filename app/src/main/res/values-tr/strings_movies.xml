@@ -27,22 +27,16 @@
     <string name="error_loading_more">Daha fazla içerik yüklenirken hata oluştu.</string>
 
     <!-- Paylaşım -->
-    <string name="share_text_title">Bu filmi inceleyin!</string>
     <string name="share_text_rating">Puan</string>
     <string name="share_text_release">Vizyon</string>
     <string name="share_text_runtime">Süre</string>
     <string name="share_text_genres">Türler</string>
-    <string name="share_text_tags">#Filmler #Sinema</string>
-    <string name="error_share_movie">Film detayları paylaşılırken hata oluştu</string>
     <string name="navigate_back">Geri dön</string>
     <string name="backdrop_description">%1$s arka plan resmi</string>
     <string name="poster_description">%1$s poster</string>
     <string name="rating">Puan</string>
     <string name="release">Vizyon</string>
     <string name="runtime">Süre</string>
-    <string name="share_movie">Filmi Paylaş</string>
-    <string name="search">Ara</string>
-    <string name="search_movies">Filmleri ara…</string>
     <string name="view_all">Hepsini Gör</string>
     <string name="start_searching">Aramaya Başla</string>
     <string name="discover_content">İzlemek istediğin film ve dizileri bul ve keşfetmeye başla.</string>

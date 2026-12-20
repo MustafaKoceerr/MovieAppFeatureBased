@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_discover">Entdecken</string>
+    <string name="nav_my_list">Meine Liste</string>
+    <string name="nav_search">Suchen</string>
+    <string name="my_list_empty_title">Deine Liste ist leer</string>
+    <string name="my_list_empty_description">Gespeicherte Titel erscheinen hier.</string>
+</resources>

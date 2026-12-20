@@ -28,7 +28,6 @@ fun SearchScreen(
     onQueryChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onSearchSubmitted: () -> Unit,
-    onBackClick: () -> Unit,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
 ) {
     val canSearch = searchQuery.trim().length >= SearchQuery.MIN_LENGTH
@@ -39,7 +38,6 @@ fun SearchScreen(
                 searchQuery = searchQuery,
                 onQueryChange = onQueryChange,
                 onClearSearch = onClearSearch,
-                onNavigateBack = onBackClick,
                 onSearchSubmitted = onSearchSubmitted,
             )
         }
@@ -53,7 +51,8 @@ fun SearchScreen(
                 HandlePagingLoadState(lazyPagingItems = searchResults) {
                     PaginatedMovieList(
                         lazyPagingItems = searchResults,
-                        onTitleClick = onTitleClick
+                        onTitleClick = onTitleClick,
+                        showMediaTypeLabel = true,
                     )
                 }
             } else {

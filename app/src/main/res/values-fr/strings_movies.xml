@@ -27,13 +27,10 @@
     <string name="error_loading_more">Erreur lors du chargement de plus de contenu.</string>
 
     <!-- Partage -->
-    <string name="share_text_title">Découvrez ce film !</string>
     <string name="share_text_rating">Note</string>
     <string name="share_text_release">Sortie</string>
     <string name="share_text_runtime">Durée</string>
     <string name="share_text_genres">Genres</string>
-    <string name="share_text_tags">#Films #Cinéma</string>
-    <string name="error_share_movie">Impossible de partager les détails du film</string>
 
     <string name="navigate_back">Naviguer en arrière</string>
     <string name="backdrop_description">Image de fond de %1$s</string>
@@ -42,9 +39,6 @@
     <string name="rating">Note</string>
     <string name="release">Sortie</string>
     <string name="runtime">Durée</string>
-    <string name="share_movie">Partager le film</string>
-    <string name="search">Rechercher</string>
-    <string name="search_movies">Rechercher des films…</string>
     <string name="view_all">Voir Tout</string>
     <string name="start_searching">Commencer la recherche</string>
     <string name="discover_content">Trouvez les films et séries que vous voulez regarder et commencez à découvrir.</string>

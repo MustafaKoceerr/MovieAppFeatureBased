@@ -3,7 +3,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.12.00-green.svg)](https://developer.android.com/jetpack/compose)
 
-An Android app for browsing and searching movies from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
+An Android app for browsing and searching movies and TV shows from TMDB. Home and list screens work offline: Room is the source of truth and Paging 3 fills it from the network.
 
 I built it as my internship project at enoca in the summer of 2025. It started as an 11-module MVI project. That was too much structure for an app this size, so I rewrote it as plain MVVM with three modules and features separated by package.
 
@@ -49,8 +49,8 @@ More screenshots (settings, error and share screens) are in [`assets/`](assets).
 
 ## What it does
 
-- Movies by category: popular, now playing, top rated, upcoming
-- Search for movies, with pagination
+- Movies and TV shows by category (popular, top rated, now playing, upcoming, on the air)
+- Search for movies and TV shows, with pagination
 - Home and list screens load from the local cache first and work offline
 - Light, dark and system themes, and in-app language switching that also changes the API language
 - Shimmer placeholders while network data loads
@@ -69,8 +69,8 @@ More screenshots (settings, error and share screens) are in [`assets/`](assets).
 ```
 app/                      Application, MainActivity, NavHost, all features, AppDatabase
   └─ feature/
-       home/  list/  details/  search/  settings/
-       movies/            (shared by the movie screens: API, DTOs, entities, mappers, models)
+       home/  list/  details/  search/  settings/  mylist/
+       movies/            (shared by the movie and TV screens: API, DTOs, entities, mappers, models)
 core-data/                Resource/AppException, network, DataStore preferences, Room/Paging base classes
 core-ui/                  Theme, shared Compose components, error UI
 ```
@@ -79,10 +79,10 @@ Inside a feature the code is split by layer only where it helps:
 
 ```
 feature/details/
-  data/repository/        MovieDetailsRepository
+  data/repository/        TitleDetailsRepository
   presentation/
-    screen/               MovieDetailsRoute, MovieDetailsScreen
-    viewmodel/            MovieDetailsViewModel + MovieDetailsUiState
+    screen/               TitleDetailsRoute, TitleDetailsScreen
+    viewmodel/            TitleDetailsViewModel + TitleDetailsUiState
     components/           screen-specific composables
 ```
 

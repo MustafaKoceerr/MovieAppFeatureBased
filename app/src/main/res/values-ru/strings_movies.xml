@@ -27,13 +27,10 @@
     <string name="error_loading_more">Ошибка при загрузке дополнительного контента.</string>
 
     <!-- Поделиться -->
-    <string name="share_text_title">Посмотрите этот фильм!</string>
     <string name="share_text_rating">Рейтинг</string>
     <string name="share_text_release">Дата выхода</string>
     <string name="share_text_runtime">Продолжительность</string>
     <string name="share_text_genres">Жанры</string>
-    <string name="share_text_tags">#Фильмы #Кино</string>
-    <string name="error_share_movie">Не удалось поделиться информацией о фильме</string>
 
     <string name="navigate_back">Вернуться назад</string>
     <string name="backdrop_description">Фон %1$s</string>
@@ -42,9 +39,6 @@
     <string name="rating">Рейтинг</string>
     <string name="release">Дата выхода</string>
     <string name="runtime">Продолжительность</string>
-    <string name="share_movie">Поделиться фильмом</string>
-    <string name="search">Поиск</string>
-    <string name="search_movies">Искать фильмы…</string>
     <string name="view_all">Показать всё</string>
     <string name="start_searching">Начать поиск</string>
     <string name="discover_content">Найдите фильмы и сериалы, которые хотите посмотреть, и начните исследование.</string>

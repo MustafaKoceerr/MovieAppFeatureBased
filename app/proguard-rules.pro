@@ -23,7 +23,7 @@
 # --- Project rules ---
 
 # Retrofit reads a call's response type from the generic signature of the service method
-# (e.g. Response<MovieDto>). R8 full mode removes DTO classes that no code references directly
+# (e.g. Response<TitleDto>). R8 full mode removes DTO classes that no code references directly
 # (when one is only used as a type argument) and rewrites the type argument to
 # Object, so the kotlinx-serialization converter fails at runtime. Keep every DTO; allowobfuscation
 # still lets R8 rename them, the serializers are kept by kotlinx-serialization's own rules.

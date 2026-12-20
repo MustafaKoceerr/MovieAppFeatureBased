@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_discover">Обзор</string>
+    <string name="nav_my_list">Мой список</string>
+    <string name="nav_search">Поиск</string>
+    <string name="my_list_empty_title">Ваш список пуст</string>
+    <string name="my_list_empty_description">Сохранённые фильмы и сериалы появятся здесь.</string>
+</resources>

@@ -50,8 +50,8 @@ class MovieMappersTest {
         val dto = movieDto(id = 3, title = "Heat", releaseDate = "1995-12-15")
 
         val fromDto = dto.toTitleListItem(MediaType.MOVIE)
-        val fromListEntity = dto.toEntity("popular", page = 1, position = 0, language = "en-US").toDomainList()
-        val fromHomeEntity = dto.toHomeMovieEntity("popular", "en-US").toDomainList()
+        val fromListEntity = dto.toEntity("popular", page = 1, position = 0, language = "en-US", mediaType = MediaType.MOVIE).toDomainList()
+        val fromHomeEntity = dto.toHomeMovieEntity("popular", "en-US", MediaType.MOVIE).toDomainList()
 
         assertEquals(fromDto, fromListEntity)
         assertEquals(fromDto, fromHomeEntity)
@@ -76,7 +76,7 @@ class MovieMappersTest {
     @Test
     fun `list entities keep category language page and position`() {
         val entities = listOf(movieDto(1), movieDto(2), movieDto(3))
-            .toEntityList(category = "top_rated", page = 3, pageSize = 20, language = "tr-TR")
+            .toEntityList(category = "top_rated", page = 3, pageSize = 20, language = "tr-TR", mediaType = MediaType.MOVIE)
 
         assertEquals(listOf(40, 41, 42), entities.map { it.position })
         assertEquals(setOf("top_rated"), entities.map { it.category }.toSet())
@@ -87,7 +87,7 @@ class MovieMappersTest {
 
     @Test
     fun `home entities keep category and language`() {
-        val entities = listOf(movieDto(1), movieDto(2)).toHomeMovieEntityList("upcoming", "de-DE")
+        val entities = listOf(movieDto(1), movieDto(2)).toHomeMovieEntityList("upcoming", "de-DE", MediaType.MOVIE)
 
         assertEquals(setOf("upcoming"), entities.map { it.category }.toSet())
         assertEquals(setOf("de-DE"), entities.map { it.language }.toSet())

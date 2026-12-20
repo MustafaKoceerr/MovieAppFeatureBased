@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -102,23 +101,14 @@ fun ErrorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Box(
-                    modifier = Modifier.scale(bounceAnimation)
-                ) {
-                    Icon(
-                        imageVector = error.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(80.dp),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                    Text(
-                        text = error.emoji,
-                        fontSize = 32.sp,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 8.dp, y = 8.dp)
-                    )
-                }
+                Icon(
+                    imageVector = error.icon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(80.dp)
+                        .scale(bounceAnimation),
+                    tint = MaterialTheme.colorScheme.error
+                )
 
                 Spacer(modifier = Modifier.height(8.dp))
 

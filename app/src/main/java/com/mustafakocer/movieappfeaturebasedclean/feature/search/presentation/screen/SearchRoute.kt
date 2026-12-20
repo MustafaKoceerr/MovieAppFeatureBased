@@ -13,7 +13,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.vi
 @Composable
 fun SearchRoute(
     onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
-    onNavigateUp: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
@@ -30,7 +29,6 @@ fun SearchRoute(
             keyboardController?.hide()
             focusManager.clearFocus()
         },
-        onBackClick = onNavigateUp,
         onTitleClick = onNavigateToTitleDetails,
     )
 }

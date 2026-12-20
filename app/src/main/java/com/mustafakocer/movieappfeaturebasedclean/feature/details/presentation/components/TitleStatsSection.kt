@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.formattedRating
 
 /**
@@ -31,6 +32,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
  *
  * @param voteAverage The movie's average vote score.
  * @param releaseDate The movie's release date string.
+ * @param mediaType Decides the label of the date card (release vs. first aired).
  * @param runtime The movie's runtime in minutes.
  *
  * Architectural Note:
@@ -42,6 +44,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.util.for
 fun TitleStatsSection(
     voteAverage: Double,
     releaseDate: String,
+    mediaType: MediaType,
     runtime: Int,
     seasonCount: Int? = null,
     episodeCount: Int? = null,
@@ -59,8 +62,10 @@ fun TitleStatsSection(
         )
         TitleStatItem(
             icon = Icons.Default.DateRange,
-            label = stringResource(R.string.release),
-            value = releaseDate,
+            label = stringResource(
+                if (mediaType == MediaType.TV) R.string.details_first_aired else R.string.release
+            ),
+            value = formattedReleaseDate(releaseDate),
             modifier = Modifier.weight(1f)
         )
         if (runtime > 0) {

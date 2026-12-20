@@ -13,7 +13,6 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.m
 fun HomeRoute(
     onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
     onNavigateToTitleList: (category: String) -> Unit,
-    onNavigateToSearch: () -> Unit,
     onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -27,7 +26,6 @@ fun HomeRoute(
         onTitleClick = onNavigateToTitleDetails,
         onViewAllClick = { category -> onNavigateToTitleList(category.name) },
         onMediaTypeSelected = viewModel::onMediaTypeSelected,
-        onSearchClick = onNavigateToSearch,
         onSettingsClick = onNavigateToSettings,
     )
 }

@@ -13,4 +13,5 @@
         <item quantity="one">%d episodio</item>
         <item quantity="other">%d episodi</item>
     </plurals>
+    <string name="details_first_aired">Prima messa in onda</string>
 </resources>

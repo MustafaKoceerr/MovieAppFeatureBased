@@ -28,7 +28,9 @@ fun formatShareContent(movie: TitleDetails): String {
         else R.string.details_share_title_movie
     )
     val textRating = stringResource(R.string.share_text_rating)
-    val textRelease = stringResource(R.string.share_text_release)
+    val textRelease = stringResource(
+        if (movie.mediaType == MediaType.TV) R.string.details_first_aired else R.string.share_text_release
+    )
     val textRuntime = stringResource(R.string.share_text_runtime)
     val textGenres = stringResource(R.string.share_text_genres)
     val textTags = stringResource(R.string.details_share_tags)
@@ -40,7 +42,7 @@ fun formatShareContent(movie: TitleDetails): String {
             append("\"${movie.tagline}\"\n\n")
         }
         append("⭐ $textRating: ${movie.voteAverage.formattedRating}/10\n")
-        append("📅 $textRelease: ${movie.releaseDate}\n")
+        append("📅 $textRelease: ${formattedReleaseDate(movie.releaseDate)}\n")
         movie.runtimeMinutes?.let { runtime ->
             val formattedRuntime = LocalContext.current.resources.getQuantityString(
                 R.plurals.movie_runtime_in_minutes,
