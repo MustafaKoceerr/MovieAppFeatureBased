@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ThumbDown
@@ -13,6 +14,8 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -39,6 +42,8 @@ fun TitleActions(
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
     modifier: Modifier = Modifier,
+    episodesLabel: String? = null,
+    onEpisodesClick: () -> Unit = {},
 ) {
     FlowRow(
         modifier = modifier,
@@ -69,6 +74,19 @@ fun TitleActions(
             Icon(
                 imageVector = if (reaction == Reaction.DISLIKED) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
                 contentDescription = stringResource(R.string.details_action_dislike),
+            )
+        }
+        if (episodesLabel != null) {
+            AssistChip(
+                onClick = onEpisodesClick,
+                label = { Text(episodesLabel) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.List,
+                        contentDescription = null,
+                        modifier = Modifier.size(AssistChipDefaults.IconSize),
+                    )
+                },
             )
         }
     }

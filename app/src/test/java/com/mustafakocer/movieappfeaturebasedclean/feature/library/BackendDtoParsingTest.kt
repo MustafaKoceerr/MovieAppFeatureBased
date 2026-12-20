@@ -1,9 +1,14 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.library
 
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.ProgressDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodeDto
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -78,6 +83,29 @@ class BackendDtoParsingTest {
         assertEquals(
             """{"status":null,"reaction":null}""",
             json.encodeToString(TitleStateDto(status = null, reaction = null))
+        )
+    }
+
+    @Test
+    fun `the episodes answer and the progress of its item are parsed`() {
+        val result = json.decodeFromString<EpisodesResultDto>(
+            """
+            { "item": { "id": 1396, "mediaType": "tv", "title": "Breaking Bad", "status": null, "reaction": null,
+                        "updatedAt": 1766230000000,
+                        "progress": { "watchedEpisodes": 12, "totalEpisodes": 62, "nextSeason": 2, "nextEpisode": 6,
+                                      "lastWatchedAt": 1766229000000 } },
+              "watched": [ { "season": 1, "episode": 1, "watchedAt": 1766200000000 } ] }
+            """
+        )
+        assertEquals(ProgressDto(12, 62, 2, 6, 1766229000000), result.item.progress)
+        assertEquals(listOf(WatchedEpisodeDto(1, 1, 1766200000000)), result.watched)
+    }
+
+    @Test
+    fun `the episode changes request is written as the contract shows`() {
+        assertEquals(
+            """{"changes":[{"season":2,"episode":5,"watched":true}]}""",
+            json.encodeToString(EpisodeChangesDto(listOf(EpisodeChangeDto(2, 5, true))))
         )
     }
 }

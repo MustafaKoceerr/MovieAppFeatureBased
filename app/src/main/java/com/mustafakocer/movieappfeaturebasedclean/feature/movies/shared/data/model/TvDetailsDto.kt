@@ -35,4 +35,6 @@ data class TvDetailsDto(
     val numberOfEpisodes: Int? = null,
     @SerialName("episode_run_time")
     val episodeRunTime: List<Int>? = null,
+    @SerialName("seasons")
+    val seasons: List<SeasonDto>? = null,
 )

@@ -19,4 +19,6 @@
     <string name="details_action_like">J’aime</string>
     <string name="details_action_dislike">Je n’aime pas</string>
     <string name="details_action_error">Échec de l’enregistrement. Vérifie ta connexion.</string>
+    <string name="details_action_episodes">Épisodes</string>
+    <string name="details_action_episodes_progress">Épisodes · %1$d/%2$d</string>
 </resources>

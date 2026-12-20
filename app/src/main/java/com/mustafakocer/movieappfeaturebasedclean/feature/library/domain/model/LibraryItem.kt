@@ -33,4 +33,15 @@ data class LibraryItem(
     val status: LibraryStatus?,
     val reaction: Reaction?,
     val updatedAt: Long,
+    val progress: Progress? = null,
 )
+
+/** How far the user is in a show. The next episode is null when everything is watched. */
+data class Progress(
+    val watchedEpisodes: Int,
+    val totalEpisodes: Int,
+    val nextSeason: Int?,
+    val nextEpisode: Int?,
+)
+
+data class EpisodeKey(val season: Int, val episode: Int)

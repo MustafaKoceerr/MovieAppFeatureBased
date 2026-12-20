@@ -1,7 +1,11 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.library
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake.FakeBackendApi
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.ProgressDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodeDto
 import java.io.File
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -137,5 +141,101 @@ class FakeBackendApiTest {
         assertNotEquals(old, new)
         assertEquals(emptyList<Any>(), api.getLibrary(new, "en-US").items)
         assertHttp(401) { api.getLibrary(old, "en-US") }
+    }
+
+    private fun changes(watched: Boolean, vararg episodes: Pair<Int, Int>) =
+        EpisodeChangesDto(episodes.map { EpisodeChangeDto(it.first, it.second, watched) })
+
+    @Test
+    fun `marking an episode takes the show off the watchlist and reports progress`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+        api.putTitleState(auth, "tv", 100, "en-US", TitleStateDto("watchlist", "liked"))
+        clock = 5_000L
+
+        val result = api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 1))
+
+        assertNull(result.item.status)
+        assertEquals("liked", result.item.reaction)
+        assertEquals(ProgressDto(1, 5, 1, 2, 5_000L), result.item.progress)
+        assertEquals(listOf(WatchedEpisodeDto(1, 1, 5_000L)), result.watched)
+        assertEquals(result.watched, api.getWatchedEpisodes(auth, 100).watched)
+        assertEquals(result.item, api.getLibrary(auth, "en-US").items?.single())
+    }
+
+    @Test
+    fun `the next episode skips to the next season and specials never count`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+
+        val result = api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 2, 1 to 1))
+
+        assertEquals(2, result.item.progress?.nextSeason)
+        assertEquals(1, result.item.progress?.nextEpisode)
+        assertEquals(5, result.item.progress?.totalEpisodes)
+        assertEquals(listOf(1 to 1, 1 to 2), result.watched?.map { it.season to it.episode })
+    }
+
+    @Test
+    fun `watching every episode marks the show watched, unmarking one undoes that`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+
+        val done = api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 1, 1 to 2, 2 to 1, 2 to 2, 2 to 3))
+        assertEquals("watched", done.item.status)
+        assertNull(done.item.progress?.nextSeason)
+        assertNull(done.item.progress?.nextEpisode)
+
+        val undone = api.putEpisodes(auth, 100, "en-US", changes(false, 2 to 2))
+        assertNull(undone.item.status)
+        assertEquals(2 to 2, undone.item.progress?.let { it.nextSeason to it.nextEpisode })
+    }
+
+    @Test
+    fun `marking a show watched by hand does not mark its episodes`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+
+        val item = api.putTitleState(auth, "tv", 100, "en-US", TitleStateDto("watched", null))
+
+        assertNull(item.progress)
+        assertEquals(emptyList<Any>(), api.getWatchedEpisodes(auth, 100).watched)
+    }
+
+    @Test
+    fun `changing the status keeps the watched episodes`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+        api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 1))
+
+        val item = api.putTitleState(auth, "tv", 100, "en-US", TitleStateDto(null, "liked"))
+
+        assertEquals(1, item.progress?.watchedEpisodes)
+    }
+
+    @Test
+    fun `a show with no state and no watched episode is not stored`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+        api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 1))
+
+        val result = api.putEpisodes(auth, 100, "en-US", changes(false, 1 to 1))
+
+        assertNull(result.item.progress)
+        assertEquals(emptyList<Any>(), api.getLibrary(auth, "en-US").items)
+    }
+
+    @Test
+    fun `specials and episodes that do not exist are a 400, an unknown show a 404`() = runTest {
+        val api = newApi()
+        val auth = api.signIn()
+
+        assertHttp(400) { api.putEpisodes(auth, 100, "en-US", changes(true, 0 to 1)) }
+        assertHttp(400) { api.putEpisodes(auth, 100, "en-US", changes(true, 1 to 3)) }
+        assertHttp(400) { api.putEpisodes(auth, 100, "en-US", changes(true, 3 to 1)) }
+        assertHttp(404) { api.putEpisodes(auth, UNKNOWN_ID, "en-US", changes(true, 1 to 1)) }
+        assertHttp(401) { api.putEpisodes("Bearer nope", 100, "en-US", changes(true, 1 to 1)) }
+
+        assertEquals(emptyList<Any>(), api.getLibrary(auth, "en-US").items)
     }
 }

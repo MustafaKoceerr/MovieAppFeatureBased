@@ -8,4 +8,5 @@
     <string name="my_list_tab_watchlist">İzleyeceğim</string>
     <string name="my_list_tab_watched">İzledim</string>
     <string name="my_list_tab_empty">Burada henüz bir şey yok.</string>
+    <string name="my_list_tab_watching">İzliyorum</string>
 </resources>

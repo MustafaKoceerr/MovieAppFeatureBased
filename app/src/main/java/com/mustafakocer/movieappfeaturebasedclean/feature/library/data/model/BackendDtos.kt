@@ -32,6 +32,7 @@ data class LibraryItemDto(
     val status: String? = null,
     val reaction: String? = null,
     val updatedAt: Long? = null,
+    val progress: ProgressDto? = null,
 )
 
 /** Request body of PUT library. No defaults on purpose: both keys are always sent, also as null. */
@@ -39,4 +40,43 @@ data class LibraryItemDto(
 data class TitleStateDto(
     val status: String?,
     val reaction: String?,
+)
+
+@Serializable
+data class ProgressDto(
+    val watchedEpisodes: Int? = null,
+    val totalEpisodes: Int? = null,
+    val nextSeason: Int? = null,
+    val nextEpisode: Int? = null,
+    val lastWatchedAt: Long? = null,
+)
+
+@Serializable
+data class WatchedEpisodeDto(
+    val season: Int,
+    val episode: Int,
+    val watchedAt: Long? = null,
+)
+
+@Serializable
+data class WatchedEpisodesDto(
+    val watched: List<WatchedEpisodeDto>? = null,
+)
+
+@Serializable
+data class EpisodeChangeDto(
+    val season: Int,
+    val episode: Int,
+    val watched: Boolean,
+)
+
+@Serializable
+data class EpisodeChangesDto(
+    val changes: List<EpisodeChangeDto>,
+)
+
+@Serializable
+data class EpisodesResultDto(
+    val item: LibraryItemDto,
+    val watched: List<WatchedEpisodeDto>? = null,
 )

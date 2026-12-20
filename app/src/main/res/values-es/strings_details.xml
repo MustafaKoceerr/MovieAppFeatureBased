@@ -19,4 +19,6 @@
     <string name="details_action_like">Me gusta</string>
     <string name="details_action_dislike">No me gusta</string>
     <string name="details_action_error">No se pudo guardar. Revisa tu conexión.</string>
+    <string name="details_action_episodes">Episodios</string>
+    <string name="details_action_episodes_progress">Episodios · %1$d/%2$d</string>
 </resources>

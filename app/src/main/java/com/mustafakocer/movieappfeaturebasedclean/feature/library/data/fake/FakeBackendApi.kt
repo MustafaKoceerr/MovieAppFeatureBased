@@ -1,14 +1,21 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api.BackendApi
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.ProgressDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.UserDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.api.MovieApiService
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.mapper.toDomainSeasons
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import java.io.File
 import java.util.UUID
@@ -39,19 +46,32 @@ class FakeBackendApi(
 ) : BackendApi {
 
     @Serializable
+    private data class StoredEpisode(val season: Int, val episode: Int, val watchedAt: Long)
+
+    @Serializable
     private data class StoredTitle(
         val id: Int,
         val mediaType: String,
         val status: String? = null,
         val reaction: String? = null,
         val updatedAt: Long = 0,
-    )
+        val episodes: List<StoredEpisode> = emptyList(),
+    ) {
+        val isStored: Boolean get() = status != null || reaction != null || episodes.isNotEmpty()
+    }
 
     @Serializable
     private data class State(
         val token: String? = null,
         val titles: List<StoredTitle> = emptyList(),
-    )
+    ) {
+        fun find(id: Int, mediaType: String) = titles.find { it.id == id && it.mediaType == mediaType }
+
+        fun with(title: StoredTitle): State {
+            val others = titles.filterNot { it.id == title.id && it.mediaType == title.mediaType }
+            return copy(titles = if (title.isStored) others + title else others)
+        }
+    }
 
     private val mutex = Mutex()
     private var cached: State? = null
@@ -75,50 +95,99 @@ class FakeBackendApi(
         language: String,
         state: TitleStateDto,
     ): LibraryItemDto {
-        mutex.withLock { authorized(authorization) }
+        val existing = mutex.withLock { authorized(authorization).find(id, mediaType) }
         if (MediaType.fromApi(mediaType) == null ||
             (state.status != null && LibraryStatus.fromApi(state.status) == null) ||
             (state.reaction != null && Reaction.fromApi(state.reaction) == null)
         ) {
             throw httpError(400)
         }
-        val title = StoredTitle(id, mediaType, state.status, state.reaction, now())
+        val title = (existing ?: StoredTitle(id, mediaType))
+            .copy(status = state.status, reaction = state.reaction, updatedAt = now())
         val described = describe(title) // 404 for a title TMDB does not know, before anything is stored
-        mutex.withLock {
-            val current = authorized(authorization)
-            val others = current.titles.filterNot { it.id == id && it.mediaType == mediaType }
-            val stored = title.status != null || title.reaction != null
-            save(current.copy(titles = if (stored) others + title else others))
-        }
+        mutex.withLock { save(authorized(authorization).with(title)) }
         return described
     }
 
-    private suspend fun describe(title: StoredTitle): LibraryItemDto {
-        val item = LibraryItemDto(
-            id = title.id,
-            mediaType = title.mediaType,
-            status = title.status,
-            reaction = title.reaction,
-            updatedAt = title.updatedAt,
-        )
-        return if (title.mediaType == MediaType.TV.apiPath) {
-            val show = catalog.getTvDetails(title.id).bodyOrThrow()
-            item.copy(
-                title = show.name,
-                posterPath = show.posterPath,
-                releaseYear = show.firstAirDate.orEmpty().take(4),
-                voteAverage = show.voteAverage,
-            )
+    override suspend fun getWatchedEpisodes(authorization: String, showId: Int): WatchedEpisodesDto {
+        val show = mutex.withLock { authorized(authorization).find(showId, TV) }
+        return WatchedEpisodesDto(watched = show?.episodes.orEmpty().toDto())
+    }
+
+    override suspend fun putEpisodes(
+        authorization: String,
+        showId: Int,
+        language: String,
+        changes: EpisodeChangesDto,
+    ): EpisodesResultDto {
+        val existing = mutex.withLock { authorized(authorization).find(showId, TV) }
+        val details = catalog.getTvDetails(showId).bodyOrThrow()
+        val episodeCounts = details.seasons.toDomainSeasons().associate { it.seasonNumber to it.episodeCount }
+        if (changes.changes.any { it.episode !in 1..(episodeCounts[it.season] ?: 0) }) throw httpError(400)
+
+        val time = now()
+        val episodes = (existing?.episodes.orEmpty()).associateBy { it.season to it.episode }.toMutableMap()
+        for (change in changes.changes) {
+            val key = change.season to change.episode
+            if (!change.watched) episodes.remove(key)
+            else if (key !in episodes) episodes[key] = StoredEpisode(change.season, change.episode, time)
+        }
+        // The status rules of section 4.1 of the contract.
+        var status = existing?.status
+        if (changes.changes.any { it.watched } && status == LibraryStatus.WATCHLIST.apiValue) status = null
+        if (changes.changes.any { !it.watched } && status == LibraryStatus.WATCHED.apiValue) status = null
+        if (episodes.isNotEmpty() && episodes.size == episodeCounts.values.sum()) status = LibraryStatus.WATCHED.apiValue
+
+        val title = (existing ?: StoredTitle(showId, TV))
+            .copy(status = status, updatedAt = time, episodes = episodes.values.toList())
+        mutex.withLock { save(authorized(authorization).with(title)) }
+        return EpisodesResultDto(item = title.describedAs(details), watched = title.episodes.toDto())
+    }
+
+    private suspend fun describe(title: StoredTitle): LibraryItemDto =
+        if (title.mediaType == TV) {
+            title.describedAs(catalog.getTvDetails(title.id).bodyOrThrow())
         } else {
             val movie = catalog.getMovieDetails(title.id).bodyOrThrow()
-            item.copy(
+            title.toItem().copy(
                 title = movie.title,
                 posterPath = movie.posterPath,
                 releaseYear = movie.releaseDate.orEmpty().take(4),
                 voteAverage = movie.voteAverage,
             )
         }
+
+    private fun StoredTitle.describedAs(show: TvDetailsDto): LibraryItemDto {
+        val watched = episodes.map { it.season to it.episode }.toSet()
+        val seasons = show.seasons.toDomainSeasons()
+        val next = seasons.asSequence()
+            .flatMap { season -> (1..season.episodeCount).asSequence().map { season.seasonNumber to it } }
+            .firstOrNull { it !in watched }
+        return toItem().copy(
+            title = show.name,
+            posterPath = show.posterPath,
+            releaseYear = show.firstAirDate.orEmpty().take(4),
+            voteAverage = show.voteAverage,
+            progress = if (episodes.isEmpty()) null else ProgressDto(
+                watchedEpisodes = episodes.size,
+                totalEpisodes = seasons.sumOf { it.episodeCount },
+                nextSeason = next?.first,
+                nextEpisode = next?.second,
+                lastWatchedAt = episodes.maxOf { it.watchedAt },
+            ),
+        )
     }
+
+    private fun StoredTitle.toItem() = LibraryItemDto(
+        id = id,
+        mediaType = mediaType,
+        status = status,
+        reaction = reaction,
+        updatedAt = updatedAt,
+    )
+
+    private fun List<StoredEpisode>.toDto() =
+        sortedWith(compareBy({ it.season }, { it.episode })).map { WatchedEpisodeDto(it.season, it.episode, it.watchedAt) }
 
     /** Must be called with [mutex] held. */
     private suspend fun authorized(authorization: String): State {
@@ -140,4 +209,8 @@ class FakeBackendApi(
         (if (isSuccessful) body() else null) ?: throw HttpException(this)
 
     private fun httpError(code: Int) = HttpException(Response.error<Any>(code, "".toResponseBody(null)))
+
+    private companion object {
+        val TV = MediaType.TV.apiPath
+    }
 }

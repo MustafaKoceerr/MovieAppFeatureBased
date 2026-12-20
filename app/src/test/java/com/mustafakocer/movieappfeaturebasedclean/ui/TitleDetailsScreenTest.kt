@@ -20,6 +20,7 @@ import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.screen.TitleDetailsScreen
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.viewmodel.TitleDetailsUiState
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
@@ -66,6 +67,7 @@ class TitleDetailsScreenTest {
                     onWatchedClick = { clicks += "watched" },
                     onLikeClick = { clicks += "like" },
                     onDislikeClick = { clicks += "dislike" },
+                    onEpisodesClick = { clicks += "episodes" },
                 )
             }
         }
@@ -236,5 +238,26 @@ class TitleDetailsScreenTest {
     fun `there are no actions while no title is loaded`() {
         show(TitleDetailsUiState(isLoading = true))
         composeRule.onAllNodesWithText(composeRule.string(R.string.details_action_watchlist)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a show has an episodes button that shows the progress, a movie has none`() {
+        show(TitleDetailsUiState(movie = tvTitleDetails(), progress = Progress(12, 62, 2, 6)))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_episodes_progress, 12, 62)).performClick()
+
+        assertEquals(listOf("episodes"), clicks)
+    }
+
+    @Test
+    fun `a show without watched episodes has a plain episodes button and a movie has none`() {
+        show(TitleDetailsUiState(movie = tvTitleDetails()))
+        composeRule.onNodeWithText(composeRule.string(R.string.details_action_episodes)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a movie has no episodes button`() {
+        show(TitleDetailsUiState(movie = movie))
+        composeRule.onAllNodesWithText(composeRule.string(R.string.details_action_episodes)).assertCountEquals(0)
     }
 }

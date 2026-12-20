@@ -23,10 +23,12 @@ class MyListViewModelTest {
 
     private val watchlist = MutableStateFlow<List<LibraryItem>>(emptyList())
     private val watched = MutableStateFlow<List<LibraryItem>>(emptyList())
+    private val watching = MutableStateFlow<List<LibraryItem>>(emptyList())
     private var refreshes = 0
     private var refreshFailure: AppException? = null
     private val repository: LibraryRepository = Mockito.mock(LibraryRepository::class.java) { invocation ->
         when (invocation.method.name) {
+            "observeContinueWatching" -> watching
             "observeByStatus" ->
                 if (invocation.getArgument<LibraryStatus>(0) == LibraryStatus.WATCHLIST) watchlist else watched
             "refresh" -> {
@@ -48,6 +50,9 @@ class MyListViewModelTest {
 
             watched.value = listOf(libraryItem(2, status = LibraryStatus.WATCHED))
             assertEquals(listOf(2), awaitItem().watched.map { it.id })
+
+            watching.value = listOf(libraryItem(3, status = null))
+            assertEquals(listOf(3), awaitItem().watching.map { it.id })
         }
     }
 

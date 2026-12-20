@@ -8,6 +8,7 @@ import com.mustafakocer.core_database.pagination.RemoteKey
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.data.local.dao.HomeMovieDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.dao.LibraryDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.entity.LibraryTitleEntity
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.local.entity.WatchedEpisodeEntity
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.data.local.dao.MovieListDao
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.converter.MovieConverters
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.local.entity.HomeMovieEntity
@@ -18,7 +19,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.loc
  */
 internal object DatabaseConstants {
     const val DATABASE_NAME = "movie_app_database.db"
-    const val DATABASE_VERSION = 5
+    const val DATABASE_VERSION = 6
 }
 
 /**
@@ -47,6 +48,7 @@ internal object DatabaseConstants {
         MovieListEntity::class,
         HomeMovieEntity::class,
         LibraryTitleEntity::class,
+        WatchedEpisodeEntity::class,
 
         // Entities from other future features would be added here...
     ],

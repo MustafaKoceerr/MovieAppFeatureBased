@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TitleDetailsRoute(
     onNavigateUp: () -> Unit,
+    onNavigateToEpisodes: (showId: Int) -> Unit,
     viewModel: TitleDetailsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -65,5 +66,6 @@ fun TitleDetailsRoute(
         onWatchedClick = viewModel::onWatchedClick,
         onLikeClick = viewModel::onLikeClick,
         onDislikeClick = viewModel::onDislikeClick,
+        onEpisodesClick = { state.movie?.let { onNavigateToEpisodes(it.id) } },
     )
 }

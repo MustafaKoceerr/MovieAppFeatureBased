@@ -35,7 +35,8 @@ data class TitleDetails(
     val seasonCount: Int?,
     val episodeCount: Int?,
     val tagline: String,
-    val genres: List<Genre>
+    val genres: List<Genre>,
+    val seasons: List<Season> = emptyList(),
 ) {
 
     val hasTagline: Boolean

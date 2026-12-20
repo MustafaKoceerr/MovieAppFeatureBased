@@ -2,6 +2,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.ap
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.PaginatedResponseDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.SeasonDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
 import retrofit2.Response
@@ -66,4 +67,10 @@ interface MovieApiService {
     suspend fun getTvDetails(
         @Path("tv_id") tvId: Int,
     ): Response<TvDetailsDto>
+
+    @GET("tv/{tv_id}/season/{season_number}")
+    suspend fun getTvSeason(
+        @Path("tv_id") tvId: Int,
+        @Path("season_number") seasonNumber: Int,
+    ): Response<SeasonDetailsDto>
 }

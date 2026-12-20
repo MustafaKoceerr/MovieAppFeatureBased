@@ -9,13 +9,18 @@ import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.movieappfeaturebasedclean.data.database.AppDatabase
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api.BackendApi
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake.FakeBackendApi
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangeDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.BackendSession
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.LibraryRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.EpisodeKey
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.testutil.InMemoryPreferencesDataStore
@@ -69,6 +74,19 @@ class LibraryRepositoryTest {
         ): LibraryItemDto {
             failure?.let { throw it }
             return delegate.putTitleState(authorization, mediaType, id, language, state)
+        }
+
+        override suspend fun getWatchedEpisodes(authorization: String, showId: Int) =
+            delegate.getWatchedEpisodes(authorization, showId)
+
+        override suspend fun putEpisodes(
+            authorization: String,
+            showId: Int,
+            language: String,
+            changes: EpisodeChangesDto,
+        ): EpisodesResultDto {
+            failure?.let { throw it }
+            return delegate.putEpisodes(authorization, showId, language, changes)
         }
     }
 
@@ -234,5 +252,89 @@ class LibraryRepositoryTest {
             assertTrue(e is AppException.Api.NotFound)
         }
         assertNull(repository.observeItem(UNKNOWN_ID, MediaType.MOVIE).first())
+    }
+
+    private val all = listOf(EpisodeKey(1, 1), EpisodeKey(1, 2), EpisodeKey(2, 1), EpisodeKey(2, 2), EpisodeKey(2, 3))
+
+    @Test
+    fun `watching an episode starts the show and tells what is next`() = runBlocking {
+        repository.setStatus(100, MediaType.TV, LibraryStatus.WATCHLIST)
+
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1), EpisodeKey(1, 2)), watched = true)
+
+        val show = repository.observeItem(100, MediaType.TV).first()!!
+        assertNull(show.status)
+        assertEquals(Progress(watchedEpisodes = 2, totalEpisodes = 5, nextSeason = 2, nextEpisode = 1), show.progress)
+        assertEquals(setOf(EpisodeKey(1, 1), EpisodeKey(1, 2)), repository.observeWatchedEpisodes(100).first())
+        assertEquals(listOf(100), repository.observeContinueWatching().first().map { it.id })
+        assertEquals(emptyList<Int>(), titlesWith(LibraryStatus.WATCHLIST))
+    }
+
+    @Test
+    fun `finishing a show moves it from continue watching to watched, unmarking brings it back`() = runBlocking {
+        repository.setEpisodesWatched(100, all, watched = true)
+
+        assertEquals(listOf(100), titlesWith(LibraryStatus.WATCHED))
+        assertEquals(emptyList<Int>(), repository.observeContinueWatching().first().map { it.id })
+
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(2, 3)), watched = false)
+
+        assertEquals(emptyList<Int>(), titlesWith(LibraryStatus.WATCHED))
+        assertEquals(listOf(100), repository.observeContinueWatching().first().map { it.id })
+        assertEquals(EpisodeKey(2, 3), repository.observeItem(100, MediaType.TV).first()!!.progress!!.let { EpisodeKey(it.nextSeason!!, it.nextEpisode!!) })
+    }
+
+    @Test
+    fun `unmarking the only watched episode of an unsaved show removes the show`() = runBlocking {
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1)), watched = true)
+
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1)), watched = false)
+
+        assertNull(repository.observeItem(100, MediaType.TV).first())
+        assertEquals(emptySet<EpisodeKey>(), repository.observeWatchedEpisodes(100).first())
+    }
+
+    @Test
+    fun `the most recently watched show is first in continue watching`() = runBlocking {
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1)), watched = true)
+        clock = 2_000L
+        repository.setEpisodesWatched(200, listOf(EpisodeKey(1, 1)), watched = true)
+
+        assertEquals(listOf(200, 100), repository.observeContinueWatching().first().map { it.id })
+    }
+
+    @Test
+    fun `refreshing brings the episodes watched on another device`() = runBlocking {
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1)), watched = true)
+        val auth = "Bearer ${json.decodeFromString<SessionDto>(File(folder.root, "server.json").readText()).token}"
+        api.delegate.putEpisodes(auth, 100, "en-US", EpisodeChangesDto(listOf(EpisodeChangeDto(1, 2, true))))
+
+        repository.refreshEpisodes(100)
+        repository.refresh()
+
+        assertEquals(setOf(EpisodeKey(1, 1), EpisodeKey(1, 2)), repository.observeWatchedEpisodes(100).first())
+        assertEquals(2, repository.observeItem(100, MediaType.TV).first()!!.progress!!.watchedEpisodes)
+    }
+
+    @Test
+    fun `removing a show from the server also drops its episodes on refresh`() = runBlocking {
+        repository.setEpisodesWatched(100, listOf(EpisodeKey(1, 1)), watched = true)
+        val auth = "Bearer ${json.decodeFromString<SessionDto>(File(folder.root, "server.json").readText()).token}"
+        api.delegate.putEpisodes(auth, 100, "en-US", EpisodeChangesDto(listOf(EpisodeChangeDto(1, 1, false))))
+
+        repository.refresh()
+
+        assertEquals(emptySet<EpisodeKey>(), repository.observeWatchedEpisodes(100).first())
+    }
+
+    @Test
+    fun `an episode that does not exist is rejected and nothing changes`() = runBlocking {
+        try {
+            repository.setEpisodesWatched(100, listOf(EpisodeKey(0, 1)), watched = true)
+            fail("Expected an AppException")
+        } catch (e: AppException) {
+            assertTrue(e is AppException.Unknown)
+        }
+        assertNull(repository.observeItem(100, MediaType.TV).first())
     }
 }

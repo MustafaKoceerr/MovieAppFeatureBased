@@ -8,4 +8,5 @@
     <string name="my_list_tab_watchlist">Da vedere</string>
     <string name="my_list_tab_watched">Visti</string>
     <string name="my_list_tab_empty">Ancora niente qui.</string>
+    <string name="my_list_tab_watching">In corso</string>
 </resources>

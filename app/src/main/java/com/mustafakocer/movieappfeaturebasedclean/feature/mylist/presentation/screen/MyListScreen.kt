@@ -22,7 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,30 +45,35 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.vi
 fun MyListScreen(
     state: MyListUiState,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
+    onShowClick: (showId: Int) -> Unit,
 ) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = listOf(
+        R.string.my_list_tab_watching to state.watching,
+        R.string.my_list_tab_watchlist to state.watchlist,
+        R.string.my_list_tab_watched to state.watched,
+    )
+    // Until the user picks a tab, the first list that has something in it is shown.
+    var pickedTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    val selectedTab = pickedTab ?: tabs.indexOfFirst { it.second.isNotEmpty() }.coerceAtLeast(0)
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_my_list)) }) }
     ) { paddingValues ->
-        if (state.watchlist.isEmpty() && state.watched.isEmpty()) {
+        if (tabs.all { it.second.isEmpty() }) {
             EmptyLibrary(modifier = Modifier.fillMaxSize().padding(paddingValues))
             return@Scaffold
         }
         Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
             PrimaryTabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text(stringResource(R.string.my_list_tab_watchlist)) },
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text(stringResource(R.string.my_list_tab_watched)) },
-                )
+                tabs.forEachIndexed { index, (label, _) ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { pickedTab = index },
+                        text = { Text(stringResource(label)) },
+                    )
+                }
             }
-            val titles = if (selectedTab == 0) state.watchlist else state.watched
+            val titles = tabs[selectedTab].second
             if (titles.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
@@ -80,7 +85,13 @@ fun MyListScreen(
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(titles, key = { "${it.mediaType.name}_${it.id}" }) { title ->
-                        LibraryRow(title = title, onClick = { onTitleClick(title.id, title.mediaType) })
+                        LibraryRow(
+                            title = title,
+                            onClick = {
+                                // A show in progress opens where the user continues: its episodes.
+                                if (selectedTab == 0) onShowClick(title.id) else onTitleClick(title.id, title.mediaType)
+                            },
+                        )
                     }
                 }
             }
@@ -106,7 +117,15 @@ private fun LibraryRow(title: LibraryItem, onClick: () -> Unit) {
             )
         },
         supportingContent = {
-            Text(if (title.releaseYear.isBlank()) type else "${title.releaseYear} · $type")
+            val next = title.progress?.takeIf { it.nextSeason != null && it.nextEpisode != null }
+            Text(
+                when {
+                    next != null -> stringResource(R.string.episode_code, next.nextSeason!!, next.nextEpisode!!) +
+                        " · ${next.watchedEpisodes}/${next.totalEpisodes}"
+                    title.releaseYear.isBlank() -> type
+                    else -> "${title.releaseYear} · $type"
+                }
+            )
         },
     )
 }
@@ -141,5 +160,5 @@ private fun EmptyLibrary(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun MyListScreenPreview() {
-    MovieDiscoveryTheme { MyListScreen(state = MyListUiState(), onTitleClick = { _, _ -> }) }
+    MovieDiscoveryTheme { MyListScreen(state = MyListUiState(), onTitleClick = { _, _ -> }, onShowClick = {}) }
 }

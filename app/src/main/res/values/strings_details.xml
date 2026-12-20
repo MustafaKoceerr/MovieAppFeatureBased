@@ -19,4 +19,6 @@
     <string name="details_action_like">Like</string>
     <string name="details_action_dislike">Dislike</string>
     <string name="details_action_error">Couldn’t save. Check your connection.</string>
+    <string name="details_action_episodes">Episodes</string>
+    <string name="details_action_episodes_progress">Episodes · %1$d/%2$d</string>
 </resources>

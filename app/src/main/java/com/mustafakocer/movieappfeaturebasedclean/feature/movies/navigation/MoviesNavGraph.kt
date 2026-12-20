@@ -8,11 +8,13 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.s
 import com.mustafakocer.movieappfeaturebasedclean.feature.home.presentation.screen.HomeRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.list.presentation.screen.TitleListRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
+import com.mustafakocer.movieappfeaturebasedclean.feature.episodes.presentation.screen.EpisodesRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.screen.MyListRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.search.presentation.screen.SearchRoute
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.screen.SettingsRoute
 import com.mustafakocer.movieappfeaturebasedclean.navigation.HomeScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.MoviesFeatureGraph
+import com.mustafakocer.movieappfeaturebasedclean.navigation.EpisodesScreen as EpisodesDestination
 import com.mustafakocer.movieappfeaturebasedclean.navigation.MyListScreen as MyListDestination
 import com.mustafakocer.movieappfeaturebasedclean.navigation.SearchScreen
 import com.mustafakocer.movieappfeaturebasedclean.navigation.SettingsScreen
@@ -35,6 +37,8 @@ fun NavGraphBuilder.moviesNavGraph(
         navController.navigate(TitleDetailsScreen(id = id, mediaType = mediaType.name))
     }
 
+    val navigateToEpisodes: (Int) -> Unit = { showId -> navController.navigate(EpisodesDestination(showId)) }
+
     navigation<MoviesFeatureGraph>(
         startDestination = HomeScreen,
     ) {
@@ -55,7 +59,13 @@ fun NavGraphBuilder.moviesNavGraph(
         }
 
         composable<TitleDetailsScreen> {
-            TitleDetailsRoute(onNavigateUp = { navController.navigateUp() })
+            TitleDetailsRoute(
+                onNavigateUp = { navController.navigateUp() },
+                onNavigateToEpisodes = navigateToEpisodes,
+            )
+        }
+        composable<EpisodesDestination> {
+            EpisodesRoute(onNavigateUp = { navController.navigateUp() })
         }
 
         composable<SearchScreen> {
@@ -63,7 +73,10 @@ fun NavGraphBuilder.moviesNavGraph(
         }
 
         composable<MyListDestination> {
-            MyListRoute(onNavigateToTitleDetails = navigateToDetails)
+            MyListRoute(
+                onNavigateToTitleDetails = navigateToDetails,
+                onNavigateToEpisodes = navigateToEpisodes,
+            )
         }
 
         composable<SettingsScreen> {

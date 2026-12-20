@@ -1,9 +1,12 @@
 package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api
 
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.TitleStateDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.WatchedEpisodesDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -35,4 +38,18 @@ interface BackendApi {
         @Query("language") language: String,
         @Body state: TitleStateDto,
     ): LibraryItemDto
+
+    @GET("v1/library/tv/{id}/episodes")
+    suspend fun getWatchedEpisodes(
+        @Header("Authorization") authorization: String,
+        @Path("id") showId: Int,
+    ): WatchedEpisodesDto
+
+    @PUT("v1/library/tv/{id}/episodes")
+    suspend fun putEpisodes(
+        @Header("Authorization") authorization: String,
+        @Path("id") showId: Int,
+        @Query("language") language: String,
+        @Body changes: EpisodeChangesDto,
+    ): EpisodesResultDto
 }

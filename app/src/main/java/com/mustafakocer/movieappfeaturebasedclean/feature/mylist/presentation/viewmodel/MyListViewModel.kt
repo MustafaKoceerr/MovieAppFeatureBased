@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class MyListUiState(
+    val watching: List<LibraryItem> = emptyList(),
     val watchlist: List<LibraryItem> = emptyList(),
     val watched: List<LibraryItem> = emptyList(),
 )
@@ -25,6 +26,7 @@ class MyListViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<MyListUiState> = combine(
+        libraryRepository.observeContinueWatching(),
         libraryRepository.observeByStatus(LibraryStatus.WATCHLIST),
         libraryRepository.observeByStatus(LibraryStatus.WATCHED),
         ::MyListUiState,

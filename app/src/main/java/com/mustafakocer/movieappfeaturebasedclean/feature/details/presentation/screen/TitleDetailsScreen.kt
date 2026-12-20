@@ -15,6 +15,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.core_ui.component.error.ErrorScreen
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.presentation.components.TitleActions
@@ -54,6 +56,7 @@ fun TitleDetailsScreen(
     onWatchedClick: () -> Unit,
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
+    onEpisodesClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     Scaffold(
@@ -91,6 +94,8 @@ fun TitleDetailsScreen(
                             onWatchedClick = onWatchedClick,
                             onLikeClick = onLikeClick,
                             onDislikeClick = onDislikeClick,
+                            episodesLabel = episodesLabel(state),
+                            onEpisodesClick = onEpisodesClick,
                         )
                     },
                 )
@@ -101,6 +106,18 @@ fun TitleDetailsScreen(
             }
         }
     }
+}
+
+/** Shows only: "Episodes", with the progress once an episode is watched. */
+@Composable
+private fun episodesLabel(state: TitleDetailsUiState): String? = when {
+    state.movie?.mediaType != MediaType.TV -> null
+    state.progress == null -> stringResource(R.string.details_action_episodes)
+    else -> stringResource(
+        R.string.details_action_episodes_progress,
+        state.progress.watchedEpisodes,
+        state.progress.totalEpisodes,
+    )
 }
 
 @Preview(showBackground = true)
@@ -133,6 +150,7 @@ private fun TitleDetailsScreenPreview() {
             onWatchedClick = {},
             onLikeClick = {},
             onDislikeClick = {},
+            onEpisodesClick = {},
         )
     }
 }
@@ -151,6 +169,7 @@ private fun TitleDetailsScreenLoadingPreview() {
             onWatchedClick = {},
             onLikeClick = {},
             onDislikeClick = {},
+            onEpisodesClick = {},
         )
     }
 }

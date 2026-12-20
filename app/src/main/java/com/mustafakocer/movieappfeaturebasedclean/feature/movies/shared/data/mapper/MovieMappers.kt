@@ -7,7 +7,11 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.loc
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.GenreDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.MovieDetailsDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TitleDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.SeasonDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.SeasonDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.data.model.TvDetailsDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Episode
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Season
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.Genre
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
@@ -131,7 +135,8 @@ fun TvDetailsDto.toDomain(): TitleDetails {
         seasonCount = numberOfSeasons,
         episodeCount = numberOfEpisodes,
         tagline = tagline?.takeIf { it.isNotBlank() } ?: "",
-        genres = genres.toDomainGenres()
+        genres = genres.toDomainGenres(),
+        seasons = seasons.toDomainSeasons()
     )
 }
 
@@ -294,3 +299,23 @@ fun List<TitleDto>.toHomeMovieEntityList(
 ): List<HomeMovieEntity> {
     return this.map { it.toHomeMovieEntity(category, language, mediaType) }
 }
+
+/** Regular seasons in order. Specials (season 0) and seasons without episodes are left out. */
+fun List<SeasonDto>?.toDomainSeasons(): List<Season> = orEmpty()
+    .mapNotNull { dto ->
+        val number = dto.seasonNumber ?: return@mapNotNull null
+        val episodes = dto.episodeCount ?: 0
+        if (number < 1 || episodes < 1) null else Season(number, dto.name.orEmpty(), episodes)
+    }
+    .sortedBy { it.seasonNumber }
+
+fun SeasonDetailsDto.toDomainEpisodes(): List<Episode> = episodes.orEmpty()
+    .mapNotNull { dto ->
+        Episode(
+            seasonNumber = dto.seasonNumber ?: return@mapNotNull null,
+            episodeNumber = dto.episodeNumber ?: return@mapNotNull null,
+            name = dto.name.orEmpty(),
+            airDate = dto.airDate.orEmpty(),
+        )
+    }
+    .sortedBy { it.episodeNumber }

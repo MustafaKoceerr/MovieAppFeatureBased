@@ -14,4 +14,16 @@ data class LibraryTitleEntity(
     val status: String?,
     val reaction: String?,
     val updatedAt: Long,
+    val watchedEpisodes: Int? = null,
+    val totalEpisodes: Int? = null,
+    val nextSeason: Int? = null,
+    val nextEpisode: Int? = null,
+    val lastWatchedAt: Long? = null,
+)
+
+@Entity(tableName = "watched_episodes", primaryKeys = ["showId", "season", "episode"])
+data class WatchedEpisodeEntity(
+    val showId: Int,
+    val season: Int,
+    val episode: Int,
 )

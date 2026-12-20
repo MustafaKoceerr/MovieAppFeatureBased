@@ -8,4 +8,5 @@
     <string name="my_list_tab_watchlist">Merkliste</string>
     <string name="my_list_tab_watched">Gesehen</string>
     <string name="my_list_tab_empty">Hier ist noch nichts.</string>
+    <string name="my_list_tab_watching">Läuft</string>
 </resources>

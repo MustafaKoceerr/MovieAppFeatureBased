@@ -8,6 +8,7 @@ import com.mustafakocer.core_domain.util.Resource
 import com.mustafakocer.movieappfeaturebasedclean.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.LibraryRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.LibraryStatus
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Progress
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Reaction
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.TitleDetails
@@ -30,6 +31,7 @@ data class TitleDetailsUiState(
     val error: AppException? = null,
     val status: LibraryStatus? = null,
     val reaction: Reaction? = null,
+    val progress: Progress? = null,
     val actionFailed: Boolean = false,
 )
 
@@ -53,7 +55,7 @@ class TitleDetailsViewModel @Inject constructor(
     init {
         loadDetails(isRefresh = false)
         libraryRepository.observeItem(id, mediaType)
-            .onEach { item -> _uiState.update { it.copy(status = item?.status, reaction = item?.reaction) } }
+            .onEach { item -> _uiState.update { it.copy(status = item?.status, reaction = item?.reaction, progress = item?.progress) } }
             .launchIn(viewModelScope)
     }
 

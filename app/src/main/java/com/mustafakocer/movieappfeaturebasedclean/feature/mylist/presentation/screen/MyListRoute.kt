@@ -10,8 +10,9 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.mylist.presentation.vi
 @Composable
 fun MyListRoute(
     onNavigateToTitleDetails: (id: Int, mediaType: MediaType) -> Unit,
+    onNavigateToEpisodes: (showId: Int) -> Unit,
     viewModel: MyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    MyListScreen(state = state, onTitleClick = onNavigateToTitleDetails)
+    MyListScreen(state = state, onTitleClick = onNavigateToTitleDetails, onShowClick = onNavigateToEpisodes)
 }

@@ -44,6 +44,9 @@ data class TitleDetailsScreen(val id: Int, val mediaType: String)
  * Represents the type-safe route for the Search tab.
  */
 @Serializable
+data class EpisodesScreen(val showId: Int)
+
+@Serializable
 object SearchScreen
 
 /**

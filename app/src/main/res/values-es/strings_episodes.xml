@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="episodes_next_label">Siguiente episodio</string>
+    <string name="episode_code">T%1$d · E%2$d</string>
+    <string name="episodes_mark_watched">Marcar como visto</string>
+    <string name="episodes_all_watched">Has visto todos los episodios.</string>
+    <string name="episodes_season">Temporada %1$d</string>
+    <string name="episodes_mark_season">Marcar todos</string>
+    <string name="episodes_unmark_season">Desmarcar todos</string>
+</resources>
