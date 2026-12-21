@@ -2,7 +2,7 @@
 
 ## Architectural Decisions & Rationale
 
-This document provides in-depth explanations of the architectural decisions, patterns, and best practices implemented in the Movie Discovery App. All statements are based on actual code and project structure.
+This document provides in-depth explanations of the architectural decisions, patterns, and best practices implemented in the MovieCompass. All statements are based on actual code and project structure.
 
 ---
 

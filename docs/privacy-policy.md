@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**App:** Movie Discovery App (Android)
+**App:** MovieCompass (Android)
 **Last updated:** 21 December 2026
 **Contact:** `[CONTACT EMAIL — fill in before publishing]`
 

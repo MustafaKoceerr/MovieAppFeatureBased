@@ -24,7 +24,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MovieAppFeatureBasedClean"
+rootProject.name = "MovieCompass"
 include(":app")
 include(":core-ui")
 include(":core-data")

@@ -27,4 +27,4 @@
 # (when one is only used as a type argument) and rewrites the type argument to
 # Object, so the kotlinx-serialization converter fails at runtime. Keep every DTO; allowobfuscation
 # still lets R8 rename them, the serializers are kept by kotlinx-serialization's own rules.
--keep,allowobfuscation class com.mustafakocer.movieappfeaturebasedclean.feature.**.data.model.**
+-keep,allowobfuscation class com.mustafakoceerr.moviecompass.feature.**.data.model.**
