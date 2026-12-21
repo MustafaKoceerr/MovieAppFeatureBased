@@ -75,7 +75,7 @@ Your library is kept until you delete it.
 - **In the app:** Settings → **Delete my data**. This deletes the account and everything stored
   for it on our server at once, and clears the copies on your device. It cannot be undone.
 - **Without the app, if you signed in with Google:** open the account deletion page of our server
-  (`https://<server>/account/delete` — `[fill in the address before publishing]`), sign in with
+  (<https://moviecompass-api.mustafakoceerr.com/account/delete>), sign in with
   the same Google account and confirm. The account and everything stored for it is deleted at once.
 - **Without the app, if you never signed in:** write to the contact address above. An anonymous
   account can only be found while the app is still installed; if it is not, the token is gone and

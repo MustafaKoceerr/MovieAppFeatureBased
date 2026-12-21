@@ -68,13 +68,13 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
    backend, which keeps lists on the device only; do not publish in that state, because the privacy
    policy and the Settings text describe the server.
 2. **Privacy policy.**
-   - The contact address in `docs/privacy-policy.md` is set (kocerlabs@gmail.com); the address of the
-     account deletion page in its section 4 still has to be filled in once the server has a domain.
+   - The contact address in `docs/privacy-policy.md` is set (kocerlabs@gmail.com) and so is the address of the
+     account deletion page in its section 4.
    - It is linked from the app as the file on GitHub (`PRIVACY_POLICY_URL` in
      `feature/settings/presentation/screen/SettingsRoute.kt`). That works for Play as long as the
      repository stays public. If you host it on your own domain, change that constant.
    - Enter the same URL in Play Console → App content → Privacy policy.
-3. **Web page for data deletion.** Play asks for a URL: give `https://<server>/account/delete`.
+3. **Web page for data deletion.** Play asks for a URL: give `https://moviecompass-api.mustafakoceerr.com/account/delete`.
    The backend serves it; it deletes the account after Google sign-in and tells users who never
    signed in to use "Settings → Delete my data". Put the same address in `docs/privacy-policy.md`
    (section 4).
@@ -104,7 +104,7 @@ The code is in the app and the backend; it stays hidden until two values exist.
    server as `GOOGLE_CLIENT_ID=…`. The Android client id is not used in code; Google only needs it
    to exist.
 3. Try it on a device: Settings → Account → Sign in with Google, then reinstall the app and sign in
-   again; the lists must come back. Also open `https://<server>/account/delete` in a browser and
+   again; the lists must come back. Also open `https://moviecompass-api.mustafakoceerr.com/account/delete` in a browser and
    delete a test account. The app flow was run on an emulator with the debug build on
    21 December 2026; the release build (its own Android client and SHA-1) and the web page (needs
    the server's address under "Authorized JavaScript origins" of the web client) were not.
