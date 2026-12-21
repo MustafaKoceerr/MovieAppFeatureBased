@@ -85,8 +85,14 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
 5. **App identity.** The name is "MovieCompass" and the application id is
    `com.mustafakoceerr.moviecompass` (debug builds add `.debug`). The id cannot be changed after
    the first upload. Use it when creating the Android OAuth client (section 5).
-6. **Signing and versions.** Create an upload key, enrol in Play App Signing, and raise
-   `versionCode` for every upload. No signing config is committed, on purpose.
+6. **Signing and versions.** Create an upload key once and keep a copy of the file and its
+   passwords somewhere safe:
+   `keytool -genkeypair -v -keystore ~/keys/moviecompass-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`.
+   Then add four lines to `local.properties` (not committed): `RELEASE_STORE_FILE` (absolute path),
+   `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. `./gradlew :app:bundleRelease`
+   then writes the signed bundle to `app/build/outputs/bundle/release/app-release.aab`; without
+   those lines the release build stays unsigned. Enrol in Play App Signing and raise `versionCode`
+   for every upload.
 7. **Testing track.** New personal developer accounts must run a closed test with at least 12
    testers for 14 days before production access can be requested.
 

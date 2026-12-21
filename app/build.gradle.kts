@@ -23,6 +23,11 @@ if (backendUrl.isEmpty() && apiKey.isEmpty()) {
     logger.warn("local.properties içinde BACKEND_URL de API_KEY de yok; TMDB istekleri başarısız olacak.")
 }
 val googleWebClientId = localProperty("GOOGLE_WEB_CLIENT_ID")
+// The upload key for Google Play. Optional: without these four lines the release build stays unsigned.
+val releaseStoreFile = localProperty("RELEASE_STORE_FILE")
+val releaseStorePassword = localProperty("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = localProperty("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = localProperty("RELEASE_KEY_PASSWORD")
 
 plugins {
     alias(libs.plugins.android.application)
@@ -53,8 +58,20 @@ android {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
+    signingConfigs {
+        if (releaseStoreFile.isNotEmpty()) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
