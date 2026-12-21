@@ -1,8 +1,11 @@
 # Google Play release notes
 
 What is already handled in the app for Google Play's policies, the answers to give in Play Console,
-and what still has to be done outside the code. Store listing content (name, description,
-screenshots, graphics) is not covered here.
+and what still has to be done outside the code. The store listing texts (name, description) are
+not covered here. The graphics are in `fastlane/metadata/android/en-US/images/`: the 512 px icon,
+the feature graphic and six screenshots each for phone, 7-inch and 10-inch tablets. They are
+generated from the raw emulator captures by `fastlane/design/make_store.py` (the icon by
+`make_icon.py` and `render_icon.sh`); `preview.html` in that folder shows them all.
 
 ## 1. Already in the app
 
