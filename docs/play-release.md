@@ -41,11 +41,14 @@ Data types:
 | Personal info → **Email address** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
 | Personal info → **Name** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
 | App activity → **Other actions** (watchlist, watched, likes, watched episodes) | Yes | No | No | Required | App functionality, Personalization |
+| App activity → **In-app search history** (the text typed in Search) | Yes | No | Yes | Required | App functionality |
 
 Note on search: the text typed in Search goes to our server, which passes it to TMDB without the
 user's IP address or account and does not store it; the backend's request log leaves query strings
-out. It is therefore not declared. Check that the reverse proxy in front of the server does not
-write query strings to an access log either.
+out. Play counts data that leaves the device as collected even when it is only processed in
+memory, so declare it as collected and **processed ephemerally**, not shared (what reaches TMDB
+cannot be tied to a person). Check that the reverse proxy in front of the server does not write
+query strings to an access log either.
 
 Not collected: address, phone, location, contacts, photos, files, financial info,
 health, messages, device or advertising IDs, crash logs, diagnostics.
