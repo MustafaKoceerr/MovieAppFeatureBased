@@ -83,6 +83,9 @@ Your library is kept until you delete it.
   account can only be found while the app is still installed; if it is not, the token is gone and
   so is the only link between you and the stored lists.
 
+After a deletion, a copy of the account remains only in our database backups for up to 7 days and
+is then gone as well.
+
 Uninstalling the app removes everything on the device. It does not delete the account on the
 server; use **Delete my data** first if you want that removed too.
 
