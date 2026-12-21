@@ -38,13 +38,11 @@ Data types:
 | Personal info → **Email address** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
 | Personal info → **Name** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
 | App activity → **Other actions** (watchlist, watched, likes, watched episodes) | Yes | No | No | Required | App functionality, Personalization |
-| App activity → **In-app search history** | see note | see note | — | — | — |
 
-Note on search: the text typed in Search is sent to TMDB to get results and is not stored by the
-app or the backend. While the app calls TMDB directly this is data leaving the device to a third
-party; the cautious answer is to declare **In-app search history** as *shared*, purpose *App
-functionality*. Once the TMDB proxy of the contract (section 7) is in place and the proxy does not
-log queries, this row can be dropped.
+Note on search: the text typed in Search goes to our server, which passes it to TMDB without the
+user's IP address or account and does not store it; the backend's request log leaves query strings
+out. It is therefore not declared. Check that the reverse proxy in front of the server does not
+write query strings to an access log either.
 
 Not collected: address, phone, location, contacts, photos, files, financial info,
 health, messages, device or advertising IDs, crash logs, diagnostics.
@@ -80,8 +78,8 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
    (section 4).
 4. **TMDB.**
    - The free API key is for non-commercial use. Ads or paid features need a commercial agreement.
-   - The key is compiled into the APK today. The TMDB proxy (contract section 7) removes it; doing
-     that before the first public release is recommended.
+   - No TMDB key is compiled into a build that has `BACKEND_URL`; the server's proxy holds it. The
+     key that was in earlier builds should be replaced on the server and revoked at TMDB.
    - TMDB asks that their logo be used for attribution where practical. The Settings text is the
      required wording; adding the logo is optional.
 5. **App identity.** The name is "MovieCompass" and the application id is

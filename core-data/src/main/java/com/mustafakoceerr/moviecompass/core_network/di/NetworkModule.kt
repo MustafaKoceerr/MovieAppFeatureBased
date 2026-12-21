@@ -10,11 +10,13 @@ import com.mustafakoceerr.moviecompass.core_network.interceptor.LanguageIntercep
 import com.mustafakoceerr.moviecompass.core_network.util.redactSecrets
 import dagger.Module
 import dagger.Provides
+import dagger.multibindings.Multibinds
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -23,6 +25,14 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 private const val LOG_TAG = "OkHttp"
+
+/** Interceptors the app adds to the TMDB client, e.g. the session token of the backend's proxy. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class NetworkExtensionsModule {
+    @Multibinds
+    abstract fun extraInterceptors(): Set<@JvmSuppressWildcards Interceptor>
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -42,7 +52,7 @@ object NetworkModule {
 
     /**
      * Provides an HttpLoggingInterceptor that logs network traffic only in debug builds.
-     * The API key is masked before anything is logged.
+     * The API key and the session token are masked before anything is logged.
      */
     @Provides
     @Singleton
@@ -50,6 +60,7 @@ object NetworkModule {
         configProvider: NetworkConfigProvider,
     ): HttpLoggingInterceptor {
         return HttpLoggingInterceptor { message -> Log.d(LOG_TAG, message.redactSecrets()) }.apply {
+            redactHeader("Authorization")
             level = if (configProvider.enableLogging) {
                 HttpLoggingInterceptor.Level.BODY
             } else {
@@ -76,6 +87,7 @@ object NetworkModule {
         loggingInterceptor: HttpLoggingInterceptor,
         apiKeyInterceptor: ApiKeyInterceptor,
         languageInterceptor: LanguageInterceptor,
+        extraInterceptors: Set<@JvmSuppressWildcards Interceptor>,
         cache: Cache,
     ): OkHttpClient {
         return OkHttpClient.Builder()
@@ -85,6 +97,7 @@ object NetworkModule {
             .writeTimeout(NetworkConfig.WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .addInterceptor(apiKeyInterceptor)
             .addInterceptor(languageInterceptor)
+            .apply { extraInterceptors.forEach(::addInterceptor) }
             .addInterceptor(loggingInterceptor)
             .build()
     }

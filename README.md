@@ -105,8 +105,8 @@ Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · 
 
 ## Running it
 
-1. Get a TMDB API key and add a line `API_KEY=your_tmdb_api_key` to `local.properties` (not committed). Without it the app builds but API calls fail.
-   The app runs against an in-app fake backend while there is no `BACKEND_URL` line in `local.properties`. Set it to a server that follows [`docs/api-contract.md`](docs/api-contract.md) to use a real one (`BACKEND_URL=http://10.0.2.2:3000/` reaches a server on your machine from the emulator; plain http works in debug builds only). Google sign-in also needs `GOOGLE_WEB_CLIENT_ID=<web OAuth client id>`, the same value as the server's `GOOGLE_CLIENT_ID`; without it the account section is hidden.
+1. Without a server: get a TMDB API key and add a line `API_KEY=your_tmdb_api_key` to `local.properties` (not committed). The app then calls TMDB directly and keeps your lists in an in-app fake backend.
+   With a server: add `BACKEND_URL=...` instead. TMDB is then reached through the server's proxy and no TMDB key is compiled into the app (`API_KEY` is ignored). Set it to a server that follows [`docs/api-contract.md`](docs/api-contract.md) to use a real one (`BACKEND_URL=http://10.0.2.2:3000/` reaches a server on your machine from the emulator; plain http works in debug builds only). Google sign-in also needs `GOOGLE_WEB_CLIENT_ID=<web OAuth client id>`, the same value as the server's `GOOGLE_CLIENT_ID`; without it the account section is hidden.
 2. Use JDK 17 or newer for Gradle (AGP 9.5.3 needs at least 17; the project builds with JDK 21 and 25). Android Studio's bundled JDK works.
 3. Build and test:
    ```
