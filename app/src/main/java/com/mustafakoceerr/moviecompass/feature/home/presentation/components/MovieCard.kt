@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,11 +54,10 @@ fun MovieCard(
                     path = movie.posterUrl,
                     size = ImageSize.POSTER_W342
                 ),
-                contentDescription = stringResource(R.string.poster_description),
+                contentDescription = stringResource(R.string.poster_description, movie.title),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
-                    .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)),
+                    .height(200.dp),
                 contentScale = ContentScale.Crop // Crop ensures the image fills the space without distortion.
             )
 

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +43,7 @@ fun TitleListItemSkeleton(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(width = 80.dp, height = 120.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(ShimmerBrush()) // The shimmer provides an animated loading effect.
         )
         // The spacer width is also matched with the real component's layout.
@@ -55,7 +55,7 @@ fun TitleListItemSkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .height(20.dp)
                     .fillMaxWidth(0.8f)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(ShimmerBrush())
             )
             // Skeleton for the release date.
@@ -63,7 +63,7 @@ fun TitleListItemSkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .height(16.dp)
                     .fillMaxWidth(0.4f)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(ShimmerBrush())
             )
             // Skeleton for the movie overview/summary.
@@ -71,7 +71,7 @@ fun TitleListItemSkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .height(16.dp)
                     .fillMaxWidth(0.9f)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(ShimmerBrush())
             )
         }

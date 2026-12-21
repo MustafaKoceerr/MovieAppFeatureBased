@@ -5,7 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -64,6 +68,21 @@ class MainActivity : AppCompatActivity() {
             // Reactively collect the current theme preference from the MainViewModel.
             // `collectAsStateWithLifecycle` ensures this collection is lifecycle-aware.
             val currentTheme by viewModel.themeState.collectAsStateWithLifecycle()
+
+            // The system bar icons follow the theme chosen in the app, not the device's setting.
+            val darkTheme = when (currentTheme) {
+                ThemePreference.LIGHT -> false
+                ThemePreference.DARK -> true
+                ThemePreference.SYSTEM -> isSystemInDarkTheme()
+            }
+            LaunchedEffect(darkTheme) {
+                val style = if (darkTheme) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
 
             // UI/UX Decision: `AnimatedContent` provides a smooth and polished transition when the
             // user switches the theme. Instead of an abrupt change, the content fades and slides,
