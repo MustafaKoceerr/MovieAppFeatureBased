@@ -68,7 +68,8 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
    backend, which keeps lists on the device only; do not publish in that state, because the privacy
    policy and the Settings text describe the server.
 2. **Privacy policy.**
-   - Fill in the contact address in `docs/privacy-policy.md`.
+   - The contact address in `docs/privacy-policy.md` is set (kocerlabs@gmail.com); the address of the
+     account deletion page in its section 4 still has to be filled in once the server has a domain.
    - It is linked from the app as the file on GitHub (`PRIVACY_POLICY_URL` in
      `feature/settings/presentation/screen/SettingsRoute.kt`). That works for Play as long as the
      repository stays public. If you host it on your own domain, change that constant.

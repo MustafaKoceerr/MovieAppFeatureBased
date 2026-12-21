@@ -2,7 +2,7 @@
 
 **App:** MovieCompass (Android)
 **Last updated:** 21 December 2026
-**Contact:** `[CONTACT EMAIL — fill in before publishing]`
+**Contact:** <kocerlabs@gmail.com>
 
 This policy explains what the app stores about you, where it goes and how you delete it. The app
 has no ads, no analytics and no tracking. It works without signing in. It never asks for your phone
