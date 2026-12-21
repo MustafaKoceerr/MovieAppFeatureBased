@@ -12,6 +12,7 @@ import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake.Fake
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.GoogleSignInDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.SessionDto
@@ -63,6 +64,9 @@ class LibraryRepositoryTest {
             sessionsCreated++
             return delegate.createAnonymousSession()
         }
+
+        override suspend fun linkGoogle(authorization: String, body: GoogleSignInDto): SessionDto =
+            delegate.linkGoogle(authorization, body)
 
         override suspend fun getLibrary(authorization: String, language: String): LibraryDto {
             failure?.let { throw it }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_data_title">Deine Daten</string>
-    <string name="settings_data_description">Deine Listen, Bewertungen und gesehenen Folgen werden unter einem anonymen Konto auf unserem Server gespeichert, ohne deinen Namen oder deine E-Mail-Adresse.</string>
+    <string name="settings_data_description">Deine Listen, Bewertungen und gesehenen Folgen werden auf unserem Server gespeichert. Ohne Anmeldung ist das Konto anonym; wenn du dich mit Google anmeldest, werden auch deine E-Mail-Adresse und dein Name gespeichert.</string>
     <string name="settings_delete_data">Meine Daten löschen</string>
     <string name="settings_delete_data_confirm_title">Deine Daten löschen?</string>
     <string name="settings_delete_data_confirm_text">Deine Listen, Bewertungen und gesehenen Folgen werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</string>
@@ -11,4 +11,19 @@
     <string name="settings_about_title">Info</string>
     <string name="settings_tmdb_attribution">Dieses Produkt verwendet die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.</string>
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
+    <string name="settings_account_title">Konto</string>
+    <string name="settings_account_description">Melde dich mit Google an, damit deine Listen erhalten bleiben, wenn du das Handy wechselst oder die App neu installierst.</string>
+    <string name="settings_sign_in_google">Mit Google anmelden</string>
+    <string name="settings_signed_in_as">Angemeldet als %1$s</string>
+    <string name="settings_signed_in">Mit Google angemeldet</string>
+    <string name="settings_sign_out">Abmelden</string>
+    <string name="settings_sign_out_confirm_title">Abmelden?</string>
+    <string name="settings_sign_out_confirm_text">Deine Listen bleiben in deinem Konto und werden von diesem Gerät entfernt.</string>
+    <string name="settings_notifications_title">Benachrichtigungen</string>
+    <string name="settings_notifications_label">Neue Folgen und Starttermine</string>
+    <string name="settings_notifications_description">Du wirst an dem Tag benachrichtigt, an dem eine Serie, der du folgst, eine neue Folge hat oder ein Film von deiner Merkliste erscheint.</string>
+    <string name="settings_notifications_denied">Benachrichtigungen sind für diese App nicht erlaubt</string>
+    <string name="notification_channel_releases">Neue Folgen und Starttermine</string>
+    <string name="notification_episode_today">Staffel %1$d, Folge %2$d erscheint heute</string>
+    <string name="notification_movie_today">Erscheint heute</string>
 </resources>

@@ -5,7 +5,7 @@ every endpoint the app calls, what it sends and what it expects back. A backend 
 this document works with the app without any other knowledge of the app's code.
 
 Until that backend exists the app runs against an in-app fake (`FakeBackendApi`) that follows the
-same rules. Setting `BACKEND_URL` in `app/build.gradle.kts` switches the app to the real server.
+same rules. Setting `BACKEND_URL` in `local.properties` switches the app to the real server.
 
 **Status column:** `app` = the app already calls it. `planned` = the app will call it in a later
 step; the shape is fixed here so the backend can be built ahead.
@@ -71,11 +71,11 @@ Response `200`:
 }
 ```
 
-### 2.2 `POST /v1/auth/google` — status: planned
+### 2.2 `POST /v1/auth/google` — status: app
 
 Links the current (anonymous) user to a Google account. If that Google account already has a user,
 the two libraries are merged (for the same title the newer `updatedAt` wins, watched episodes are
-unioned) and the token of the surviving user is returned.
+unioned), the current token is moved to the surviving user and the anonymous user is deleted.
 
 Request:
 
@@ -83,18 +83,34 @@ Request:
 { "idToken": "<Google ID token from Credential Manager>" }
 ```
 
-Response `200`: same shape as 2.1 with `"anonymous": false` plus `"email"` and `"name"` in `user`.
-The app replaces its stored token with the returned one.
+Response `200`: same shape as 2.1 with `"anonymous": false` plus `"email"` and `"name"` in `user`
+(either may be `null`). `token` is the token the request was made with; the app stores whatever is
+returned. Other devices signed in to the same Google account keep their own tokens.
 
-### 2.3 `GET /v1/me` — status: planned
+| Status | When |
+|---|---|
+| 403 | The ID token is invalid, expired or made for another client id. Not `401`: that would make the app drop its session (1.1) |
+| 409 | The current user is already linked to a different Google account (sign out first) |
+| 503 | The server has no `GOOGLE_CLIENT_ID` configured |
+
+After a `200` the app reloads the library (3.2), because it may now contain the titles of the
+other device.
+
+**Sign out** has no endpoint: the app forgets its token and clears its local copies; the next call
+creates a new anonymous user.
+
+### 2.3 `GET /v1/me` — status: app
 
 Response `200`: `{ "user": { "id": "u_8f3k2m", "anonymous": false, "email": "a@b.c", "name": "A B" } }`
+
+`email` and `name` are `null` for an anonymous user.
 
 ### 2.4 `DELETE /v1/account` — status: app
 
 Deletes the user and everything stored about them (library, episodes, devices). Response `204`.
-The token stops working immediately. Google Play requires this to exist in the app and on a web
-page, so the backend also needs a small web form that does the same after Google sign-in.
+Every token of that user stops working immediately. Google Play requires this to exist in the app
+and on a web page: the backend serves `GET /account/delete`, a page that deletes the user after
+Google sign-in. Users who never signed in with Google can only delete from inside the app.
 
 ## 3. Library
 
@@ -281,39 +297,12 @@ Response `200`:
 ] }
 ```
 
-## 6. Notifications — status: planned
+## 6. Notifications
 
-### 6.1 `PUT /v1/devices/{installationId}`
-
-Registers or updates the device that should receive push messages. `installationId` is a random
-UUID the app generates once.
-
-Request:
-
-```json
-{ "fcmToken": "<Firebase Cloud Messaging token>", "platform": "android", "language": "tr-TR",
-  "newEpisodes": true }
-```
-
-Response `204`. `"newEpisodes": false` means the user turned notifications off.
-
-### 6.2 `DELETE /v1/devices/{installationId}`
-
-Response `204`.
-
-### 6.3 Push message the server sends
-
-Once a day the server checks, for every show that is in progress or on a watchlist, whether an
-episode airs today, and sends one FCM **data** message per user and episode:
-
-```json
-{ "data": { "type": "new_episode", "showId": "1396", "season": "6", "episode": "1",
-            "showTitle": "Breaking Bad", "episodeName": "Pilot" } }
-```
-
-All values are strings (an FCM rule). Texts are in the device's `language`. The app builds the
-notification itself and opens the show on tap. The server never sends the same episode twice to
-the same device.
+There is no push and no device registration. When the user turns notifications on, the app itself
+calls `GET /v1/upcoming` (5.2) in the background every few hours during the day and shows one
+notification for every item whose `date` is today. The
+server has nothing to do for notifications beyond 5.2.
 
 ## 7. TMDB proxy — status: planned
 

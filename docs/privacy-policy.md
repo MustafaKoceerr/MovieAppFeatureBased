@@ -1,18 +1,25 @@
 # Privacy Policy
 
 **App:** Movie Discovery App (Android)
-**Last updated:** 20 December 2026
+**Last updated:** 21 December 2026
 **Contact:** `[CONTACT EMAIL — fill in before publishing]`
 
 This policy explains what the app stores about you, where it goes and how you delete it. The app
-has no ads, no analytics and no tracking, and it never asks for your name, email address, phone
-number, contacts, photos or location.
+has no ads, no analytics and no tracking. It works without signing in. It never asks for your phone
+number, contacts, photos or location, and it learns your name and email address only if you choose
+to sign in with Google.
 
 ## 1. What is stored
 
 **An anonymous account.** The first time the app needs to save something, our server creates an
 account for it and returns a random token. The account has no name and no email address. The token
 is kept on your device and sent with every request to our server so that your lists come back.
+
+**Your Google account, only if you sign in.** Signing in is optional (Settings → Account). If you
+do, Google confirms who you are and our server stores, with your account: the identifier Google
+gives your Google account, your email address and your name. They are used for one purpose: to
+give you the same lists on another phone or after reinstalling the app. We never see your Google
+password. Signing out removes your lists from the device and leaves them in your account.
 
 **Your library.** For that account our server stores:
 
@@ -30,14 +37,17 @@ language you chose in the app and the country your device is set to, so that tit
 and streaming services are shown for the right place. The app does not read your location.
 
 **On your device only.** Your theme and language choice, and a cache of lists and images so the app
-opens quickly and works offline. If Android backup is switched on for your device, the theme, the
+opens quickly and works offline. If you turn on release notifications, the app checks a few times a
+day what is coming out for the titles you follow and shows the notification itself; no
+notification service receives anything about you, and the setting stays on the device. If Android backup is switched on for your device, the theme, the
 language and the account token are included in your device's backup with Google, so your lists
 come back when you reinstall the app or move to a new phone. Nothing else is backed up.
 
 ## 2. What is not collected
 
-No name, email address, phone number, precise or approximate location, contacts, photos, files,
-advertising identifier, device identifier, payment information or health data. The app has no
+No phone number, precise or approximate location, contacts, photos, files, advertising identifier,
+device identifier, payment information or health data. No name or email address unless you sign in
+with Google. The app has no
 advertising and no analytics software in it.
 
 ## 3. Other services the app contacts
@@ -50,6 +60,9 @@ advertising and no analytics software in it.
   or certified by TMDB.
 - **JustWatch.** The "Where to watch" list is JustWatch data delivered through TMDB. The app does
   not contact JustWatch.
+- **Google Sign-In.** Only if you tap "Sign in with Google": Google shows its account dialog and
+  gives the app a signed confirmation of your identity, which the app passes to our server.
+  Google's own policy applies: <https://policies.google.com/privacy>.
 - **YouTube.** The Trailer button opens the trailer in the YouTube app or your browser. From that
   point YouTube's own policy applies.
 
@@ -61,12 +74,15 @@ Your library is kept until you delete it.
 
 - **In the app:** Settings → **Delete my data**. This deletes the account and everything stored
   for it on our server at once, and clears the copies on your device. It cannot be undone.
-- **Without the app:** write to the contact address above. Because accounts are anonymous we can
-  only find yours if the app is still installed; if it is not, the token is gone and so is the only
-  link between you and the stored lists.
+- **Without the app, if you signed in with Google:** open the account deletion page of our server
+  (`https://<server>/account/delete` — `[fill in the address before publishing]`), sign in with
+  the same Google account and confirm. The account and everything stored for it is deleted at once.
+- **Without the app, if you never signed in:** write to the contact address above. An anonymous
+  account can only be found while the app is still installed; if it is not, the token is gone and
+  so is the only link between you and the stored lists.
 
-Uninstalling the app removes everything on the device. It does not delete the anonymous account on
-the server; use **Delete my data** first if you want that removed too.
+Uninstalling the app removes everything on the device. It does not delete the account on the
+server; use **Delete my data** first if you want that removed too.
 
 ## 5. Security
 

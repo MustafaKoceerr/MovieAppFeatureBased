@@ -13,7 +13,8 @@ screenshots, graphics) is not covered here.
 | TMDB attribution | Settings → About |
 | JustWatch attribution for watch provider data | Details → Where to watch |
 | No ads, no analytics, no tracking SDKs | nothing to declare |
-| Only permission: `INTERNET` | `AndroidManifest.xml` |
+| Permissions: `INTERNET`, and `POST_NOTIFICATIONS` asked only when the user turns notifications on | `AndroidManifest.xml`, Settings → Notifications |
+| Sign-in is optional; every screen works without it | Settings → Account |
 | Device backup limited to preferences (theme, language, account token) | `res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml` |
 | Target API level | `targetSdk = 36` |
 | Code shrinking for release | R8 on, checked by `scripts/check-r8-release.sh` |
@@ -33,7 +34,9 @@ Data types:
 
 | Data type | Collected | Shared | Processed ephemerally | Required | Purpose |
 |---|---|---|---|---|---|
-| Personal info → **User IDs** (the anonymous account token) | Yes | No | No | Required | App functionality |
+| Personal info → **User IDs** (the account token; the Google account id if the user signs in) | Yes | No | No | Required | App functionality |
+| Personal info → **Email address** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
+| Personal info → **Name** (only if the user signs in with Google) | Yes | No | No | Optional | App functionality, Account management |
 | App activity → **Other actions** (watchlist, watched, likes, watched episodes) | Yes | No | No | Required | App functionality, Personalization |
 | App activity → **In-app search history** | see note | see note | — | — | — |
 
@@ -43,13 +46,13 @@ party; the cautious answer is to declare **In-app search history** as *shared*, 
 functionality*. Once the TMDB proxy of the contract (section 7) is in place and the proxy does not
 log queries, this row can be dropped.
 
-Not collected: name, email, address, phone, location, contacts, photos, files, financial info,
+Not collected: address, phone, location, contacts, photos, files, financial info,
 health, messages, device or advertising IDs, crash logs, diagnostics.
 
 ## 3. Play Console: other declarations
 
 - **Ads:** No.
-- **App access:** all functionality is available without special access (no login).
+- **App access:** all functionality is available without special access (sign-in is optional).
 - **Target audience:** 13 and over. The app shows movie and TV metadata that can include titles for
   adults; do not select age groups under 13.
 - **Content rating questionnaire:** reference / entertainment catalogue, no user-generated content,
@@ -61,7 +64,7 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
 ## 4. Still to do outside the code
 
 1. **Backend.** Build it from `docs/api-contract.md` and serve it over HTTPS. Then set
-   `BACKEND_URL` in `app/build.gradle.kts`. Until then the release build runs on the in-app fake
+   `BACKEND_URL` in `local.properties`. Until then the release build runs on the in-app fake
    backend, which keeps lists on the device only; do not publish in that state, because the privacy
    policy and the Settings text describe the server.
 2. **Privacy policy.**
@@ -70,10 +73,10 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
      `feature/settings/presentation/screen/SettingsRoute.kt`). That works for Play as long as the
      repository stays public. If you host it on your own domain, change that constant.
    - Enter the same URL in Play Console → App content → Privacy policy.
-3. **Web page for data deletion.** Play asks for a URL. With anonymous accounts a web form cannot
-   identify a user, so a short page that explains "Settings → Delete my data" and gives the contact
-   address is what can honestly be offered. Once Google sign-in exists, add a real web form (the
-   contract's section 2.4 mentions it).
+3. **Web page for data deletion.** Play asks for a URL: give `https://<server>/account/delete`.
+   The backend serves it; it deletes the account after Google sign-in and tells users who never
+   signed in to use "Settings → Delete my data". Put the same address in `docs/privacy-policy.md`
+   (section 4).
 4. **TMDB.**
    - The free API key is for non-commercial use. Ads or paid features need a commercial agreement.
    - The key is compiled into the APK today. The TMDB proxy (contract section 7) removes it; doing
@@ -88,15 +91,17 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
 7. **Testing track.** New personal developer accounts must run a closed test with at least 12
    testers for 14 days before production access can be requested.
 
-## 5. Planned features that need accounts you own
+## 5. Google sign-in: the one thing only you can create
 
-Both are in the contract but not in the app, because they cannot be built without files only you
-can create.
+The code is in the app and the backend; it stays hidden until two values exist.
 
-- **New episode notifications** (contract section 6): a Firebase project, its
-  `google-services.json` in `app/`, the Firebase Messaging dependency and the
-  `POST_NOTIFICATIONS` permission with a runtime prompt on Android 13+. When added, the Data safety
-  form gains **Device or other IDs** (the FCM token), purpose *App functionality*.
-- **Google sign-in** (contract sections 2.2 and 2.3): an OAuth client id for the app's package name
-  and signing certificate. When added, the Data safety form gains **Email address** and **Name**,
-  and the privacy policy needs a paragraph on them.
+1. In Google Cloud Console create an OAuth consent screen and two OAuth client ids in the same
+   project: one of type **Web application** and one of type **Android** (package name of the
+   release build, SHA-1 of the signing key; with Play App Signing add the SHA-1 Play shows too. For
+   debug builds add a second Android client for the `.debug` package with the debug keystore's SHA-1).
+2. Put the **web** client id in the app's `local.properties` as `GOOGLE_WEB_CLIENT_ID=…` and on the
+   server as `GOOGLE_CLIENT_ID=…`. The Android client id is not used in code; Google only needs it
+   to exist.
+3. Try it on a device: Settings → Account → Sign in with Google, then reinstall the app and sign in
+   again; the lists must come back. Also open `https://<server>/account/delete` in a browser and
+   delete a test account. Neither has been run against a real Google client id yet.

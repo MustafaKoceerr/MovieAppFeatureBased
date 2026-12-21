@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +22,7 @@ import com.mustafakocer.core_preferences.models.LanguagePreference
 import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakocer.movieappfeaturebasedclean.R
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Account
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.screen.SettingsScreen
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.viewmodel.SettingsUiState
 import com.mustafakocer.movieappfeaturebasedclean.testutil.string
@@ -46,7 +49,11 @@ class SettingsScreenTest {
     private val selectedThemes = mutableListOf<ThemePreference>()
     private val selectedLanguages = mutableListOf<LanguagePreference>()
 
-    private fun show(state: SettingsUiState) {
+    private var signInClicks = 0
+    private var signOuts = 0
+    private val notificationChanges = mutableListOf<Boolean>()
+
+    private fun show(state: SettingsUiState, signInAvailable: Boolean = true) {
         composeRule.setContent {
             MovieDiscoveryTheme {
                 SettingsScreen(
@@ -59,6 +66,10 @@ class SettingsScreenTest {
                     onDeleteDataConfirmed = { deletions++ },
                     onDataDeletedShown = { deletedShown++ },
                     onPrivacyPolicyClick = { policyClicks++ },
+                    signInAvailable = signInAvailable,
+                    onSignInClick = { signInClicks++ },
+                    onSignOutConfirmed = { signOuts++ },
+                    onNotificationsChange = { notificationChanges += it },
                 )
             }
         }
@@ -190,5 +201,58 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(composeRule.string(R.string.settings_privacy_policy)).performScrollTo().performClick()
 
         assertEquals(1, policyClicks)
+    }
+
+    // --- account ---
+
+    @Test
+    fun `signed out, the account section offers Google sign-in`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_sign_in_google)).performScrollTo().performClick()
+
+        assertEquals(1, signInClicks)
+    }
+
+    @Test
+    fun `signed in, the account is named and signing out asks first`() {
+        show(SettingsUiState(account = Account(email = "a@b.c", name = "A B")))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_signed_in_as, "a@b.c")).assertIsDisplayed()
+        composeRule.onAllNodesWithText(composeRule.string(R.string.settings_sign_in_google)).assertCountEquals(0)
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_sign_out)).performClick()
+        assertEquals(0, signOuts)
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_sign_out_confirm_title)).assertIsDisplayed()
+        // The dialog's confirm button carries the same label as the button behind it.
+        composeRule.onAllNodesWithText(composeRule.string(R.string.settings_sign_out))[1].performClick()
+        assertEquals(1, signOuts)
+    }
+
+    @Test
+    fun `without a backend that supports it there is no account section`() {
+        show(SettingsUiState(), signInAvailable = false)
+
+        composeRule.onAllNodesWithText(composeRule.string(R.string.settings_account_title)).assertCountEquals(0)
+        composeRule.onAllNodesWithText(composeRule.string(R.string.settings_sign_in_google)).assertCountEquals(0)
+    }
+
+    // --- notifications ---
+
+    @Test
+    fun `the notification switch shows the setting and reports a change`() {
+        show(SettingsUiState(notificationsEnabled = false))
+
+        val label = composeRule.string(R.string.settings_notifications_label)
+        composeRule.onNodeWithText(label, useUnmergedTree = false).assertIsOff().performClick()
+
+        assertEquals(listOf(true), notificationChanges)
+    }
+
+    @Test
+    fun `the notification switch is on when notifications are enabled`() {
+        show(SettingsUiState(notificationsEnabled = true))
+
+        composeRule.onNodeWithText(composeRule.string(R.string.settings_notifications_label)).assertIsOn()
     }
 }

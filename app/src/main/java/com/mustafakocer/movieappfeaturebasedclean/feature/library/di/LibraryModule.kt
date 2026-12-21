@@ -25,7 +25,7 @@ import retrofit2.Retrofit
 @InstallIn(SingletonComponent::class)
 object LibraryModule {
 
-    /** The in-app fake until BACKEND_URL is set in app/build.gradle.kts, then the real server. */
+    /** The in-app fake until BACKEND_URL is set in local.properties, then the real server. */
     @Provides
     @Singleton
     fun provideBackendApi(

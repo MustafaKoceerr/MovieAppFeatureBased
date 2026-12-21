@@ -1,5 +1,7 @@
 package com.mustafakocer.movieappfeaturebasedclean.presentation
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
@@ -12,12 +14,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakocer.movieappfeaturebasedclean.feature.movies.shared.domain.model.MediaType
 import com.mustafakocer.movieappfeaturebasedclean.navigation.AppScaffold
+import com.mustafakocer.movieappfeaturebasedclean.navigation.TitleDetailsScreen
 import com.mustafakocer.movieappfeaturebasedclean.presentation.viewmodel.MainViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -33,13 +40,26 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
+    /** The title a tapped release notification asks for, until the navigation has opened it. */
+    private var titleToOpen by mutableStateOf<TitleDetailsScreen?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Not after a rotation: the title was opened already and is on the back stack.
+        if (savedInstanceState == null) titleToOpen = intent.requestedTitle()
+        addOnNewIntentListener { titleToOpen = it.requestedTitle() }
 
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
             val navController = rememberNavController()
+
+            LaunchedEffect(titleToOpen) {
+                titleToOpen?.let { title ->
+                    titleToOpen = null
+                    navController.navigate(title) { launchSingleTop = true }
+                }
+            }
 
             // Reactively collect the current theme preference from the MainViewModel.
             // `collectAsStateWithLifecycle` ensures this collection is lifecycle-aware.
@@ -70,6 +90,24 @@ class MainActivity : AppCompatActivity() {
                     AppScaffold(navController = navController)
                 }
             }
+        }
+    }
+
+    companion object {
+        private const val EXTRA_TITLE_ID = "title_id"
+        private const val EXTRA_MEDIA_TYPE = "media_type"
+
+        /** Opens the app on the details of one title; used by release notifications. */
+        fun openTitleIntent(context: Context, id: Int, mediaType: MediaType): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(EXTRA_TITLE_ID, id)
+                .putExtra(EXTRA_MEDIA_TYPE, mediaType.name)
+
+        private fun Intent.requestedTitle(): TitleDetailsScreen? {
+            val id = getIntExtra(EXTRA_TITLE_ID, 0)
+            val mediaType = getStringExtra(EXTRA_MEDIA_TYPE)
+            return if (id > 0 && mediaType != null) TitleDetailsScreen(id, mediaType) else null
         }
     }
 }
