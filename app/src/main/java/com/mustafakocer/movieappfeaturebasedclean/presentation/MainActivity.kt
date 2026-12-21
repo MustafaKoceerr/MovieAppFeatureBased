@@ -106,8 +106,10 @@ class MainActivity : AppCompatActivity() {
 
         private fun Intent.requestedTitle(): TitleDetailsScreen? {
             val id = getIntExtra(EXTRA_TITLE_ID, 0)
-            val mediaType = getStringExtra(EXTRA_MEDIA_TYPE)
-            return if (id > 0 && mediaType != null) TitleDetailsScreen(id, mediaType) else null
+            // The activity is exported (launcher), so any app can send these extras: only a known
+            // media type gets through to the details screen.
+            val mediaType = MediaType.entries.firstOrNull { it.name == getStringExtra(EXTRA_MEDIA_TYPE) }
+            return if (id > 0 && mediaType != null) TitleDetailsScreen(id, mediaType.name) else null
         }
     }
 }
