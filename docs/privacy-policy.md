@@ -53,9 +53,11 @@ advertising and no analytics software in it.
 ## 3. Other services the app contacts
 
 - **TMDB (The Movie Database).** Titles, posters, descriptions, trailers and search results come
-  from TMDB. When the app loads them, TMDB's servers receive the request, including your IP
-  address, the app language and, when you search, the text you typed. No account token and nothing
-  from your library is sent to TMDB by the app. TMDB's own policy applies:
+  from TMDB. The app asks our server for them and our server asks TMDB, so TMDB receives the
+  app language and, when you search, the text you typed, but not your IP address. Our server does
+  not store what you search for. Poster and backdrop images are loaded from TMDB's image server
+  directly, which receives your IP address. No account token and nothing from your library is
+  sent to TMDB. TMDB's own policy applies:
   <https://www.themoviedb.org/privacy-policy>. This product uses the TMDB API but is not endorsed
   or certified by TMDB.
 - **JustWatch.** The "Where to watch" list is JustWatch data delivered through TMDB. The app does

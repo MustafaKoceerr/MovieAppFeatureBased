@@ -7,7 +7,7 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
- * An OkHttp Interceptor that automatically injects the required API key into every outgoing request.
+ * An OkHttp Interceptor that injects the TMDB API key into every outgoing request, when there is one.
  *
  * @param configProvider The provider for network configuration values like the API key.
  *
@@ -25,6 +25,8 @@ class ApiKeyInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
+        // Empty when TMDB is reached through the backend's proxy, which adds its own key.
+        if (configProvider.apiKey.isEmpty()) return chain.proceed(originalRequest)
         val originalHttpUrl = originalRequest.url
 
         val newUrl = originalHttpUrl.newBuilder()

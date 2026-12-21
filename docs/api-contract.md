@@ -311,14 +311,15 @@ calls `GET /v1/upcoming` (5.2) in the background every few hours during the day 
 notification for every item whose `date` is today. The
 server has nothing to do for notifications beyond 5.2.
 
-## 7. TMDB proxy — status: planned
+## 7. TMDB proxy — status: app
 
 ### 7.1 `GET /tmdb/3/{path}`
 
 Forwards the request to `https://api.themoviedb.org/3/{path}` with the same query string, adds the
-server's TMDB API key, and returns TMDB's status and body unchanged. The app's TMDB key leaves the
-APK when this exists. The server should cache answers (TMDB allows up to 6 months) and apply a
-per-user rate limit.
+server's TMDB API key, and returns TMDB's body. Needs the session token like every other endpoint.
+A build with `BACKEND_URL` sends all its TMDB requests here and has no TMDB key compiled in; poster
+and backdrop images still come from TMDB's image server, which needs no key. The server caches
+answers (TMDB allows up to 6 months) and applies a per-user rate limit.
 
 Paths the app uses today:
 

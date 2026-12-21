@@ -9,15 +9,19 @@ val localProperties = Properties().apply {
 val apiKey: String = localProperties.getProperty("API_KEY")
     ?.trim()?.removeSurrounding("\"")
     .orEmpty()
-if (apiKey.isEmpty()) {
-    logger.warn("API_KEY local.properties içinde bulunamadı; TMDB istekleri başarısız olacak.")
-}
 
 // Both are optional. Without BACKEND_URL the app uses the in-app fake backend; without
 // GOOGLE_WEB_CLIENT_ID (the "web" OAuth client id, the same one the backend checks) sign-in is hidden.
 fun localProperty(name: String): String =
     localProperties.getProperty(name)?.trim()?.removeSurrounding("\"").orEmpty()
-val backendUrl = localProperty("BACKEND_URL")
+val backendUrl = localProperty("BACKEND_URL").let { if (it.isEmpty() || it.endsWith("/")) it else "$it/" }
+// With a backend, TMDB is reached through its proxy (docs/api-contract.md, section 7) and no TMDB
+// key is compiled into the app. API_KEY is only used without one, by the in-app fake backend.
+val tmdbUrl = if (backendUrl.isEmpty()) "https://api.themoviedb.org/3/" else "${backendUrl}tmdb/3/"
+val tmdbKey = if (backendUrl.isEmpty()) apiKey else ""
+if (backendUrl.isEmpty() && apiKey.isEmpty()) {
+    logger.warn("local.properties içinde BACKEND_URL de API_KEY de yok; TMDB istekleri başarısız olacak.")
+}
 val googleWebClientId = localProperty("GOOGLE_WEB_CLIENT_ID")
 
 plugins {
@@ -42,8 +46,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "API_URL", "\"https://api.themoviedb.org/3/\"")
-        buildConfigField("String", "API_KEY", "\"$apiKey\"")
+        buildConfigField("String", "API_URL", "\"$tmdbUrl\"")
+        buildConfigField("String", "API_KEY", "\"$tmdbKey\"")
         // Empty: the app uses the in-app fake backend. See docs/api-contract.md.
         buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")

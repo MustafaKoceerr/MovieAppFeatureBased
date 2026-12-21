@@ -41,17 +41,23 @@ class BackendSession @Inject constructor(
             block(authorization)
         } catch (e: HttpException) {
             if (e.code() != 401) throw e
-            forget(authorization)
-            block(authorization())
+            block(renewed(authorization))
         }
     }
 
-    private suspend fun authorization(): String = mutex.withLock {
+    /** The header of the session, creating an anonymous account first when there is none. */
+    suspend fun authorization(): String = mutex.withLock {
         val token = dataStore.data.first()[TOKEN]
             ?: api.createAnonymousSession().token.also { created ->
                 dataStore.edit { it[TOKEN] = created }
             }
         "Bearer $token"
+    }
+
+    /** The header to use after the server answered [rejected] with 401: a new anonymous session. */
+    suspend fun renewed(rejected: String): String {
+        forget(rejected)
+        return authorization()
     }
 
     /** The header of the current session, or null when no account was created yet. */
