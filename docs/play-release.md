@@ -105,4 +105,8 @@ The code is in the app and the backend; it stays hidden until two values exist.
    to exist.
 3. Try it on a device: Settings → Account → Sign in with Google, then reinstall the app and sign in
    again; the lists must come back. Also open `https://<server>/account/delete` in a browser and
-   delete a test account. Neither has been run against a real Google client id yet.
+   delete a test account. The app flow was run on an emulator with the debug build on
+   21 December 2026; the release build (its own Android client and SHA-1) and the web page (needs
+   the server's address under "Authorized JavaScript origins" of the web client) were not.
+4. A missing or wrong Android client shows up in logcat as `[16] Account reauth failed` and the
+   Google dialog closes without an error on screen.

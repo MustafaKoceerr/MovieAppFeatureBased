@@ -123,7 +123,7 @@ Kotlin 2.4.21 · Jetpack Compose (BOM 2026.12.00) · Hilt 2.61 · Room 2.8.5 · 
 
 ## Not done
 
-- Google sign-in has not been run against a real OAuth client id yet (see `docs/play-release.md`, section 5)
+- Google sign-in was tried on an emulator with a debug build (sign in, reinstall, lists come back, sign out). The release build needs its own Android OAuth client, and the web account deletion page has not been opened in a browser yet (see `docs/play-release.md`, section 5)
 - The backend is a separate project and is not deployed; without `BACKEND_URL` the app uses the in-app fake
 - Writes need a connection; there is no offline queue
 - Instrumented tests on a real device
