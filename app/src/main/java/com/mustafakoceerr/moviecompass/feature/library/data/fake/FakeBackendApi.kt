@@ -235,6 +235,10 @@ class FakeBackendApi(
         return UpcomingDto(items.filter { it.date in today..last }.sortedBy { it.date })
     }
 
+    override suspend fun deleteSession(authorization: String) {
+        mutex.withLock { save(authorized(authorization).copy(token = null)) }
+    }
+
     override suspend fun deleteAccount(authorization: String) {
         mutex.withLock {
             authorized(authorization)

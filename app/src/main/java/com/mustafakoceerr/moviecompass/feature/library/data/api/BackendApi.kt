@@ -79,6 +79,10 @@ interface BackendApi {
         @Query("region") region: String,
     ): UpcomingDto
 
+    /** Ends the caller's session on the server; the account and its data stay. */
+    @DELETE("v1/session")
+    suspend fun deleteSession(@Header("Authorization") authorization: String)
+
     @DELETE("v1/account")
     suspend fun deleteAccount(@Header("Authorization") authorization: String)
 }

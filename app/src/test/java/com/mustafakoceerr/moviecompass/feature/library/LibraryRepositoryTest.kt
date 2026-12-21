@@ -65,6 +65,8 @@ class LibraryRepositoryTest {
             return delegate.createAnonymousSession()
         }
 
+        override suspend fun deleteSession(authorization: String) = delegate.deleteSession(authorization)
+
         override suspend fun linkGoogle(authorization: String, body: GoogleSignInDto): SessionDto =
             delegate.linkGoogle(authorization, body)
 

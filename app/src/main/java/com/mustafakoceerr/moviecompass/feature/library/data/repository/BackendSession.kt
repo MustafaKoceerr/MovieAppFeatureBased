@@ -54,6 +54,9 @@ class BackendSession @Inject constructor(
         "Bearer $token"
     }
 
+    /** The header of the current session, or null when no account was created yet. */
+    suspend fun currentAuthorization(): String? = dataStore.data.first()[TOKEN]?.let { "Bearer $it" }
+
     /** Drops the token only if it is still the rejected one, so parallel calls create one account. */
     private suspend fun forget(rejected: String) = mutex.withLock {
         dataStore.edit { if ("Bearer ${it[TOKEN]}" == rejected) it.forgetAccount() }
