@@ -125,6 +125,7 @@ dependencies {
 
     // AndroidX & UI (Sadece 'app' modülünün ihtiyaç duydukları)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.animation.graphics) // the animated KocerLabs mark in Settings
     implementation(libs.androidx.appcompat) // Genellikle Activity temaları için hala gereklidir
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

@@ -132,6 +132,13 @@ class SettingsScreenTest {
     // --- navigation and errors ---
 
     @Test
+    fun `the maker's mark is shown under About`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithContentDescription("KocerLabs").assertExists()
+    }
+
+    @Test
     fun `back button is wired`() {
         show(SettingsUiState())
 
