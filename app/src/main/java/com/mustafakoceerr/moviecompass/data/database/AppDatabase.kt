@@ -3,8 +3,8 @@ package com.mustafakoceerr.moviecompass.data.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.mustafakocer.core_database.dao.RemoteKeyDao
-import com.mustafakocer.core_database.pagination.RemoteKey
+import com.mustafakoceerr.moviecompass.core_database.dao.RemoteKeyDao
+import com.mustafakoceerr.moviecompass.core_database.pagination.RemoteKey
 import com.mustafakoceerr.moviecompass.feature.library.data.local.dao.LibraryDao
 import com.mustafakoceerr.moviecompass.feature.library.data.local.entity.LibraryTitleEntity
 import com.mustafakoceerr.moviecompass.feature.library.data.local.entity.WatchedEpisodeEntity

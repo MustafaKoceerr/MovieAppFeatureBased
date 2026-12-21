@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.mustafakocer.core_ui.component.util.bounceClick
+import com.mustafakoceerr.moviecompass.core_ui.component.util.bounceClick
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakoceerr.moviecompass.feature.movies.shared.util.ImageSize

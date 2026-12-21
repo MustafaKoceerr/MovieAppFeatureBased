@@ -2,8 +2,8 @@ package com.mustafakoceerr.moviecompass.feature.search.data.repository
 
 import androidx.paging.Pager
 import androidx.paging.PagingData
-import com.mustafakocer.core_database.pagination.PaginationSettings
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_database.pagination.PaginationSettings
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.TitleListItem
 import com.mustafakoceerr.moviecompass.feature.search.data.paging.SearchPagingSource

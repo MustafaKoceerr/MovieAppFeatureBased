@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.list.data.mediator
 
 import androidx.room.RoomDatabase
-import com.mustafakocer.core_database.dao.RemoteKeyDao
+import com.mustafakoceerr.moviecompass.core_database.dao.RemoteKeyDao
 import com.mustafakoceerr.moviecompass.feature.list.data.local.dao.MovieListDao
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.TitleCategory

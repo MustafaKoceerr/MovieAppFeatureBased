@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.MediaType
 import com.mustafakoceerr.moviecompass.navigation.AppScaffold
 import com.mustafakoceerr.moviecompass.navigation.TitleDetailsScreen

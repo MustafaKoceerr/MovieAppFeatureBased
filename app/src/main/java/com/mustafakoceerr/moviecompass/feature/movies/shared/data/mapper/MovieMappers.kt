@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper
 
-import com.mustafakocer.core_database.cache.CacheDuration
-import com.mustafakocer.core_database.cache.CacheMetadata
+import com.mustafakoceerr.moviecompass.core_database.cache.CacheDuration
+import com.mustafakoceerr.moviecompass.core_database.cache.CacheMetadata
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.local.entity.MovieListEntity
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.GenreDto
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.MovieDetailsDto

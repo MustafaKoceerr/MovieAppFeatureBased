@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.config
 
-import com.mustafakocer.core_domain.config.NetworkConfigProvider
+import com.mustafakoceerr.moviecompass.core_domain.config.NetworkConfigProvider
 import com.mustafakoceerr.moviecompass.BuildConfig
 import javax.inject.Inject
 import javax.inject.Singleton

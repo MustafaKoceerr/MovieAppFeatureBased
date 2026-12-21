@@ -3,8 +3,8 @@ package com.mustafakoceerr.moviecompass.feature.episodes.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
 import com.mustafakoceerr.moviecompass.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakoceerr.moviecompass.feature.episodes.data.repository.SeasonRepository
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.LibraryRepository

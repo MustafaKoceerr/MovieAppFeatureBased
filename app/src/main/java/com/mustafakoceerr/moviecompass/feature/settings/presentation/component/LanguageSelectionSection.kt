@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
 import com.mustafakoceerr.moviecompass.R
 
 /**

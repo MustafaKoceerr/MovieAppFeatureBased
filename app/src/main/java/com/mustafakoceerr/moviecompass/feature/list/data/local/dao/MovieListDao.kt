@@ -3,7 +3,7 @@ package com.mustafakoceerr.moviecompass.feature.list.data.local.dao
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
-import com.mustafakocer.core_database.dao.BaseDao
+import com.mustafakoceerr.moviecompass.core_database.dao.BaseDao
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.local.entity.MovieListEntity
 
 /**

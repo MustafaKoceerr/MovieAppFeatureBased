@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import com.mustafakocer.core_domain.exception.toAppException
-import com.mustafakocer.core_ui.component.error.ErrorScreen
-import com.mustafakocer.core_ui.component.error.toErrorInfo
-import com.mustafakocer.core_ui.component.loading.ShimmerLoadingScreen
+import com.mustafakoceerr.moviecompass.core_domain.exception.toAppException
+import com.mustafakoceerr.moviecompass.core_ui.component.error.ErrorScreen
+import com.mustafakoceerr.moviecompass.core_ui.component.error.toErrorInfo
+import com.mustafakoceerr.moviecompass.core_ui.component.loading.ShimmerLoadingScreen
 import com.mustafakoceerr.moviecompass.feature.movies.shared.presentation.components.atoms.TitleListItemSkeleton
 
 /**

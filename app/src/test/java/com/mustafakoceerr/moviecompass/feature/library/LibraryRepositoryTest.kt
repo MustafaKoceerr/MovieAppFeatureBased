@@ -3,9 +3,9 @@ package com.mustafakoceerr.moviecompass.feature.library
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.provider.LanguageProvider
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.provider.LanguageProvider
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.data.database.AppDatabase
 import com.mustafakoceerr.moviecompass.feature.library.data.api.BackendApi
 import com.mustafakoceerr.moviecompass.feature.library.data.fake.FakeBackendApi

@@ -8,8 +8,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.screen.SettingsScreen
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.viewmodel.SettingsUiState
 import org.junit.Rule

@@ -1,8 +1,8 @@
 package com.mustafakoceerr.moviecompass.feature.home.data.repository
 
-import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.core_network.error.ErrorMapper
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_network.error.ErrorMapper
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.home.data.local.HomeFeedCache
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRow
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRowKind

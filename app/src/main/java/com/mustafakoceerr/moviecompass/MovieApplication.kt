@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass
 
 import android.app.Application
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.util.applyAppLanguage
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

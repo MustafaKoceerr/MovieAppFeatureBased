@@ -9,7 +9,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.mustafakocer.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
 import com.mustafakoceerr.moviecompass.BuildConfig
 
 /** Sign-in needs a server that can check the Google token and the client id it checks against. */

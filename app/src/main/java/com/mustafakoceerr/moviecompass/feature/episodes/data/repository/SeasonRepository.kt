@@ -1,9 +1,9 @@
 package com.mustafakoceerr.moviecompass.feature.episodes.data.repository
 
-import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.core_domain.util.mapSuccess
-import com.mustafakocer.core_network.util.safeApiCall
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_domain.util.mapSuccess
+import com.mustafakoceerr.moviecompass.core_network.util.safeApiCall
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper.toDomainEpisodes
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.Episode

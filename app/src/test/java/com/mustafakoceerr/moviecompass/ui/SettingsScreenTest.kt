@@ -17,10 +17,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.models.ThemePreference
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.Account
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.screen.SettingsScreen
@@ -32,7 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.mustafakocer.core_ui.R as CoreUiR
+import com.mustafakoceerr.moviecompass.core_ui.R as CoreUiR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h1200dp")

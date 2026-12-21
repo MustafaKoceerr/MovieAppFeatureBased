@@ -6,9 +6,9 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.TitleDto
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.PaginatedResponseDto

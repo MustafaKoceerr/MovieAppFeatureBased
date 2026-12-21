@@ -15,8 +15,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.details.presentation.screen.TitleDetailsScreen
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.LibraryStatus
@@ -34,7 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import com.mustafakocer.core_ui.R as CoreUiR
+import com.mustafakoceerr.moviecompass.core_ui.R as CoreUiR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h1200dp")

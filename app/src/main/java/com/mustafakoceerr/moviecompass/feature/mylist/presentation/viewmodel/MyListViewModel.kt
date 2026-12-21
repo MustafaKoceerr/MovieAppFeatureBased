@@ -2,7 +2,7 @@ package com.mustafakoceerr.moviecompass.feature.mylist.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mustafakocer.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.LibraryRepository
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.LibraryItem
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.LibraryStatus

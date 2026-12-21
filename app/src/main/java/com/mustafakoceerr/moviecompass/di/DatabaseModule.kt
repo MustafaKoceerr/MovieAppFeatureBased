@@ -3,7 +3,7 @@ package com.mustafakoceerr.moviecompass.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.mustafakocer.core_database.dao.RemoteKeyDao
+import com.mustafakoceerr.moviecompass.core_database.dao.RemoteKeyDao
 import com.mustafakoceerr.moviecompass.feature.list.data.local.dao.MovieListDao
 import com.mustafakoceerr.moviecompass.data.database.AppDatabase
 import com.mustafakoceerr.moviecompass.data.database.DatabaseConstants

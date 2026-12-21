@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.settings.presentation.screen
 
 import androidx.compose.runtime.remember
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,9 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.models.ThemePreference
-import com.mustafakocer.core_ui.component.error.toErrorInfo
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_ui.component.error.toErrorInfo
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.component.AboutSection
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.component.AccountSection

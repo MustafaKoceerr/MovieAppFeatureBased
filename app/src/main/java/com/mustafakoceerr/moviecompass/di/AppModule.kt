@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.di
 
-import com.mustafakocer.core_domain.config.NetworkConfigProvider
+import com.mustafakoceerr.moviecompass.core_domain.config.NetworkConfigProvider
 import com.mustafakoceerr.moviecompass.config.MovieNetworkConfigProvider
 import dagger.Binds
 import dagger.Module

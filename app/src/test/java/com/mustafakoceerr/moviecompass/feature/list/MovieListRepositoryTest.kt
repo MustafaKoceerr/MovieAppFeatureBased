@@ -6,8 +6,8 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.list.data.local.dao.MovieListDao
 import com.mustafakoceerr.moviecompass.feature.list.data.mediator.MovieListRemoteMediator
 import com.mustafakoceerr.moviecompass.feature.list.data.mediator.MovieListRemoteMediatorFactory

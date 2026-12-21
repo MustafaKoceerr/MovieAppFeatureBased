@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.library.data.repository
 
-import com.mustafakocer.core_network.error.ErrorMapper
-import com.mustafakocer.core_preferences.provider.LanguageProvider
+import com.mustafakoceerr.moviecompass.core_network.error.ErrorMapper
+import com.mustafakoceerr.moviecompass.core_preferences.provider.LanguageProvider
 import com.mustafakoceerr.moviecompass.feature.library.data.api.BackendApi
 import com.mustafakoceerr.moviecompass.feature.library.data.local.dao.LibraryDao
 import com.mustafakoceerr.moviecompass.feature.library.data.local.entity.LibraryTitleEntity
@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.map
 /**
  * The user's library. The backend is the source of truth: a change is sent to it first and the
  * local table is updated from its answer, so the screens only ever observe the local table.
- * The suspend functions throw [com.mustafakocer.core_domain.exception.AppException] on failure.
+ * The suspend functions throw [com.mustafakoceerr.moviecompass.core_domain.exception.AppException] on failure.
  */
 @Singleton
 class LibraryRepository @Inject constructor(

@@ -1,10 +1,10 @@
 package com.mustafakoceerr.moviecompass.feature.settings
 
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.models.ThemePreference
-import com.mustafakocer.core_preferences.repository.LanguageRepository
-import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_preferences.repository.ThemeRepository
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.AccountRepository
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.Account
 import com.mustafakoceerr.moviecompass.feature.notifications.NotificationSettings
