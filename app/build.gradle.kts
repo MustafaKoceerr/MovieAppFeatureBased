@@ -30,13 +30,13 @@ plugins {
 }
 
 android {
-    namespace = "com.mustafakocer.movieappfeaturebasedclean"
+    namespace = "com.mustafakoceerr.moviecompass"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.mustafakocer.movieappfeaturebasedclean"
+        applicationId = "com.mustafakoceerr.moviecompass"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

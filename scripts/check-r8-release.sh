@@ -15,7 +15,7 @@ if [[ ! -f "$USAGE_FILE" ]]; then
   exit 2
 fi
 
-BASE='com\.mustafakocer\.movieappfeaturebasedclean'
+BASE='com\.mustafakoceerr\.moviecompass'
 # DTOs, Room entities and navigation routes must survive shrinking.
 PATTERN="^${BASE}\.(feature\..*\.data\.model\.|feature\..*\.data\.local\.entity\.|navigation\.)[A-Za-z0-9_.\$]*$"
 

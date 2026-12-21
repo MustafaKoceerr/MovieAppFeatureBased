@@ -83,9 +83,9 @@ health, messages, device or advertising IDs, crash logs, diagnostics.
      that before the first public release is recommended.
    - TMDB asks that their logo be used for attribution where practical. The Settings text is the
      required wording; adding the logo is optional.
-5. **App identity.** The name is still "Movie Discovery App" and the application id
-   `com.mustafakocer.movieappfeaturebasedclean`. The id cannot be changed after the first upload,
-   so decide both before creating the release.
+5. **App identity.** The name is "MovieCompass" and the application id is
+   `com.mustafakoceerr.moviecompass` (debug builds add `.debug`). The id cannot be changed after
+   the first upload. Use it when creating the Android OAuth client (section 5).
 6. **Signing and versions.** Create an upload key, enrol in Play App Signing, and raise
    `versionCode` for every upload. No signing config is committed, on purpose.
 7. **Testing track.** New personal developer accounts must run a closed test with at least 12
