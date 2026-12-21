@@ -1,0 +1,33 @@
+MovieCompass, sırada ne izleyeceğine karar vermene yardım eder ve her dizide nerede kaldığını hatırlar.
+
+İZLEYECEK BİR ŞEY BUL
+• Vizyondakilere, popüler ve en yüksek puanlı film ve dizilere göz at.
+• Sana özel sıralar: beğendiklerine göre "… beğendiğin için" önerileri.
+• Bütün film ve dizilerde ara.
+
+İZLEMEDEN ÖNCE ÖĞREN
+• Fragmanı izle.
+• Yapımın ülkende hangi yayın servislerinde olduğunu gör.
+• Puan, çıkış tarihi, süre, türler ve özet tek ekranda.
+
+LİSTELERİNİ TUT
+• Yapımları izleme listene ekle, izlediklerini işaretle.
+• Beğen ya da beğenme; önerilerin buna göre şekillenir.
+
+DİZİLERİNİ TAKİP ET
+• Bölümleri tek tek ya da bütün sezonu birden işaretle.
+• Sıradaki bölümü her zaman gör.
+• Yaklaşan bölümlerin ve listendeki filmlerin tarihlerini gör.
+• Bildirimleri açarsan yeni bölüm çıktığı gün haberin olur.
+
+SADE VE SAYGILI
+• Ücretsiz. Reklam yok. Takip yok.
+• Hesap gerekmez: uygulamayı aç ve başla.
+• Listelerini yeni telefonuna taşımak istersen Google ile giriş yap. İsteğe bağlıdır.
+• Verini istediğin zaman Ayarlar'dan sil.
+• Açık ve koyu tema.
+• Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca ve Rusça.
+
+MovieCompass film ya da dizi oynatmaz. Onları bulmana ve takip etmene yardım eder.
+
+Bu ürün TMDB API'sini kullanır ancak TMDB tarafından desteklenmez veya onaylanmaz. Yayın servisi verileri JustWatch tarafından sağlanır.
