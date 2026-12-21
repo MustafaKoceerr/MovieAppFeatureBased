@@ -96,8 +96,8 @@ returned. Other devices signed in to the same Google account keep their own toke
 After a `200` the app reloads the library (3.2), because it may now contain the titles of the
 other device.
 
-**Sign out** has no endpoint: the app forgets its token and clears its local copies; the next call
-creates a new anonymous user.
+**Sign out** is `DELETE /v1/session` (2.5), after which the app forgets its token and clears its
+local copies; the next call creates a new anonymous user.
 
 ### 2.3 `GET /v1/me` — status: app
 
@@ -107,10 +107,17 @@ Response `200`: `{ "user": { "id": "u_8f3k2m", "anonymous": false, "email": "a@b
 
 ### 2.4 `DELETE /v1/account` — status: app
 
-Deletes the user and everything stored about them (library, episodes, devices). Response `204`.
+Deletes the user and everything stored about them (library, episodes, sessions). Response `204`.
 Every token of that user stops working immediately. Google Play requires this to exist in the app
 and on a web page: the backend serves `GET /account/delete`, a page that deletes the user after
 Google sign-in. Users who never signed in with Google can only delete from inside the app.
+
+### 2.5 `DELETE /v1/session` — status: app
+
+Ends the session of the token the request was made with. The user, their library and the sessions
+of their other devices stay. Response `204`; the token stops working immediately. The app calls
+this when the user signs out and does not wait for it to succeed: when the server cannot be
+reached the app signs out anyway and the session simply stays unused.
 
 ## 3. Library
 

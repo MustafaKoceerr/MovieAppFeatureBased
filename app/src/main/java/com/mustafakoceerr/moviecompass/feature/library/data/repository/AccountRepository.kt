@@ -36,10 +36,18 @@ class AccountRepository @Inject constructor(
     }
 
     /**
-     * Forgets the account on this device. What is stored on the server stays there for the next
-     * sign-in; the next call the app makes starts a new anonymous account.
+     * Ends the session and forgets the account on this device. What is stored on the server stays
+     * there for the next sign-in; the next call the app makes starts a new anonymous account.
      */
     suspend fun signOut() {
+        // Best effort: without a connection the user is signed out anyway and the session stays unused.
+        session.currentAuthorization()?.let { authorization ->
+            runCatching { api.deleteSession(authorization) }.onFailure { if (it is CancellationException) throw it }
+        }
+        forgetOnDevice()
+    }
+
+    private suspend fun forgetOnDevice() {
         session.signOut()
         dao.replaceAll(emptyList())
         homeFeedCache.clear()
@@ -52,7 +60,7 @@ class AccountRepository @Inject constructor(
      */
     suspend fun deleteAccount() {
         mappingErrors { session.call { api.deleteAccount(it) } }
-        signOut()
+        forgetOnDevice()
     }
 
     private suspend fun <T> mappingErrors(block: suspend () -> T): T = try {

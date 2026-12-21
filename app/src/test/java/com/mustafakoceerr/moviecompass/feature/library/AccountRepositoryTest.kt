@@ -172,8 +172,8 @@ class AccountRepositoryTest {
     }
 
     @Test
-    fun `signing out forgets the account and clears the device but keeps the server data`() = runTest {
-        val auth = userWithData()
+    fun `signing out forgets the account and clears the device`() = runTest {
+        userWithData()
         val repository = repository(serverWithGoogleUser())
         repository.signInWithGoogle("valid")
 
@@ -182,8 +182,33 @@ class AccountRepositoryTest {
         assertNull(repository.account.first())
         assertNull(db.libraryDao().get(1, "MOVIE"))
         assertNull(cache.read("movie_en-US"))
-        // The signed-in library is still on the server for the next sign-in.
-        assertEquals(2, server.getLibrary(auth, "en-US").items.orEmpty().size)
+    }
+
+    @Test
+    fun `signing out ends the session on the server`() = runTest {
+        val auth = userWithData()
+        val ended = mutableListOf<String>()
+        val api = object : BackendApi by server {
+            override suspend fun deleteSession(authorization: String) { ended += authorization }
+        }
+
+        repository(api).signOut()
+
+        assertEquals(listOf(auth), ended)
+    }
+
+    @Test
+    fun `signing out works without a connection`() = runTest {
+        userWithData()
+        val offline = object : BackendApi by server {
+            override suspend fun deleteSession(authorization: String) = throw IOException("offline")
+        }
+        val repository = repository(offline)
+
+        repository.signOut()
+
+        assertNull(repository.account.first())
+        assertNull(db.libraryDao().get(1, "MOVIE"))
     }
 
     @Test
