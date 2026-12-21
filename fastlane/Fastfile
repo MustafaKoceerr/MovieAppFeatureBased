@@ -1,0 +1,74 @@
+# Uploads MovieCompass to Google Play. What to fill in by hand in Play Console: docs/play-release.md.
+#
+#   fastlane validate   builds the signed bundle, has Play check it with texts and graphics; saves nothing
+#   fastlane beta       uploads bundle, release notes, texts and graphics to closed testing as a draft
+#   fastlane listing    uploads only the store texts and graphics
+#   fastlane listing check:true   the same, but Play only checks them and saves nothing
+#
+# Nothing secret is in the repository. Gradle signs the bundle with the upload key named in
+# local.properties (RELEASE_* lines). Play is reached with a service account's JSON key:
+# ~/keys/pagelight-play-key.json, or the file MOVIECOMPASS_PLAY_KEY points to.
+
+default_platform(:android)
+skip_docs
+
+ROOT = File.expand_path("..", __dir__)
+PACKAGE = "com.mustafakoceerr.moviecompass"
+METADATA = File.join(ROOT, "fastlane", "metadata", "android")
+AAB = File.join(ROOT, "app", "build", "outputs", "bundle", "release", "app-release.aab")
+MAPPING = File.join(ROOT, "app", "build", "outputs", "mapping", "release", "mapping.txt")
+PLAY_KEY = ENV.fetch("MOVIECOMPASS_PLAY_KEY", File.expand_path("~/keys/pagelight-play-key.json"))
+# Play's closed testing track; a custom closed track goes in MOVIECOMPASS_PLAY_TRACK.
+TRACK = ENV.fetch("MOVIECOMPASS_PLAY_TRACK", "alpha")
+# A new app that was never published takes only draft releases; send it from Play Console.
+RELEASE_STATUS = "draft"
+
+def require_keys!
+  UI.user_error!("No Play key at #{PLAY_KEY}") unless File.file?(PLAY_KEY)
+end
+
+def build_bundle
+  sh("cd #{ROOT.shellescape} && ./gradlew :app:bundleRelease")
+  signed = sh("jarsigner -verify #{AAB.shellescape}", log: false).include?("jar verified")
+  UI.user_error!("The bundle is not signed: add the RELEASE_* lines to local.properties") unless signed
+end
+
+def play(validate_only:, with_bundle: true)
+  upload_to_play_store(
+    package_name: PACKAGE,
+    json_key: PLAY_KEY,
+    track: TRACK,
+    release_status: RELEASE_STATUS,
+    metadata_path: METADATA,
+    aab: with_bundle ? AAB : nil,
+    mapping: with_bundle && File.file?(MAPPING) ? MAPPING : nil,
+    skip_upload_aab: !with_bundle,
+    skip_upload_apk: true,
+    skip_upload_changelogs: !with_bundle,
+    sync_image_upload: true,
+    validate_only: validate_only,
+  )
+end
+
+platform :android do
+  desc "Build the signed bundle; Play checks bundle, texts and graphics without saving anything"
+  lane :validate do
+    require_keys!
+    build_bundle
+    play(validate_only: true)
+  end
+
+  desc "Upload bundle, release notes, texts and graphics to closed testing as a draft"
+  lane :beta do
+    require_keys!
+    build_bundle
+    play(validate_only: false)
+    UI.success("Draft on #{TRACK}; send it from Play Console -> Test and release -> Closed testing")
+  end
+
+  desc "Upload only the store texts and graphics (check:true only has Play check them)"
+  lane :listing do |options|
+    require_keys!
+    play(validate_only: options[:check] == true, with_bundle: false)
+  end
+end

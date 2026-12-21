@@ -1,0 +1,33 @@
+MovieCompass helps you decide what to watch next and remembers where you are in every show.
+
+FIND SOMETHING TO WATCH
+• Browse what is in cinemas now, what is popular and what is top rated, for movies and TV shows.
+• Get rows picked for you: "Because you liked…" suggestions based on the titles you like.
+• Search every movie and TV show.
+
+KNOW BEFORE YOU PRESS PLAY
+• Watch the trailer.
+• See which streaming services have the title in your country.
+• Rating, release date, runtime, genres and overview on one screen.
+
+KEEP YOUR LISTS
+• Save titles to your watchlist and mark what you have watched.
+• Like or dislike a title to shape your suggestions.
+
+TRACK YOUR SHOWS
+• Tick off episodes as you go, one by one or a whole season at once.
+• Always see which episode is next.
+• See the dates of upcoming episodes and of movies on your watchlist.
+• Turn on notifications to hear about a new episode on the day it is out.
+
+SIMPLE AND RESPECTFUL
+• Free. No ads. No tracking.
+• No account needed: open the app and start.
+• Sign in with Google if you want your lists on a new phone. It is optional.
+• Delete your data at any time from Settings.
+• Light and dark theme.
+• Available in English, Turkish, German, Spanish, French, Italian and Russian.
+
+MovieCompass does not play movies or shows. It helps you find them and keep track of them.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch.
