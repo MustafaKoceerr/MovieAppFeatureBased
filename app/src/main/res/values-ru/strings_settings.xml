@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_data_title">Ваши данные</string>
-    <string name="settings_data_description">Ваши списки, оценки и просмотренные серии хранятся на нашем сервере под анонимной учётной записью, без имени и адреса почты.</string>
+    <string name="settings_data_description">Ваши списки, оценки и просмотренные серии хранятся на нашем сервере. Без входа учётная запись анонимна; если вы войдёте через Google, сохранятся также адрес почты и имя.</string>
     <string name="settings_delete_data">Удалить мои данные</string>
     <string name="settings_delete_data_confirm_title">Удалить ваши данные?</string>
     <string name="settings_delete_data_confirm_text">Ваши списки, оценки и просмотренные серии будут удалены навсегда. Это действие нельзя отменить.</string>
@@ -11,4 +11,19 @@
     <string name="settings_about_title">О приложении</string>
     <string name="settings_tmdb_attribution">Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
+    <string name="settings_account_title">Аккаунт</string>
+    <string name="settings_account_description">Войдите через Google, чтобы списки сохранились при смене телефона или переустановке приложения.</string>
+    <string name="settings_sign_in_google">Войти через Google</string>
+    <string name="settings_signed_in_as">Вы вошли как %1$s</string>
+    <string name="settings_signed_in">Вы вошли через Google</string>
+    <string name="settings_sign_out">Выйти</string>
+    <string name="settings_sign_out_confirm_title">Выйти из аккаунта?</string>
+    <string name="settings_sign_out_confirm_text">Списки останутся в вашем аккаунте и будут удалены с этого устройства.</string>
+    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_label">Новые серии и премьеры</string>
+    <string name="settings_notifications_description">Мы сообщим в день, когда у сериала, за которым вы следите, выйдет новая серия или выйдет фильм из вашего списка.</string>
+    <string name="settings_notifications_denied">Уведомления для этого приложения не разрешены</string>
+    <string name="notification_channel_releases">Новые серии и премьеры</string>
+    <string name="notification_episode_today">Сезон %1$d, серия %2$d — сегодня</string>
+    <string name="notification_movie_today">Выходит сегодня</string>
 </resources>

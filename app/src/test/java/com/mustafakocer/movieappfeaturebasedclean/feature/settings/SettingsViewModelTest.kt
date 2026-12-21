@@ -6,6 +6,10 @@ import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.core_preferences.repository.ThemeRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.AccountRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Account
+import com.mustafakocer.movieappfeaturebasedclean.feature.notifications.NotificationSettings
+import com.mustafakocer.movieappfeaturebasedclean.feature.notifications.UpcomingScheduler
+import com.mustafakocer.movieappfeaturebasedclean.testutil.InMemoryPreferencesDataStore
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.viewmodel.SettingsViewModel
 import com.mustafakocer.movieappfeaturebasedclean.testutil.MainDispatcherRule
 import java.io.IOException
@@ -59,16 +63,41 @@ class SettingsViewModelTest {
 
     private var deletions = 0
     private var deleteFailure: AppException? = null
+    private val accountFlow = MutableStateFlow<Account?>(null)
+    private var signInFailure: AppException? = null
     private val accountRepository: AccountRepository =
         Mockito.mock(AccountRepository::class.java) { invocation ->
-            if (invocation.method.name == "deleteAccount") {
-                deleteFailure?.let { throw it }
-                deletions++
+            when (invocation.method.name) {
+                "getAccount" -> accountFlow
+                "deleteAccount" -> {
+                    deleteFailure?.let { throw it }
+                    deletions++
+                    accountFlow.value = null
+                    null
+                }
+                "signInWithGoogle" -> {
+                    signInFailure?.let { throw it }
+                    accountFlow.value = Account(email = "a@b.c", name = invocation.getArgument<String>(0))
+                    null
+                }
+                "signOut" -> {
+                    accountFlow.value = null
+                    null
+                }
+                else -> null
             }
-            null
         }
 
-    private fun createViewModel() = SettingsViewModel(themeRepository, languageRepository, accountRepository)
+    private val scheduled = mutableListOf<Boolean>()
+    private val notificationSettings = NotificationSettings(
+        InMemoryPreferencesDataStore(),
+        object : UpcomingScheduler {
+            override fun schedule() { scheduled += true }
+            override fun cancel() { scheduled += false }
+        },
+    )
+
+    private fun createViewModel() = SettingsViewModel(themeRepository, languageRepository, accountRepository, notificationSettings)
 
     @Test
     fun `state reflects the stored theme and language`() = runTest {
@@ -157,5 +186,53 @@ class SettingsViewModelTest {
         assertFalse(viewModel.uiState.value.dataDeleted)
         assertFalse(viewModel.uiState.value.isDeleting)
         assertTrue(viewModel.uiState.value.error is AppException.Network.NoInternet)
+    }
+
+    @Test
+    fun `signing in with Google shows the account`() = runTest {
+        val viewModel = createViewModel()
+        assertNull(viewModel.uiState.value.account)
+
+        viewModel.onGoogleIdToken("token")
+
+        assertEquals(Account(email = "a@b.c", name = "token"), viewModel.uiState.value.account)
+        assertFalse(viewModel.uiState.value.isAccountBusy)
+        assertNull(viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun `a failed sign-in shows the error and stays signed out`() = runTest {
+        signInFailure = AppException.Network.NoInternet()
+        val viewModel = createViewModel()
+
+        viewModel.onGoogleIdToken("token")
+
+        assertNull(viewModel.uiState.value.account)
+        assertFalse(viewModel.uiState.value.isAccountBusy)
+        assertTrue(viewModel.uiState.value.error is AppException.Network.NoInternet)
+    }
+
+    @Test
+    fun `signing out goes back to no account`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onGoogleIdToken("token")
+
+        viewModel.onSignOutConfirmed()
+
+        assertNull(viewModel.uiState.value.account)
+        assertFalse(viewModel.uiState.value.isAccountBusy)
+    }
+
+    @Test
+    fun `notifications are off until the user turns them on`() = runTest {
+        val viewModel = createViewModel()
+        assertFalse(viewModel.uiState.value.notificationsEnabled)
+
+        viewModel.onNotificationsChanged(true)
+        assertTrue(viewModel.uiState.value.notificationsEnabled)
+
+        viewModel.onNotificationsChanged(false)
+        assertFalse(viewModel.uiState.value.notificationsEnabled)
+        assertEquals(listOf(true, false), scheduled)
     }
 }

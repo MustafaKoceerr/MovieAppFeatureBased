@@ -9,6 +9,8 @@ import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_preferences.repository.LanguageRepository
 import com.mustafakocer.core_preferences.repository.ThemeRepository
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.repository.AccountRepository
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.domain.model.Account
+import com.mustafakocer.movieappfeaturebasedclean.feature.notifications.NotificationSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,11 @@ data class SettingsUiState(
     val languageToApply: LanguagePreference? = null,
     val isDeleting: Boolean = false,
     val dataDeleted: Boolean = false,
+    /** The Google account the user is signed in with, or null. */
+    val account: Account? = null,
+    /** A sign-in or sign-out is running. */
+    val isAccountBusy: Boolean = false,
+    val notificationsEnabled: Boolean = false,
 )
 
 @HiltViewModel
@@ -36,6 +43,7 @@ class SettingsViewModel @Inject constructor(
     private val themeRepository: ThemeRepository,
     private val languageRepository: LanguageRepository,
     private val accountRepository: AccountRepository,
+    private val notificationSettings: NotificationSettings,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -51,6 +59,50 @@ class SettingsViewModel @Inject constructor(
             .catch { e -> _uiState.update { it.copy(error = e.toAppException()) } }
             .onEach { language -> _uiState.update { it.copy(currentLanguage = language) } }
             .launchIn(viewModelScope)
+
+        accountRepository.account
+            .catch { e -> _uiState.update { it.copy(error = e.toAppException()) } }
+            .onEach { account -> _uiState.update { it.copy(account = account) } }
+            .launchIn(viewModelScope)
+
+        notificationSettings.enabled
+            .catch { e -> _uiState.update { it.copy(error = e.toAppException()) } }
+            .onEach { enabled -> _uiState.update { it.copy(notificationsEnabled = enabled) } }
+            .launchIn(viewModelScope)
+    }
+
+    /** [idToken] is what Google returned after the user picked an account. */
+    fun onGoogleIdToken(idToken: String) = account { accountRepository.signInWithGoogle(idToken) }
+
+    fun onSignOutConfirmed() = account { accountRepository.signOut() }
+
+    /** The route calls this with `true` only after the notification permission was granted. */
+    fun onNotificationsChanged(enabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                notificationSettings.setEnabled(enabled)
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.toAppException()) }
+            }
+        }
+    }
+
+    /** Google sign-in could not be started or completed on the device. */
+    fun onSignInFailed(error: AppException) {
+        _uiState.update { it.copy(error = error) }
+    }
+
+    private fun account(block: suspend () -> Unit) {
+        if (_uiState.value.isAccountBusy) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isAccountBusy = true) }
+            try {
+                block()
+                _uiState.update { it.copy(isAccountBusy = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isAccountBusy = false, error = e.toAppException()) }
+            }
+        }
     }
 
     fun onThemeSelected(theme: ThemePreference) {

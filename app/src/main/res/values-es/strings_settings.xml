@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_data_title">Tus datos</string>
-    <string name="settings_data_description">Tus listas, valoraciones y episodios vistos se guardan en nuestro servidor con una cuenta anónima, sin tu nombre ni tu correo.</string>
+    <string name="settings_data_description">Tus listas, valoraciones y episodios vistos se guardan en nuestro servidor. Sin iniciar sesión la cuenta es anónima; si inicias sesión con Google, también se guardan tu correo y tu nombre.</string>
     <string name="settings_delete_data">Eliminar mis datos</string>
     <string name="settings_delete_data_confirm_title">¿Eliminar tus datos?</string>
     <string name="settings_delete_data_confirm_text">Tus listas, valoraciones y episodios vistos se eliminarán de forma permanente. Esta acción no se puede deshacer.</string>
@@ -11,4 +11,19 @@
     <string name="settings_about_title">Acerca de</string>
     <string name="settings_tmdb_attribution">Este producto utiliza la API de TMDB, pero no está avalado ni certificado por TMDB.</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_account_title">Cuenta</string>
+    <string name="settings_account_description">Inicia sesión con Google para conservar tus listas cuando cambies de teléfono o reinstales la app.</string>
+    <string name="settings_sign_in_google">Iniciar sesión con Google</string>
+    <string name="settings_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="settings_signed_in">Sesión iniciada con Google</string>
+    <string name="settings_sign_out">Cerrar sesión</string>
+    <string name="settings_sign_out_confirm_title">¿Cerrar sesión?</string>
+    <string name="settings_sign_out_confirm_text">Tus listas se quedan en tu cuenta y se quitan de este dispositivo.</string>
+    <string name="settings_notifications_title">Notificaciones</string>
+    <string name="settings_notifications_label">Nuevos episodios y estrenos</string>
+    <string name="settings_notifications_description">Recibe un aviso el día en que una serie que sigues tiene un episodio nuevo o se estrena una película de tu lista.</string>
+    <string name="settings_notifications_denied">Las notificaciones no están permitidas para esta app</string>
+    <string name="notification_channel_releases">Nuevos episodios y estrenos</string>
+    <string name="notification_episode_today">Temporada %1$d, episodio %2$d: disponible hoy</string>
+    <string name="notification_movie_today">Se estrena hoy</string>
 </resources>

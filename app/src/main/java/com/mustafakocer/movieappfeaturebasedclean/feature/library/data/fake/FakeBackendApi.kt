@@ -3,6 +3,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.fake
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api.BackendApi
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.GoogleSignInDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeRowDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
@@ -94,6 +95,9 @@ class FakeBackendApi(
         save(State(token = token))
         SessionDto(token = token, user = UserDto(id = "fake-user", anonymous = true))
     }
+
+    /** Like a server without a Google client id: the fake cannot check a Google token. */
+    override suspend fun linkGoogle(authorization: String, body: GoogleSignInDto): SessionDto = throw httpError(503)
 
     override suspend fun getLibrary(authorization: String, language: String): LibraryDto {
         val titles = mutex.withLock { authorized(authorization).titles }

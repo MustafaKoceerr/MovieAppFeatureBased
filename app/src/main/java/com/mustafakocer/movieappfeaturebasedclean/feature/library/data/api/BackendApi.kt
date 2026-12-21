@@ -2,6 +2,7 @@ package com.mustafakocer.movieappfeaturebasedclean.feature.library.data.api
 
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodeChangesDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.EpisodesResultDto
+import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.GoogleSignInDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.HomeDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryDto
 import com.mustafakocer.movieappfeaturebasedclean.feature.library.data.model.LibraryItemDto
@@ -26,6 +27,13 @@ interface BackendApi {
 
     @POST("v1/auth/anonymous")
     suspend fun createAnonymousSession(): SessionDto
+
+    /** Links the caller's anonymous account to a Google account; the answer carries the token to keep. */
+    @POST("v1/auth/google")
+    suspend fun linkGoogle(
+        @Header("Authorization") authorization: String,
+        @Body body: GoogleSignInDto,
+    ): SessionDto
 
     @GET("v1/library")
     suspend fun getLibrary(

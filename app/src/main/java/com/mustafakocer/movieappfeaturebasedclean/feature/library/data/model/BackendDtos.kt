@@ -14,6 +14,13 @@ data class SessionDto(
 data class UserDto(
     val id: String? = null,
     val anonymous: Boolean? = null,
+    val email: String? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class GoogleSignInDto(
+    val idToken: String,
 )
 
 @Serializable

@@ -24,8 +24,10 @@ import com.mustafakocer.core_preferences.models.ThemePreference
 import com.mustafakocer.core_ui.component.error.toErrorInfo
 import com.mustafakocer.movieappfeaturebasedclean.R
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.AboutSection
+import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.AccountSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.DataSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.LanguageSelectionSection
+import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.NotificationsSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.SettingsTopBar
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.component.ThemeSelectionSection
 import com.mustafakocer.movieappfeaturebasedclean.feature.settings.presentation.viewmodel.SettingsUiState
@@ -52,6 +54,11 @@ fun SettingsScreen(
     onDataDeletedShown: () -> Unit,
     onPrivacyPolicyClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
+    /** False when the build has no backend or no Google client id; the account section is hidden then. */
+    signInAvailable: Boolean = false,
+    onSignInClick: () -> Unit = {},
+    onSignOutConfirmed: () -> Unit = {},
+    onNotificationsChange: (Boolean) -> Unit = {},
 ) {
     if (state.dataDeleted) {
         val message = stringResource(R.string.settings_delete_data_done)
@@ -98,6 +105,10 @@ fun SettingsScreen(
             onLanguageSelected = onLanguageSelected,
             onDeleteDataConfirmed = onDeleteDataConfirmed,
             onPrivacyPolicyClick = onPrivacyPolicyClick,
+            signInAvailable = signInAvailable,
+            onSignInClick = onSignInClick,
+            onSignOutConfirmed = onSignOutConfirmed,
+            onNotificationsChange = onNotificationsChange,
         )
     }
 }
@@ -118,6 +129,10 @@ private fun SettingsContent(
     onLanguageSelected: (LanguagePreference) -> Unit,
     onDeleteDataConfirmed: () -> Unit,
     onPrivacyPolicyClick: () -> Unit,
+    signInAvailable: Boolean,
+    onSignInClick: () -> Unit,
+    onSignOutConfirmed: () -> Unit,
+    onNotificationsChange: (Boolean) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -125,6 +140,16 @@ private fun SettingsContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp) // Adds space between sections.
     ) {
+        if (signInAvailable || state.account != null) {
+            AccountSection(
+                account = state.account,
+                isBusy = state.isAccountBusy,
+                onSignInClick = onSignInClick,
+                onSignOutConfirmed = onSignOutConfirmed,
+            )
+        }
+        NotificationsSection(enabled = state.notificationsEnabled, onEnabledChange = onNotificationsChange)
+
         ThemeSelectionSection(
             currentTheme = state.currentTheme,
             // The `isLoading` state can be used to disable the selection buttons or show an

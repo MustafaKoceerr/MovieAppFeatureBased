@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_data_title">Your data</string>
-    <string name="settings_data_description">Your lists, likes and watched episodes are stored on our server under an anonymous account, without your name or email.</string>
+    <string name="settings_data_description">Your lists, likes and watched episodes are stored on our server. Without signing in the account is anonymous; if you sign in with Google, your email address and name are stored too.</string>
     <string name="settings_delete_data">Delete my data</string>
     <string name="settings_delete_data_confirm_title">Delete your data?</string>
     <string name="settings_delete_data_confirm_text">Your lists, likes and watched episodes will be deleted permanently. This cannot be undone.</string>
@@ -11,4 +11,19 @@
     <string name="settings_about_title">About</string>
     <string name="settings_tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_account_title">Account</string>
+    <string name="settings_account_description">Sign in with Google to keep your lists when you change phones or reinstall the app.</string>
+    <string name="settings_sign_in_google">Sign in with Google</string>
+    <string name="settings_signed_in_as">Signed in as %1$s</string>
+    <string name="settings_signed_in">Signed in with Google</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_confirm_title">Sign out?</string>
+    <string name="settings_sign_out_confirm_text">Your lists stay in your account and are removed from this device.</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_label">New episodes and releases</string>
+    <string name="settings_notifications_description">Get a notification on the day a show you follow has a new episode or a movie on your watchlist comes out.</string>
+    <string name="settings_notifications_denied">Notifications are not allowed for this app</string>
+    <string name="notification_channel_releases">New episodes and releases</string>
+    <string name="notification_episode_today">Season %1$d, episode %2$d is out today</string>
+    <string name="notification_movie_today">Out today</string>
 </resources>

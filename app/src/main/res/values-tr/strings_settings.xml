@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_data_title">Verilerin</string>
-    <string name="settings_data_description">Listelerin, beğenilerin ve izlediğin bölümler sunucumuzda anonim bir hesapla saklanır; adın ya da e-postan tutulmaz.</string>
+    <string name="settings_data_description">Listelerin, beğenilerin ve izlediğin bölümler sunucumuzda saklanır. Giriş yapmadıysan hesabın anonimdir; Google ile giriş yaparsan e-posta adresin ve adın da saklanır.</string>
     <string name="settings_delete_data">Verilerimi sil</string>
     <string name="settings_delete_data_confirm_title">Verilerin silinsin mi?</string>
     <string name="settings_delete_data_confirm_text">Listelerin, beğenilerin ve izlediğin bölümler kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
@@ -11,4 +11,19 @@
     <string name="settings_about_title">Hakkında</string>
     <string name="settings_tmdb_attribution">Bu ürün TMDB API’sini kullanır ancak TMDB tarafından onaylanmamış ve sertifikalandırılmamıştır.</string>
     <string name="settings_privacy_policy">Gizlilik politikası</string>
+    <string name="settings_account_title">Hesap</string>
+    <string name="settings_account_description">Google ile giriş yap; telefon değiştirdiğinde ya da uygulamayı yeniden kurduğunda listelerin kaybolmasın.</string>
+    <string name="settings_sign_in_google">Google ile giriş yap</string>
+    <string name="settings_signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="settings_signed_in">Google ile giriş yapıldı</string>
+    <string name="settings_sign_out">Çıkış yap</string>
+    <string name="settings_sign_out_confirm_title">Çıkış yapılsın mı?</string>
+    <string name="settings_sign_out_confirm_text">Listelerin hesabında kalır, bu cihazdan kaldırılır.</string>
+    <string name="settings_notifications_title">Bildirimler</string>
+    <string name="settings_notifications_label">Yeni bölümler ve çıkış günleri</string>
+    <string name="settings_notifications_description">Takip ettiğin dizinin yeni bölümü ya da izleme listendeki film çıktığı gün bildirim alırsın.</string>
+    <string name="settings_notifications_denied">Bu uygulama için bildirimlere izin verilmedi</string>
+    <string name="notification_channel_releases">Yeni bölümler ve çıkış günleri</string>
+    <string name="notification_episode_today">%1$d. sezon %2$d. bölüm bugün yayında</string>
+    <string name="notification_movie_today">Bugün çıktı</string>
 </resources>

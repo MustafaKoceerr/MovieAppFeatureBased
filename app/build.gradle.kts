@@ -13,6 +13,13 @@ if (apiKey.isEmpty()) {
     logger.warn("API_KEY local.properties içinde bulunamadı; TMDB istekleri başarısız olacak.")
 }
 
+// Both are optional. Without BACKEND_URL the app uses the in-app fake backend; without
+// GOOGLE_WEB_CLIENT_ID (the "web" OAuth client id, the same one the backend checks) sign-in is hidden.
+fun localProperty(name: String): String =
+    localProperties.getProperty(name)?.trim()?.removeSurrounding("\"").orEmpty()
+val backendUrl = localProperty("BACKEND_URL")
+val googleWebClientId = localProperty("GOOGLE_WEB_CLIENT_ID")
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -38,7 +45,8 @@ android {
         buildConfigField("String", "API_URL", "\"https://api.themoviedb.org/3/\"")
         buildConfigField("String", "API_KEY", "\"$apiKey\"")
         // Empty: the app uses the in-app fake backend. See docs/api-contract.md.
-        buildConfigField("String", "BACKEND_URL", "\"\"")
+        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     buildTypes {
@@ -111,6 +119,14 @@ dependencies {
     // Görsel yükleme
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.compose)
+
+    // Release notifications (daily background check)
+    implementation(libs.androidx.work.runtime)
+
+    // Google sign-in
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
 
     // --- TEST ---
     testImplementation(libs.junit)
