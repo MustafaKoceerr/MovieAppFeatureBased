@@ -1,8 +1,8 @@
 package com.mustafakoceerr.moviecompass.feature.details
 
 import androidx.lifecycle.SavedStateHandle
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
 import com.mustafakoceerr.moviecompass.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakoceerr.moviecompass.feature.details.presentation.viewmodel.TitleDetailsViewModel
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.LibraryRepository

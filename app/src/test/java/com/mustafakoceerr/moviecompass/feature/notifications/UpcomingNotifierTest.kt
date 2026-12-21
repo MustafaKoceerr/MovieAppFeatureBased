@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.feature.notifications
 
-import com.mustafakocer.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.UpcomingItem
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.MediaType
 import com.mustafakoceerr.moviecompass.testutil.InMemoryPreferencesDataStore

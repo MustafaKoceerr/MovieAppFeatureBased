@@ -2,7 +2,7 @@ package com.mustafakoceerr.moviecompass.feature.search.data.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.mustafakocer.core_domain.exception.toAppException
+import com.mustafakoceerr.moviecompass.core_domain.exception.toAppException
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper.toTitleListItem
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.MediaType

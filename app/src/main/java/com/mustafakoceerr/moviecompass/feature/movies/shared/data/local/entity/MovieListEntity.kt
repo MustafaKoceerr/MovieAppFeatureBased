@@ -2,7 +2,7 @@ package com.mustafakoceerr.moviecompass.feature.movies.shared.data.local.entity
 
 import androidx.room.Embedded
 import androidx.room.Entity
-import com.mustafakocer.core_database.cache.CacheMetadata
+import com.mustafakoceerr.moviecompass.core_database.cache.CacheMetadata
 
 /**
  * A Room Entity designed to store individual movie items for paginated lists.

@@ -11,8 +11,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.home.presentation.screen.HomeScreen
 import com.mustafakoceerr.moviecompass.feature.home.presentation.viewmodel.HomeUiState
@@ -27,7 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import com.mustafakocer.core_ui.R as CoreUiR
+import com.mustafakoceerr.moviecompass.core_ui.R as CoreUiR
 
 @RunWith(RobolectricTestRunner::class)
 class HomeScreenTest {

@@ -4,8 +4,8 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.map
-import com.mustafakocer.core_database.pagination.PaginationSettings
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_database.pagination.PaginationSettings
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.list.data.local.dao.MovieListDao
 import com.mustafakoceerr.moviecompass.feature.list.data.mediator.MovieListRemoteMediatorFactory
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper.toDomainList

@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mustafakocer.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.settings.presentation.viewmodel.SettingsViewModel
 import com.mustafakoceerr.moviecompass.util.applyAppLanguage

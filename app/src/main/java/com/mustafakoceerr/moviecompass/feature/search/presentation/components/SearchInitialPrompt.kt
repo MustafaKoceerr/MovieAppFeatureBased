@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.feature.search.presentation.components
 
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode

@@ -1,9 +1,9 @@
 package com.mustafakoceerr.moviecompass.presentation
 
 import app.cash.turbine.test
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.models.ThemePreference
-import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.ThemeRepository
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.LibraryRepository
 import com.mustafakoceerr.moviecompass.presentation.viewmodel.MainViewModel
 import com.mustafakoceerr.moviecompass.testutil.MainDispatcherRule

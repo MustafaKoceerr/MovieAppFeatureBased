@@ -6,8 +6,8 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
-import com.mustafakocer.core_database.dao.RemoteKeyDao
-import com.mustafakocer.core_database.pagination.RemoteKey
+import com.mustafakoceerr.moviecompass.core_database.dao.RemoteKeyDao
+import com.mustafakoceerr.moviecompass.core_database.pagination.RemoteKey
 import com.mustafakoceerr.moviecompass.feature.list.data.local.dao.MovieListDao
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.local.entity.MovieListEntity

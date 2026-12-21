@@ -14,7 +14,7 @@ import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.test.core.app.ApplicationProvider
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.testutil.string
 import org.junit.Assert.assertEquals

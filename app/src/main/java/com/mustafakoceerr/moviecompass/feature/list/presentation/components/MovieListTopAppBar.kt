@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import com.mustafakocer.core_ui.component.util.bounceClick
+import com.mustafakoceerr.moviecompass.core_ui.component.util.bounceClick
 import com.mustafakoceerr.moviecompass.R
 
 /**

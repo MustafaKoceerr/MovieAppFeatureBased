@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.details.presentation.components.formattedReleaseDate
 import com.mustafakoceerr.moviecompass.feature.library.domain.model.LibraryItem

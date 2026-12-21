@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.mustafakocer.core_data"
+    namespace = "com.mustafakoceerr.moviecompass.core_data"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

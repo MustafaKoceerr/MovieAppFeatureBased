@@ -2,7 +2,7 @@ package com.mustafakoceerr.moviecompass.util
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.mustafakocer.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
 
 /**
  * Applies [language] as the app's UI language.

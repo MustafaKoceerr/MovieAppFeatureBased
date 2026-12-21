@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.feature.library.data.repository
 
-import com.mustafakocer.core_network.error.ErrorMapper
+import com.mustafakoceerr.moviecompass.core_network.error.ErrorMapper
 import com.mustafakoceerr.moviecompass.feature.home.data.local.HomeFeedCache
 import com.mustafakoceerr.moviecompass.feature.library.data.api.BackendApi
 import com.mustafakoceerr.moviecompass.feature.library.data.local.dao.LibraryDao
@@ -25,7 +25,7 @@ class AccountRepository @Inject constructor(
     /**
      * Links the account on this device to the Google account [idToken] belongs to. If that Google
      * account was used on another device, the server merges the two libraries, so the library is
-     * loaded again. Throws [com.mustafakocer.core_domain.exception.AppException] on failure.
+     * loaded again. Throws [com.mustafakoceerr.moviecompass.core_domain.exception.AppException] on failure.
      */
     suspend fun signInWithGoogle(idToken: String) {
         val answer = mappingErrors { session.call { api.linkGoogle(it, GoogleSignInDto(idToken)) } }
@@ -48,7 +48,7 @@ class AccountRepository @Inject constructor(
     /**
      * Deletes the account and everything the server stores about the user, then the copies on the
      * device. Nothing on the device is touched if the server could not be reached. Throws
-     * [com.mustafakocer.core_domain.exception.AppException] on failure.
+     * [com.mustafakoceerr.moviecompass.core_domain.exception.AppException] on failure.
      */
     suspend fun deleteAccount() {
         mappingErrors { session.call { api.deleteAccount(it) } }

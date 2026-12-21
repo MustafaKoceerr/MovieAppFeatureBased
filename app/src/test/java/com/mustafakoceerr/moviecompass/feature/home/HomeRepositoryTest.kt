@@ -1,10 +1,10 @@
 package com.mustafakoceerr.moviecompass.feature.home
 
 import app.cash.turbine.test
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.home.data.local.HomeFeedCache
 import com.mustafakoceerr.moviecompass.feature.home.data.repository.HomeRepository
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRow

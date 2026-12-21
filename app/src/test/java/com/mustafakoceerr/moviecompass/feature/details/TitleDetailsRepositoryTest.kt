@@ -1,10 +1,10 @@
 package com.mustafakoceerr.moviecompass.feature.details
 
 import app.cash.turbine.test
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_domain.util.Resource
-import com.mustafakocer.core_preferences.models.LanguagePreference
-import com.mustafakocer.core_preferences.repository.LanguageRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_preferences.models.LanguagePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.LanguageRepository
 import com.mustafakoceerr.moviecompass.feature.details.data.repository.TitleDetailsRepository
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.api.MovieApiService
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.GenreDto

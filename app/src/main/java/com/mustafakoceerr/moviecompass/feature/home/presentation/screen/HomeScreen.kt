@@ -3,7 +3,7 @@ package com.mustafakoceerr.moviecompass.feature.home.presentation.screen
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.MediaType
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.TitleListItem
 import androidx.compose.runtime.remember
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
 import HomeScreenSkeleton
 import androidx.compose.animation.Crossfade
@@ -34,9 +34,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_ui.component.error.ErrorScreen
-import com.mustafakocer.core_ui.component.error.toErrorInfo
-import com.mustafakocer.core_ui.component.util.bounceClick
+import com.mustafakoceerr.moviecompass.core_ui.component.error.ErrorScreen
+import com.mustafakoceerr.moviecompass.core_ui.component.error.toErrorInfo
+import com.mustafakoceerr.moviecompass.core_ui.component.util.bounceClick
 import com.mustafakoceerr.moviecompass.R
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRow
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRowKind

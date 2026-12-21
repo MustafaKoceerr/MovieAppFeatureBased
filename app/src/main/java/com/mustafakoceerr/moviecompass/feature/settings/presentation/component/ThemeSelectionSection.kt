@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
 import com.mustafakoceerr.moviecompass.R
 
 /**

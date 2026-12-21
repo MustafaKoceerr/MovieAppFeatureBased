@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_ui.component.loading.ShimmerBrush
+import com.mustafakoceerr.moviecompass.core_ui.component.loading.ShimmerBrush
 
 /**
  * A placeholder Composable that displays a skeleton layout for the Movie Details screen.

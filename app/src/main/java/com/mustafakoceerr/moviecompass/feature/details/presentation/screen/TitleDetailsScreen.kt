@@ -4,7 +4,7 @@ import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.Genre
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.TitleDetails
 import com.mustafakoceerr.moviecompass.feature.movies.shared.domain.model.MediaType
 import androidx.compose.runtime.remember
-import com.mustafakocer.core_ui.ui.theme.MovieDiscoveryTheme
+import com.mustafakoceerr.moviecompass.core_ui.ui.theme.MovieDiscoveryTheme
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mustafakoceerr.moviecompass.R
-import com.mustafakocer.core_ui.component.error.ErrorScreen
-import com.mustafakocer.core_ui.component.error.toErrorInfo
+import com.mustafakoceerr.moviecompass.core_ui.component.error.ErrorScreen
+import com.mustafakoceerr.moviecompass.core_ui.component.error.toErrorInfo
 import com.mustafakoceerr.moviecompass.feature.details.presentation.components.TitleActions
 import com.mustafakoceerr.moviecompass.feature.details.presentation.components.TitleDetailsContent
 import com.mustafakoceerr.moviecompass.feature.details.presentation.components.TitleDetailsSkeleton

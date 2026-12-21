@@ -2,9 +2,9 @@ package com.mustafakoceerr.moviecompass.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_preferences.models.ThemePreference
-import com.mustafakocer.core_preferences.repository.ThemeRepository
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_preferences.models.ThemePreference
+import com.mustafakoceerr.moviecompass.core_preferences.repository.ThemeRepository
 import com.mustafakoceerr.moviecompass.feature.library.data.repository.LibraryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

@@ -1,6 +1,6 @@
 package com.mustafakoceerr.moviecompass.feature.movies
 
-import com.mustafakocer.core_network.di.NetworkModule
+import com.mustafakoceerr.moviecompass.core_network.di.NetworkModule
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper.toDomain
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.mapper.toTitleListItem
 import com.mustafakoceerr.moviecompass.feature.movies.shared.data.model.PaginatedResponseDto

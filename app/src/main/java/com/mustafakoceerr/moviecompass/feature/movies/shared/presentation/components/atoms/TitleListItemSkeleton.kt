@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.mustafakocer.core_ui.component.loading.ShimmerBrush
+import com.mustafakoceerr.moviecompass.core_ui.component.loading.ShimmerBrush
 
 /**
  * A skeleton composable that represents the loading state of a single movie item row

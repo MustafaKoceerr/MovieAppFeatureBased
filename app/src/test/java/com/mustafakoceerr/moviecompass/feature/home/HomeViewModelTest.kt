@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.home
 
-import com.mustafakocer.core_domain.exception.AppException
-import com.mustafakocer.core_domain.util.Resource
+import com.mustafakoceerr.moviecompass.core_domain.exception.AppException
+import com.mustafakoceerr.moviecompass.core_domain.util.Resource
 import com.mustafakoceerr.moviecompass.feature.home.data.repository.HomeRepository
 import com.mustafakoceerr.moviecompass.feature.home.domain.model.HomeRow
 import com.mustafakoceerr.moviecompass.testutil.homeRow

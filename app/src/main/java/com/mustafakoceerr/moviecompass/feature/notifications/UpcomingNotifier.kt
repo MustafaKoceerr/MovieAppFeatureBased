@@ -25,7 +25,7 @@ class UpcomingNotifier @Inject constructor(
 ) {
     /**
      * [today] is `YYYY-MM-DD`, the format of [UpcomingItem.date]. Throws
-     * [com.mustafakocer.core_domain.exception.AppException] when the releases could not be loaded.
+     * [com.mustafakoceerr.moviecompass.core_domain.exception.AppException] when the releases could not be loaded.
      */
     suspend fun notifyToday(today: String) {
         if (!settings.enabled.first()) return
