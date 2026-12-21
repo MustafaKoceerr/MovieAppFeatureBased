@@ -1,7 +1,7 @@
 package com.mustafakoceerr.moviecompass.feature.movies.shared.presentation.components.atoms
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +43,7 @@ fun MoviePoster(
         contentDescription = contentDescription,
         modifier = modifier
             .size(width = size.width, height = size.height)
-            .clip(RoundedCornerShape(8.dp)),
+            .clip(MaterialTheme.shapes.small),
         contentScale = ContentScale.Crop
     )
 }

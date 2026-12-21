@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath><g clip-path="url(#c)">
+<rect width="512" height="512" fill="#12163A"/>
+<path d="M256,256 L236,236 L256,166 L276,236 Z" fill="#39407F" transform="rotate(45 256 256)"/>
+<path d="M256,256 L236,236 L256,166 L276,236 Z" fill="#39407F" transform="rotate(135 256 256)"/>
+<path d="M256,256 L236,236 L256,166 L276,236 Z" fill="#39407F" transform="rotate(225 256 256)"/>
+<path d="M256,256 L236,236 L256,166 L276,236 Z" fill="#39407F" transform="rotate(315 256 256)"/>
+<g transform="rotate(0 256 256)"><path d="M256,106 L256,256 L218,218 Z" fill="#FF6B5E"/><path d="M256,106 L256,256 L294,218 Z" fill="#FF9C92"/></g>
+<g transform="rotate(90 256 256)"><path d="M256,106 L256,256 L218,218 Z" fill="#FF6B5E"/><path d="M256,106 L256,256 L294,218 Z" fill="#FF9C92"/></g>
+<g transform="rotate(180 256 256)"><path d="M256,106 L256,256 L218,218 Z" fill="#FF6B5E"/><path d="M256,106 L256,256 L294,218 Z" fill="#FF9C92"/></g>
+<g transform="rotate(270 256 256)"><path d="M256,106 L256,256 L218,218 Z" fill="#FF6B5E"/><path d="M256,106 L256,256 L294,218 Z" fill="#FF9C92"/></g>
+<circle cx="256" cy="256" r="13" fill="#12163A"/>
+</g>
+</svg>

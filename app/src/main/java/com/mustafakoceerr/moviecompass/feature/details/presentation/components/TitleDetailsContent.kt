@@ -191,7 +191,8 @@ private fun MovieInfoOverlay(
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
+                // The backdrop fades into the background here, so the text takes its colour.
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -199,7 +200,7 @@ private fun MovieInfoOverlay(
                 Text(
                     text = "\"$it\"",
                     style = MaterialTheme.typography.titleSmall,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
